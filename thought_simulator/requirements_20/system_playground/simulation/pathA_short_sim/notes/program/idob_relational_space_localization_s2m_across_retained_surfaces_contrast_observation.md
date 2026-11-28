@@ -5,7 +5,7 @@
 **Proposal authority:** [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_proposal.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_proposal.md).  
 **Design authority:** [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_design.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_design.md).
 
-Review state: **BEING REVIEWED**
+Review state: **APPROVED**
 
 ## 1) Scope
 

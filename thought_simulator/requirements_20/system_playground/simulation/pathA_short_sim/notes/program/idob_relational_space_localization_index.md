@@ -87,7 +87,7 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - S2M across-retained-surfaces contrast execution: **PERFORMED**.
 - S2M across-retained-surfaces contrast evidence: **RECORDED**.
 - S2M across-retained-surfaces contrast observation: **RECORDED**.
-- S2M across-retained-surfaces contrast results: **BEING REVIEWED**.
+- S2M across-retained-surfaces contrast results: **APPROVED**.
 - S2M identity-retaining organizational change contrast design: **APPROVED / HOLD**.
 - S2M identity-retaining organizational change contrast closeout: **RECORDED**.
 - Natural-structure discovery probe: **NOT DESIGNED / NOT AUTHORIZED**.
@@ -105,11 +105,11 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - **Information/Representation Sufficiency characterization:** implemented and executed after approved pre-execution review; evidence, observation, classifications, and bounded interpretation human-approved.
 - **Pre-localization provenance boundary:** contract approved (non-normative boundary only; no source selected/authorized).
 - **S2M structure observation-surface characterization:** bounded M1-M6 unit executed, reviewed (including interpretive correction), and closed; open questions retained as non-blocking under the research-plan trajectory-deviation criterion.
-- **Current program state:** temporary breadth-first batch execution state: across-retained-surfaces unit executed and recorded (pending review); two units remain closed at HOLD; no replacement units added to the batch.
+- **Current program state:** temporary breadth-first batch execution state: across-retained-surfaces unit executed, recorded, and APPROVED; two units remain closed at HOLD; no replacement units added to the batch.
 
 ## Current next step
 
-Human/CP/Grok review of the executed across-retained-surfaces evidence package, then explicit disposition before any follow-on S2M experiment authorization.  
+Explicit disposition of the approved across-retained-surfaces unit before any follow-on S2M experiment authorization.  
 Do not automatically deepen the closed M1-M5 neighborhood, resolve M6, select a localization source, add a read edge, propose architecture, open HOW-2 or Gate C, reopen the closed S2M traversal characterization cycle, or add replacement experiments to the current frozen batch.
 
 ## Not yet authorized
