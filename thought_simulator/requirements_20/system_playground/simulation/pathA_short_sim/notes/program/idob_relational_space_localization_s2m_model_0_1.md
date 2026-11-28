@@ -1,10 +1,13 @@
 # IdOB Relational-Space Localization S2M Model 0.1
 
-**Status:** Challenge-earned provisional S2M mapping model, non-normative, prepared for review.  
-**Review state:** **BEING REVIEWED**  
+**Status:** Challenge-earned provisional S2M mapping model, non-normative, **APPROVED / FROZEN FOR NEXT GATE**.  
+**Review state:** **APPROVED**  
+**Freeze state:** **FROZEN FOR NEXT GATE**  
 **Historical frozen model:** [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md)  
 **Approved challenge record:** [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md)  
 **Active continuity:** [idob_relational_space_localization_index_2.md](idob_relational_space_localization_index_2.md)
+
+Human approval accepts Model 0.1 as the challenge-earned active provisional mapping model. Approval does **not** authorize normative requirements changes, R1/R2 implementation, architecture changes, Batch 3, or further model expansion.
 
 ## Purpose
 
@@ -410,7 +413,7 @@ All six criteria are **not** presented as fully satisfied.
 - bounded challenge-earned revision;
 - corrects R1 grounding and P1;
 - preserves R2, R3, utility criteria, language priors, and three-relation theory;
-- currently **BEING REVIEWED**.
+- **APPROVED / FROZEN FOR NEXT GATE**.
 
 ## 14. Failure / revision boundary
 
@@ -451,19 +454,27 @@ Model 0.1 does **not** authorize:
 - Category/YAML integration;
 - production behavior changes.
 
-## 16. Model 0.1 freeze / review boundary
+## 16. Model 0.1 freeze / next-gate boundary
 
-Model 0.1 is a proposed challenge-earned revision.
+**Review state: APPROVED.**  
+**MODEL 0.1 IS FROZEN FOR NEXT GATE.**
 
-It is **not** frozen as active authority until reviewed and approved.
+Human approval accepts this challenge-earned revision as the active provisional S2M mapping model at its current resolution.
 
-During review:
+Approval does **not** authorize:
 
-- do not expand beyond the bounded R1 correction;
-- do not add R4;
-- do not alter R2/R3;
-- do not add language priors;
-- do not write requirements;
-- do not implement provenance.
+- further model expansion;
+- R4;
+- changes to R2/R3 beyond their already-recorded states;
+- new language priors;
+- normative requirements changes;
+- R1/R2 implementation;
+- architecture or production changes;
+- Batch 3.
 
-The next gate is review of Model 0.1.
+Model conceptual change stops here unless a later authorized challenge or requirements discussion exposes a specific blocking need.
+
+The next substantive question is which of Model 0.1’s two finite realization gaps should cross into requirements discussion, and in what order:
+
+- corrected R1 producer-provenance gap (requirements gate still **NOT OPEN** until separately opened);
+- R2 attributable-participation gap (requirements gate already **OPEN FOR SEPARATE DISCUSSION**, with nothing approved).

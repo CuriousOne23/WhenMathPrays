@@ -108,17 +108,20 @@ Batch 2 evidence remains part of the accumulated characterization record. Ordina
 
 - Model 0.1 document: [idob_relational_space_localization_s2m_model_0_1.md](idob_relational_space_localization_s2m_model_0_1.md)
 - Kind: challenge-earned bounded revision; non-normative formulation artifact
-- Review state: **BEING REVIEWED**
+- Review state: **APPROVED**
+- Freeze state: **FROZEN FOR NEXT GATE**
+- Active provisional mapping model at current resolution: **Model 0.1**
 - Revision scope: corrects R1 mechanical grounding and P1 only
 - R1 actual candidate producer: seed endpoint → endpoint association lookup → candidate interpretation
 - R1 explicit producer provenance: not retained
-- R1 normative-requirements gate: **NOT OPEN** (pending Model 0.1 review)
+- R1 normative-requirements gate: **NOT OPEN**
 - R2: unchanged; requirements gate **OPEN FOR SEPARATE DISCUSSION**; no requirement or implementation authorized
 - R3: unchanged and supported at challenged resolution
 - Batch 3: **PAUSED**
 - Standing inventory: retained; unselected; unranked; undesigned; unauthorized
-- Next substantive step: **review Model 0.1**
+- Next substantive step: decide which finite realization gap crosses into requirements discussion, and in what order (corrected R1 provenance vs R2 participation)
 - Requirements changes and implementation: **NOT AUTHORIZED**
+- Further Model 0.1 conceptual expansion: **NOT AUTHORIZED**
 
 ## 6. Simplified experimental-document workflow
 
@@ -180,14 +183,14 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Remaining standing-inventory candidates stay **UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED / PAUSED**.
 - Model 0: **APPROVED**; historical frozen model; challenged as written; unchanged — [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md).
 - Model 0 challenge: **COMPLETE**; results **APPROVED**; disposition **APPROVED — RETAIN WITH BOUNDED REVISION** — [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md).
-- Model 0.1: challenge-earned bounded revision; **BEING REVIEWED** — [idob_relational_space_localization_s2m_model_0_1.md](idob_relational_space_localization_s2m_model_0_1.md).
-- Model 0.1 corrects R1 mechanical grounding and P1 only; R2/R3, utility criteria, language priors, and three-relation theory preserved.
+- Model 0.1: challenge-earned bounded revision; **APPROVED / FROZEN FOR NEXT GATE** — [idob_relational_space_localization_s2m_model_0_1.md](idob_relational_space_localization_s2m_model_0_1.md).
+- Model 0.1 is the active provisional mapping model at current resolution; R1 mechanical grounding and P1 corrected; R2/R3, utility criteria, language priors, and three-relation theory preserved.
 - R1 actual candidate producer: seed endpoint → endpoint association lookup → candidate interpretation; explicit producer provenance not retained.
-- R1 requirements gate: **NOT OPEN** (pending Model 0.1 review).
+- R1 requirements gate: **NOT OPEN**.
 - R2 requirements gate: **OPEN FOR SEPARATE DISCUSSION** (no requirement approved; no implementation authorized).
 - Potential semantic-policy gap: **NOT IDENTIFIED FROM CURRENT EVIDENCE**.
 - R1/R2 realization: **NOT AUTHORIZED**.
 - Normative requirements changes: **NOT AUTHORIZED**.
 - Ordinary Batch 3 inventory selection: remains **PAUSED**; standing-inventory candidates stay unselected/unranked/undesigned/unauthorized.
-- Next recorded program step: **review Model 0.1**.
-- Architecture, HOW-2, Gate C, Category/YAML integration, Batch 3 selection, and expansion beyond the bounded R1 correction remain **NOT AUTHORIZED**.
+- Next recorded program step: decide which of Model 0.1’s two finite realization gaps should cross into requirements discussion, and in what order (corrected R1 producer-provenance vs R2 attributable participation).
+- Further Model 0.1 conceptual expansion, architecture, HOW-2, Gate C, Category/YAML integration, and Batch 3 selection remain **NOT AUTHORIZED**.
