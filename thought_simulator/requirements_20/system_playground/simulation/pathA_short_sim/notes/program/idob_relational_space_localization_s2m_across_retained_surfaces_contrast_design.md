@@ -1,19 +1,18 @@
 # IdOB Relational-Space Localization S2M Across Retained Surfaces Contrast Design
 
 **Date:** 2026-11-28  
-**Status:** Mechanical characterization design prepared for review (non-normative).  
+**Status:** Mechanical characterization design (non-normative).  
 **Proposal authority:** [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_proposal.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_proposal.md).  
 **Purpose:** Freeze bounded mechanical prerequisites for realizing the across-retained-surfaces contrast under existing authority.
 
-Review state: **BEING REVIEWED** (revised)
+Review state: **APPROVED**  
+Implementation/execution: **AUTHORIZED** for this unit only, following the frozen selection rule and admissible comparison record exactly.
 
 ## 1) Design intent
 
 Realize the approved scientific question:
 
 Under a fixed input condition, what similarities or differences, if any, are observable among the already-qualified retained S2M surfaces, with other differences identified and controlled or bounded?
-
-This design does not authorize implementation or execution.
 
 ## 2) Shared reusable elements (batch-wide)
 
@@ -86,6 +85,6 @@ Also recorded:
 
 Attribution remains specific to this unit. Results are not used to revise the scientific question, controls, or HOLD condition of this unit or of other batch units while treating a revised version as the original frozen unit.
 
-## 11) Non-authorizations
+## 11) Authorization boundary
 
-This design does not authorize implementation, execution, new read edges, localization-source selection, architecture changes, HOW-2, Gate C, or reopening of closed cycles.
+Implementation and execution are authorized for this unit only, following the frozen selection rule and admissible comparison record exactly. This authorization does not extend to the HOLD units, to new read edges, to localization-source selection, to architecture changes, to HOW-2, to Gate C, or to reopening of closed cycles.
