@@ -53,7 +53,7 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - Functional reframing and competing-conjecture trajectory: **RECORDED / BEING REVIEWED**.
 - Constructive-control P0/P1 proposal: **APPROVED FOR IMPLEMENTATION/EXECUTION**.
 - Constructive-control P0/P1 mechanical design: **APPROVED FOR IMPLEMENTATION/EXECUTION**.
-- Current program state: **BOUNDED M1-M6 S2M structure-observation-surface unit CLOSED; temporary breadth-first batch of three contrast proposals APPROVED; mechanical designs UNDER REVIEW**.
+- Current program state: **BOUNDED M1-M6 S2M structure-observation-surface unit CLOSED; temporary breadth-first batch: two designs APPROVED with HOLD disposition; across-retained-surfaces design REVISED and UNDER REVIEW**.
 - Localization source selection: **NOT AUTHORIZED**.
 - Localization read/access change: **NOT AUTHORIZED**.
 - Representation-family design: **NOT AUTHORIZED**.
@@ -80,9 +80,9 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - S2M separate-together contrast proposal: **APPROVED**.
 - S2M across-retained-surfaces contrast proposal: **APPROVED**.
 - S2M identity-retaining organizational change contrast proposal: **APPROVED**.
-- S2M separate-together contrast design: **UNDER REVIEW**.
-- S2M across-retained-surfaces contrast design: **UNDER REVIEW**.
-- S2M identity-retaining organizational change contrast design: **UNDER REVIEW**.
+- S2M separate-together contrast design: **APPROVED / HOLD**.
+- S2M across-retained-surfaces contrast design: **REVISED / UNDER REVIEW**.
+- S2M identity-retaining organizational change contrast design: **APPROVED / HOLD**.
 - Natural-structure discovery probe: **NOT DESIGNED / NOT AUTHORIZED**.
 - Production selector research authorized: **NO**.
 - Category integration authorized: **NO**.
@@ -98,13 +98,13 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - **Information/Representation Sufficiency characterization:** implemented and executed after approved pre-execution review; evidence, observation, classifications, and bounded interpretation human-approved.
 - **Pre-localization provenance boundary:** contract approved (non-normative boundary only; no source selected/authorized).
 - **S2M structure observation-surface characterization:** bounded M1-M6 unit executed, reviewed (including interpretive correction), and closed; open questions retained as non-blocking under the research-plan trajectory-deviation criterion.
-- **Current program state:** temporary breadth-first batch of three contrast proposals APPROVED; three mechanical designs under review; implementation and execution not authorized.
+- **Current program state:** temporary breadth-first batch: two designs APPROVED with HOLD; across-retained-surfaces design revised and under review; implementation and execution not authorized.
 
 ## Current next step
 
-Review the three mechanical designs for the temporary batch.  
+Review the revised across-retained-surfaces design.  
 Do not automatically deepen the closed M1-M5 neighborhood, resolve M6, select a localization source, add a read edge, propose architecture, open HOW-2 or Gate C, or reopen the closed S2M traversal characterization cycle.  
-The designs do not authorize implementation or execution.
+The HOLD designs do not authorize implementation or execution. The revised design does not authorize implementation or execution until approved.
 
 ## Not yet authorized
 
@@ -115,7 +115,7 @@ The designs do not authorize implementation or execution.
 - final YAML/IdOB representation design;
 - higher-resolution re-characterization of the closed M1-M5 neighborhood;
 - any next characterization run merely by virtue of the designs;
-- implementation or execution of any of the three contrast designs.
+- implementation or execution of any of the three contrast designs (HOLD units remain non-executable; revised unit pending approval).
 
 ## Document registry
 
@@ -192,13 +192,13 @@ The designs do not authorize implementation or execution.
   **Role:** APPROVED bounded proposal freezing the identity-retaining organizational change contrast as a scientific question.
 
 - [idob_relational_space_localization_s2m_separate_together_contrast_design.md](idob_relational_space_localization_s2m_separate_together_contrast_design.md)  
-  **Role:** mechanical design for the separate-together contrast; under review; no implementation or execution authorized.
+  **Role:** mechanical design for the separate-together contrast; APPROVED with HOLD disposition; no implementation or execution authorized.
 
 - [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_design.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_design.md)  
-  **Role:** mechanical design for the across-retained-surfaces contrast; under review; no implementation or execution authorized.
+  **Role:** mechanical design for the across-retained-surfaces contrast; revised with deterministic selection rule and bounded comparison record; under review; no implementation or execution authorized.
 
 - [idob_relational_space_localization_s2m_identity_retaining_organizational_change_design.md](idob_relational_space_localization_s2m_identity_retaining_organizational_change_design.md)  
-  **Role:** mechanical design for the identity-retaining organizational change contrast; under review; no implementation or execution authorized.
+  **Role:** mechanical design for the identity-retaining organizational change contrast; APPROVED with HOLD disposition; no implementation or execution authorized.
 
 ## Characterization program
 
