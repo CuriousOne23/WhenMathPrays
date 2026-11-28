@@ -2,8 +2,8 @@
 
 **Status:** Lifecycle experiment record (non-normative).  
 **Batch:** Breadth-First Batch 2 (provisional size 1).  
-**Lifecycle stage:** scientific question / proposal.  
-**Review state:** **BEING REVIEWED**
+**Lifecycle stage:** mechanical design (proposal stage APPROVED).  
+**Proposal-stage review state:** **APPROVED**
 
 ## 1. Scientific question / proposal boundary
 
@@ -61,10 +61,10 @@ Out of scope:
 
 ## 4. Mechanical design
 
-**PENDING — NOT AUTHORIZED AT THIS STAGE.**
+**AUTHORIZED as the next stage — design content not yet written.**
 
-Do not mechanically design the experiment in this stage.  
-Fixtures, cases, runners, records, selection rules, and execution procedures are not identified here.
+Mechanical design may now be populated in this section under ordinary design review.  
+RUN/HOLD disposition, implementation, and execution remain unauthorized until separately reviewed.
 
 ## 5. Construction disposition: RUN / HOLD
 
@@ -93,6 +93,7 @@ No actual HOLD disposition is made by this proposal-stage record.
 
 - selected provisionally for Batch 2 following standing-inventory review;
 - scientific question/proposal stage created;
-- proposal-stage review state: **BEING REVIEWED**;
-- mechanical design: **NOT AUTHORIZED**;
+- proposal-stage review state: **APPROVED**;
+- mechanical design: **AUTHORIZED** as next stage (content not yet written);
+- RUN/HOLD disposition: **NOT AUTHORIZED**;
 - implementation/execution: **NOT AUTHORIZED**.

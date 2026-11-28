@@ -30,10 +30,10 @@ Bounded methodological result: Batch 1 produced two informative construction HOL
 
 ## 4. Standing experimental inventory
 
-### Provisionally selected into Batch 2 / proposal review
+### Provisionally selected into Batch 2 / proposal APPROVED
 
 - seed-surface authorized shared-content inspection → [idob_relational_space_localization_s2m_seed_shared_content_experiment.md](idob_relational_space_localization_s2m_seed_shared_content_experiment.md)  
-  (derived from the prior inventory candidate concerning authorized shared content between the retained seed surface and other retained surfaces under existing records; scientific question/proposal stage only)
+  (derived from the prior inventory candidate concerning authorized shared content between the retained seed surface and other retained surfaces under existing records; proposal stage APPROVED; mechanical design next)
 
 ### Remaining candidates
 
@@ -53,13 +53,14 @@ Cardinality variation and overlap variation are separate inventory candidates on
 
 ## 5. Batch 2 state
 
-**Batch 2:** provisional membership selected; scientific question/proposal under review; not advanced beyond proposal stage.
+**Batch 2:** provisional membership selected; proposal stage APPROVED; mechanical design authorized as next stage.
 
 - provisional size: **1**
 - provisional member: seed-surface authorized shared-content inspection
 - lifecycle document: [idob_relational_space_localization_s2m_seed_shared_content_experiment.md](idob_relational_space_localization_s2m_seed_shared_content_experiment.md)
-- scientific question/proposal stage: **BEING REVIEWED**
-- mechanical design: **NOT AUTHORIZED**
+- scientific question/proposal stage: **APPROVED**
+- mechanical design: **AUTHORIZED** (content not yet written)
+- RUN/HOLD disposition: **NOT AUTHORIZED**
 - implementation/execution: **NOT AUTHORIZED**
 
 No second Batch 2 experiment is selected. Batch size remains 1 because only one candidate survived scientific-question review cleanly enough to freeze.
@@ -112,9 +113,10 @@ This is intended to reduce document proliferation without reducing evidentiary d
 ## 8. Current authorization state / next action
 
 - Batch 1 is complete.
-- Batch 2 provisional membership is recorded (size 1); proposal-stage review is the active gate.
-- Mechanical design is **NOT AUTHORIZED**.
+- Batch 2 provisional membership is recorded (size 1); proposal stage is **APPROVED**.
+- Mechanical design is the next authorized stage.
+- RUN/HOLD disposition is **NOT AUTHORIZED**.
 - Implementation/execution is **NOT AUTHORIZED**.
 - Remaining standing-inventory candidates stay unselected.
-- Next substantive research action: complete proposal-stage review of the Batch 2 lifecycle document.
-- Proposal review does not itself authorize mechanical design, RUN/HOLD disposition, implementation, or execution.
+- Next substantive research action: write and review mechanical design in the Batch 2 lifecycle document.
+- Mechanical-design authorization does not itself authorize RUN/HOLD disposition, implementation, or execution.
