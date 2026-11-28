@@ -2,10 +2,14 @@
 
 **Status:** Model 0 challenge design, non-normative.  
 **Review state:** **APPROVED**  
+**Challenge execution authorization (C1-C3):** **AUTHORIZED**  
+**Challenge execution state:** **PERFORMED**  
+**Evidence/results state:** **RECORDED / BEING REVIEWED**  
+**Final scientific disposition:** **BEING REVIEWED**  
 **Frozen model authority:** [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md)  
 **Active continuity:** [idob_relational_space_localization_index_2.md](idob_relational_space_localization_index_2.md)
 
-Human approval accepts this challenge design. It does **not** authorize C1/C2/C3 execution, R1/R2 realization, requirements changes, architecture changes, or modification of frozen Model 0.
+Human approval accepted this challenge design. Execution authorization for C1-C3 was recorded separately and is now completed; R1/R2 realization, requirements changes, architecture changes, and modification of frozen Model 0 remain unauthorized.
 
 ## Purpose
 
@@ -408,9 +412,11 @@ The challenge program must not become an open-ended characterization loop.
 
 ## 14. What this document does not authorize
 
-This challenge design does **not** authorize:
+This challenge design section preserves the original non-authorization boundary at design freeze.  
+Subsequent explicit authorization for C1-C3 execution was recorded separately and applied without changing the frozen design.
 
-- C1/C2/C3 execution;
+Still not authorized:
+
 - new fixture creation;
 - new characterization code;
 - R1 implementation;
@@ -430,3 +436,121 @@ This challenge design does **not** authorize:
 - Gate C;
 - Category/YAML integration;
 - production behavior changes.
+
+## 15. Challenge execution evidence (C1-C3)
+
+Execution order applied exactly as frozen:
+
+- C1 -> C2 -> C3
+
+Machine-readable challenge artifact:
+
+- `local_characterization/sessions/idob_relational_space_localization_s2m_model_0_challenge/runs/20261128_164419__idob_rel_space_localization_s2m_model_0_challenge.json`
+
+Bounded execution utility used:
+
+- [idob_relational_space_localization_s2m_model_0_challenge_characterization.py](../../support/tools/idob_relational_space_localization_s2m_model_0_challenge_characterization.py)
+- purpose: execute C1-C3 evidence extraction/replay in one deterministic, auditable pass only.
+- no Model 0 relation implementation, no production semantic change, no R1/R2 realization, and no new read edge.
+
+Validation/replay:
+
+- C1 semantic-slice replay: pass
+- C2 duplicate fixed-input production probe replay: pass per case
+- C3 reused evidence replay flags: pass (`CR01`, `CR02`, `CR06`)
+- challenge runner syntax check (`py_compile`): pass
+
+### C1 result
+
+Target:
+
+- P2 / R3 / Minimum Utility Criterion 3
+
+Evidence used:
+
+- `local_characterization/sessions/idob_relational_space_localization_s2m_seed_shared_content_experiment/runs/20261128_151324__idob_rel_space_localization_s2m_seed_shared_content_experiment.json`
+- frozen inspected cells: M1, M2, M3
+
+Observed bounded result:
+
+- classification: `preservation_supported`
+- candidate identities/multiplicity/status organization remained explicit in the bounded trace;
+- distinct status values were preserved where present (for example `candidate_unselected` and `refused` in M2);
+- unresolved/unavailable distinctions present in the bounded record remained explicit.
+
+Bounded interpretation:
+
+- supports alternative/status preservation for the challenged bounded trace.
+
+Contradiction/capability boundary:
+
+- contradiction: none
+- named capability boundary: none
+
+### C2 result
+
+Target:
+
+- P1 / R1 / Minimum Utility Criterion 5 prerequisite
+
+Evidence used:
+
+- direct production behavior probe under identical fixed inputs for M1-M3 (`run1` vs `run2`), using existing runtime path only;
+- no R1 provenance retention or new edge implemented.
+
+Recorded key/card inputs and candidate-set retrieval result:
+
+- in all challenged cases/runs, `structural_key = null`, `card_id = null`, `candidate_group_ids = null`;
+- candidate-set outputs replayed identically per fixed input.
+
+Observed bounded result:
+
+- classification: `lookup_instability_or_contradiction`
+- deterministic candidate retrieval by fixed input is observable;
+- keyed lookup identity (`structural_key`/`card_id`) is not evidenced in the challenged production path.
+
+Contradiction/capability boundary:
+
+- contradiction: deterministic retrieval observed, but no non-null structural_key/card_id lookup identity emitted for challenged cases;
+- named capability boundary: `STRUCTURAL_KEY_OR_CARD_ID_LOOKUP_IDENTITY_UNREALIZED_IN_CURRENT_PATH`.
+
+### C3 result
+
+Target:
+
+- P3 / R2 / Minimum Utility Criterion 4
+
+Evidence used:
+
+- traversal: `TC01_support`, `TC02_no_correspondence`
+- correspondence: `CR01_support_record`, `CR02_no_relation_record`
+- lineage support boundary evidence: `CR06_duplicate_dependency`
+
+Observed bounded result:
+
+- strongest supported classification: `association_only`
+- cue/provenance/state co-variation is observed (for example supporting present in `CR01`, absent in `CR02`);
+- attributable participation is not supported by existing evidence.
+
+Contradiction/capability boundary:
+
+- contradiction: none
+- named capability boundary: `NO_ATTRIBUTABLE_CONTEXT_EVIDENCE_CANDIDATE_STATE_PARTICIPATION_OPERATION_IN_CURRENT_REALIZATION`.
+
+### Overall bounded challenge disposition (proposed)
+
+- `RETAIN WITH BOUNDED REVISION`
+
+Reason:
+
+- C1 supports R3-preservation behavior in bounded trace;
+- C2 challenges the currently stated keyed-lookup mechanical grounding as evidenced in this challenged path;
+- C3 supports association-only classification with an explicit attributable-participation capability boundary.
+
+### Requirements-change gate status (separate discussion only)
+
+- R1 gate: `NOT OPEN`
+- R2 gate: `OPEN FOR SEPARATE DISCUSSION`
+- potential semantic-policy gap: `NOT IDENTIFIED_FROM_CURRENT_EVIDENCE`
+
+No normative requirements change, semantic-policy change, or architecture change is authorized or performed by this challenge execution record.

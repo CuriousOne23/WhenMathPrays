@@ -93,12 +93,17 @@ Batch 2 evidence remains part of the accumulated characterization record. Ordina
 - Review state: **APPROVED**
 - Challenge units: **C1 → C2 → C3**
 - Challengeability: P2/R3 challengeable now; P1/R1 partially challengeable now; P3/R2 blocked for direct participation test by known capability gap
-- Challenge execution: **NOT AUTHORIZED**
+- Challenge execution: **PERFORMED**
+- Challenge evidence/results: **RECORDED / BEING REVIEWED**
+- Overall challenge disposition: **BEING REVIEWED**
 - R1/R2 realization: **NOT AUTHORIZED**
 - Requirements change: **NOT AUTHORIZED**
 - Ordinary Batch 3 selection: remains **PAUSED**
-- Approval of the challenge design does not authorize execution
-- Next step: explicit authorization of challenge execution (starting with C1), if and when separately granted
+- Challenge execution remained bounded to C1-C3 only
+- R1 requirements gate (separate discussion): **NOT OPEN**
+- R2 requirements gate (separate discussion): **OPEN FOR SEPARATE DISCUSSION** (no requirement authorized)
+- Model 0 remains unchanged pending review
+- Next step: review C1-C3 evidence and proposed bounded Model 0 challenge disposition
 
 ## 6. Simplified experimental-document workflow
 
@@ -162,10 +167,16 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Model 0 contains R1, R2, R3 only; R1 has a provenance-retention gap; R2 has an attributable-participation gap; R3 is realized.
 - Model 0 challenge design: **APPROVED** — [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md).
 - Challenge units: C1, C2, C3 (order C1 → C2 → C3).
-- Challenge execution: **NOT AUTHORIZED**.
+- Challenge execution: **PERFORMED**.
+- Challenge evidence/results: **RECORDED / BEING REVIEWED**.
+- Overall challenge disposition: **BEING REVIEWED**.
+- Proposed bounded disposition from executed challenge: `RETAIN WITH BOUNDED REVISION`.
+- R1 requirements gate (separate discussion): **NOT OPEN**.
+- R2 requirements gate (separate discussion): **OPEN FOR SEPARATE DISCUSSION**.
+- Potential semantic-policy gap from executed challenge: **NOT IDENTIFIED FROM CURRENT EVIDENCE**.
 - R1/R2 realization: **NOT AUTHORIZED**.
 - Candidate realization requirements remain **non-normative**; no requirements change is authorized.
 - Ordinary Batch 3 inventory selection: remains **PAUSED**; standing-inventory candidates stay unselected/unranked.
-- Next recorded program step: explicit authorization of challenge execution (starting with C1), if and when separately granted.
-- Approval of the challenge design does not authorize C1/C2/C3 execution.
+- Next recorded program step: review of C1-C3 evidence and proposed bounded Model 0 challenge disposition.
+- Model 0 remains unchanged pending review; no execution-time revision/repair authorized.
 - Architecture, HOW-2, Gate C, Category/YAML integration, and conceptual expansion of Model 0 remain **NOT AUTHORIZED**.
