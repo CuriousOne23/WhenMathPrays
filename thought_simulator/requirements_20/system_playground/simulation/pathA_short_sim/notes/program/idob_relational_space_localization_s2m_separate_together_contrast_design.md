@@ -1,11 +1,12 @@
 # IdOB Relational-Space Localization S2M Separate-Together Contrast Design
 
 **Date:** 2026-11-28  
-**Status:** Mechanical characterization design prepared for review (non-normative).  
+**Status:** Mechanical characterization design (non-normative).  
 **Proposal authority:** [idob_relational_space_localization_s2m_separate_together_contrast_proposal.md](idob_relational_space_localization_s2m_separate_together_contrast_proposal.md).  
 **Purpose:** Freeze bounded mechanical prerequisites for realizing the separate-together contrast under existing authority, or record HOLD if it cannot be constructed cleanly.
 
-Review state: **BEING REVIEWED**
+Review state: **APPROVED**  
+Disposition: **HOLD**
 
 ## 1) Design intent
 
