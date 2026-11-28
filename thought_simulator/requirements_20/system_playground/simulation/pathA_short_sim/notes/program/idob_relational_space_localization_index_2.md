@@ -33,7 +33,7 @@ Bounded methodological result: Batch 1 produced two informative construction HOL
 ### Batch 2 member (sole unit)
 
 - seed-surface authorized shared-content inspection → [idob_relational_space_localization_s2m_seed_shared_content_experiment.md](idob_relational_space_localization_s2m_seed_shared_content_experiment.md)  
-  (proposal APPROVED; mechanical design APPROVED; construction disposition RUN; implementation/execution not authorized)
+  (proposal APPROVED; mechanical design APPROVED; construction disposition RUN; implementation/execution PERFORMED; observation/evidence RECORDED / BEING REVIEWED; closeout PENDING)
 
 ### Remaining candidates
 
@@ -53,7 +53,7 @@ Cardinality variation and overlap variation are separate inventory candidates on
 
 ## 5. Batch 2 state
 
-**Batch 2:** sole unit selected; proposal and mechanical design APPROVED; construction disposition RUN; implementation/execution not authorized.
+**Batch 2:** sole unit selected; proposal and mechanical design APPROVED; construction disposition RUN; implementation/execution performed; observation/evidence recorded and under review; closeout pending.
 
 - Batch 2 size: **1**
 - member: seed-surface authorized shared-content inspection
@@ -61,9 +61,9 @@ Cardinality variation and overlap variation are separate inventory candidates on
 - scientific question/proposal: **APPROVED**
 - mechanical design: **APPROVED**
 - construction disposition: **RUN**
-- implementation: **NOT AUTHORIZED**
-- execution: **NOT AUTHORIZED**
-- observation/evidence: **PENDING**
+- implementation: **AUTHORIZED -> PERFORMED**
+- execution: **AUTHORIZED -> PERFORMED**
+- observation/evidence: **RECORDED / BEING REVIEWED**
 - closeout: **PENDING**
 
 No second Batch 2 experiment is selected. Batch size remains 1 because only one candidate survived scientific-question review cleanly enough to freeze.
@@ -122,10 +122,9 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Scientific question/proposal: **APPROVED**.
 - Mechanical design: **APPROVED**.
 - Construction disposition: **RUN**.
-- Implementation: **NOT AUTHORIZED**.
-- Execution: **NOT AUTHORIZED**.
-- Observation/evidence: **PENDING**.
+- Implementation: **AUTHORIZED -> PERFORMED**.
+- Execution: **AUTHORIZED -> PERFORMED**.
+- Observation/evidence: **RECORDED / BEING REVIEWED**.
 - Closeout: **PENDING**.
 - Remaining standing-inventory candidates stay **UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED**.
-- Next gate: explicit authorization of implementation/execution after review of the recorded mechanical design and RUN disposition.
-- Recording RUN does not itself authorize implementation or execution.
+- Next gate: evidence/observation review and explicit disposition (or HOLD/STOP if later evidence reconciliation requires it).

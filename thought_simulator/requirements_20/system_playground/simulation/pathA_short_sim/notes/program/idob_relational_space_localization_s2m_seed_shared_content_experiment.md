@@ -2,7 +2,7 @@
 
 **Status:** Lifecycle experiment record (non-normative).  
 **Batch:** Breadth-First Batch 2 (sole experimental unit; size 1).  
-**Lifecycle stage:** mechanical design APPROVED; construction disposition RUN; implementation/execution not authorized.  
+**Lifecycle stage:** mechanical design APPROVED; construction disposition RUN; implementation/execution performed; observation/evidence recorded; closeout pending review.  
 **Proposal-stage review state:** **APPROVED** (frozen).  
 **Mechanical-design review state:** **APPROVED**.  
 **Construction disposition:** **RUN**.
@@ -264,15 +264,78 @@ Candidate ↔ support sharing observed in Batch 1 must not be reinterpreted as a
 
 ## 8. Observation / evidence
 
-**PENDING — IMPLEMENTATION / EXECUTION NOT AUTHORIZED.**
+**RECORDED / BEING REVIEWED — IMPLEMENTATION AND EXECUTION PERFORMED.**
 
-No predicted results.  
-No preliminary record inspection is migrated into this section.  
-Execution has not occurred.
+Implementation/execution authorization gate history for this unit:
+
+- implementation: **AUTHORIZED** (this execution job)
+- execution: **AUTHORIZED** (this execution job)
+- implementation: **PERFORMED**
+- execution: **PERFORMED**
+
+Machine-readable evidence artifact:
+
+- `local_characterization/sessions/idob_relational_space_localization_s2m_seed_shared_content_experiment/runs/20261128_151324__idob_rel_space_localization_s2m_seed_shared_content_experiment.json`
+
+Inspected population (frozen order): `M1 -> M2 -> M3`
+
+Authority anchors inspected:
+
+- M1: traversal `TC02_no_correspondence`, support `CR02_no_relation_record`
+- M2: traversal `TC10_multi_candidate` (support via aggregate correspondence fields in the same traversal record)
+- M3: traversal `TC01_support`, support `CR01_support_record`
+
+Primary comparison (seed ↔ candidate/support authorized shared identity/relation):
+
+- M1:
+  - seed↔candidate authorized shared identity: none claimed
+  - seed↔support authorized shared identity: none claimed
+  - seed↔candidate authorized shared relation: none claimed
+  - seed↔support authorized shared relation: none claimed
+- M2:
+  - seed↔candidate authorized shared identity: none claimed
+  - seed↔support authorized shared identity: none claimed
+  - seed↔candidate authorized shared relation: none claimed
+  - seed↔support authorized shared relation: none claimed
+- M3:
+  - seed↔candidate authorized shared identity: none claimed
+  - seed↔support authorized shared identity: none claimed
+  - seed↔candidate authorized shared relation: none claimed
+  - seed↔support authorized shared relation: none claimed
+
+Primary reason recorded in all three inspected cases:
+
+- authorized seed fields (`written_relations_count`, `crossing_fields`) do not provide a discrete named seed identity/relation field under the frozen rule, so seed↔candidate/support shared-identity/shared-relation classification remains unresolved in-record.
+
+Surface-specific information (without authorized equality to seed):
+
+- seed-specific: `written_relations_count=1` and null crossing packet values in each inspected case.
+- candidate/support-specific: candidate identities/selection states and support/correspondence states recorded as evidence context only.
+
+Unresolved/unavailable comparison:
+
+- recorded for each case as:
+  - `UNRESOLVED_NO_SEED_NAMED_ITEM_FIELD_IN_AUTHORIZED_SEED_SURFACE` for seed↔candidate
+  - `UNRESOLVED_NO_SEED_NAMED_ITEM_FIELD_IN_AUTHORIZED_SEED_SURFACE` for seed↔support
+
+Provenance for claimed shared items:
+
+- none (no shared item claims were made).
+
+Context-only integrity field (outside Batch 2 primary question):
+
+- candidate↔support shared identifiers were retained only as contextual information and not treated as primary evidence.
+
+Replay / validation:
+
+- semantic-slice replay: **PASS** (matching duplicate extraction fingerprints)
+- frozen population enforced: **true**
+- candidate↔support not used as primary evidence: **true**
+- runner syntax check (`py_compile`): **PASS**
 
 ## 9. Closeout / claim boundary
 
-**PENDING — no scientific closeout authorized.**
+**PENDING REVIEW — no scientific closeout performed in this execution job.**
 
 ## 10. Status / review history
 
@@ -281,7 +344,7 @@ Execution has not occurred.
 - scientific question / proposal stage: **APPROVED** (frozen);
 - mechanical design: **APPROVED**;
 - construction disposition: **RUN**;
-- implementation: **NOT AUTHORIZED**;
-- execution: **NOT AUTHORIZED**;
-- observation/evidence: **PENDING**;
+- implementation: **AUTHORIZED -> PERFORMED**;
+- execution: **AUTHORIZED -> PERFORMED**;
+- observation/evidence: **RECORDED / BEING REVIEWED**;
 - closeout: **PENDING**.
