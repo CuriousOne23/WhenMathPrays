@@ -12,11 +12,12 @@
 
 ## 2. Current research posture
 
-- Research remains breadth-first characterization.
+- Research remains breadth-first characterization, with Model 0 now frozen as a provisional mapping formulation for challenge.
 - “Cognitive space” / “S2M space” remains a name for the domain under observation and does not assert a geometry, topology, dimensions, coordinates, basis, boundaries, composition law, or other formal organization.
 - Experiments may be formalized more precisely than the unknown being explored.
 - Controlled observations and bounded claims remain the governing discipline.
-- No map, localization representation, localization source, HOW-2, Gate C, or architecture change is authorized by this index.
+- No map implementation, localization representation, localization source, HOW-2, Gate C, or architecture change is authorized by this index.
+- Model 0 is a non-normative formulation artifact only; it does not authorize requirements or production changes.
 
 ## 3. Batch 1 handoff summary
 
@@ -35,11 +36,13 @@ Bounded methodological result: Batch 1 produced two informative construction HOL
 - seed-surface authorized shared-content inspection → [idob_relational_space_localization_s2m_seed_shared_content_experiment.md](idob_relational_space_localization_s2m_seed_shared_content_experiment.md)  
   (proposal APPROVED; mechanical design APPROVED; construction disposition RUN; implementation/execution PERFORMED; observation/evidence RECORDED / BEING REVIEWED; closeout PENDING)
 
-### Remaining candidates
+### Remaining candidates (paused — not currently being selected)
+
+Ordinary Batch 3 inventory selection is **PAUSED** while Model 0 challenge/prediction planning proceeds. Candidates remain retained and are **not** deleted.
 
 Status for every candidate below:
 
-**UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED**
+**UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED / PAUSED**
 
 - whether the M1 shared-identity pattern appears under other eligible conditions such as M2/M3;
 - whether the common-anchor eligibility limitation seen for M4/M5 appears under other future contrasts;
@@ -68,7 +71,20 @@ Cardinality variation and overlap variation are separate inventory candidates on
 
 No second Batch 2 experiment is selected. Batch size remains 1 because only one candidate survived scientific-question review cleanly enough to freeze.
 
-Recording RUN does **not** authorize implementation or execution. The next gate is explicit authorization of implementation/execution after review of the recorded mechanical design and RUN disposition.
+Batch 2 evidence remains part of the accumulated characterization record. Ordinary Batch 3 inventory selection is paused while Model 0 challenge work proceeds.
+
+## 5A. Model 0 freeze point
+
+- Model 0 document: [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md)
+- Kind: provisional S2M mapping model; non-normative formulation artifact
+- Status: **FROZEN FOR CHALLENGE**
+- Relation families: **R1, R2, R3 only** (no R4)
+- R1: mechanical lookup exists; provenance-retention gap
+- R2: attributable-participation gap (major unrealized relation)
+- R3: realized and replayable
+- Candidate realization requirements: **non-normative**; no TS requirements change authorized
+- Implementation of R1/R2, architecture, and production changes: **NOT AUTHORIZED**
+- Challenge experiments: **NOT YET AUTHORIZED** (challenge/prediction planning is the next step)
 
 ## 6. Simplified experimental-document workflow
 
@@ -119,12 +135,17 @@ This is intended to reduce document proliferation without reducing evidentiary d
 
 - Batch 1 is complete.
 - Batch 2 size is 1; sole member is seed-surface authorized shared-content inspection.
-- Scientific question/proposal: **APPROVED**.
-- Mechanical design: **APPROVED**.
-- Construction disposition: **RUN**.
-- Implementation: **AUTHORIZED -> PERFORMED**.
-- Execution: **AUTHORIZED -> PERFORMED**.
-- Observation/evidence: **RECORDED / BEING REVIEWED**.
-- Closeout: **PENDING**.
-- Remaining standing-inventory candidates stay **UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED**.
-- Next gate: evidence/observation review and explicit disposition (or HOLD/STOP if later evidence reconciliation requires it).
+- Batch 2 scientific question/proposal: **APPROVED**.
+- Batch 2 mechanical design: **APPROVED**.
+- Batch 2 construction disposition: **RUN**.
+- Batch 2 implementation: **AUTHORIZED -> PERFORMED**.
+- Batch 2 execution: **AUTHORIZED -> PERFORMED**.
+- Batch 2 observation/evidence: **RECORDED / BEING REVIEWED** (remains part of the accumulated characterization record).
+- Batch 2 closeout: **PENDING**.
+- Ordinary Batch 3 inventory selection: **PAUSED**.
+- Remaining standing-inventory candidates stay **UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED / PAUSED**.
+- Model 0 formulation phase: **FROZEN FOR CHALLENGE** — [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md).
+- Model 0 contains R1, R2, R3 only; R1 has a provenance-retention gap; R2 has an attributable-participation gap; R3 is realized.
+- Candidate realization requirements are **non-normative**; no implementation or requirements changes are authorized.
+- Next substantive research step: Model 0 challenge/prediction planning (derive the smallest bounded challenge set for P1–P3; determine existing-TS vs candidate R1/R2 dependence).
+- Challenge design, R1/R2 implementation, Batch 3 selection, architecture, HOW-2, Gate C, and Category/YAML integration remain **NOT AUTHORIZED** by this freeze.
