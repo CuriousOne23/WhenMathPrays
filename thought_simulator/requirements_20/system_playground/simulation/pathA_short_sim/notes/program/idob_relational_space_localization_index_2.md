@@ -77,6 +77,7 @@ Batch 2 evidence remains part of the accumulated characterization record. Ordina
 
 - Model 0 document: [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md)
 - Kind: provisional S2M mapping model; non-normative formulation artifact
+- Review state: **APPROVED**
 - Status: **FROZEN FOR CHALLENGE**
 - Relation families: **R1, R2, R3 only** (no R4)
 - R1: mechanical lookup exists; provenance-retention gap
@@ -85,6 +86,7 @@ Batch 2 evidence remains part of the accumulated characterization record. Ordina
 - Candidate realization requirements: **non-normative**; no TS requirements change authorized
 - Implementation of R1/R2, architecture, and production changes: **NOT AUTHORIZED**
 - Challenge experiments: **NOT YET AUTHORIZED** (challenge/prediction planning is the next step)
+- Conceptual expansion remains paused; approval does not reopen Model 0 formulation
 
 ## 6. Simplified experimental-document workflow
 
@@ -144,8 +146,9 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Batch 2 closeout: **PENDING**.
 - Ordinary Batch 3 inventory selection: **PAUSED**.
 - Remaining standing-inventory candidates stay **UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED / PAUSED**.
-- Model 0 formulation phase: **FROZEN FOR CHALLENGE** — [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md).
+- Model 0 formulation phase: **APPROVED** and **FROZEN FOR CHALLENGE** — [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md).
 - Model 0 contains R1, R2, R3 only; R1 has a provenance-retention gap; R2 has an attributable-participation gap; R3 is realized.
 - Candidate realization requirements are **non-normative**; no implementation or requirements changes are authorized.
 - Next substantive research step: Model 0 challenge/prediction planning (derive the smallest bounded challenge set for P1–P3; determine existing-TS vs candidate R1/R2 dependence).
 - Challenge design, R1/R2 implementation, Batch 3 selection, architecture, HOW-2, Gate C, and Category/YAML integration remain **NOT AUTHORIZED** by this freeze.
+- Approval does not authorize conceptual expansion of Model 0.

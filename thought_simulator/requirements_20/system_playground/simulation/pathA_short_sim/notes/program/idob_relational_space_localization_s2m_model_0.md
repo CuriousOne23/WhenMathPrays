@@ -1,6 +1,7 @@
 # IdOB Relational-Space Localization S2M Model 0
 
 **Status:** Provisional S2M mapping model, non-normative, **FROZEN FOR CHALLENGE**.  
+**Review state:** **APPROVED**.  
 **Document kind:** Formulation artifact (not a requirement, architecture specification, implementation plan, or experiment design).  
 **Active continuity:** [idob_relational_space_localization_index_2.md](idob_relational_space_localization_index_2.md)
 
@@ -470,7 +471,10 @@ Model 0 does **not**:
 
 ## 13. Freeze point
 
+**Review state: APPROVED.**  
 **MODEL 0 IS FROZEN FOR CHALLENGE.**
+
+Human approval accepts this freeze-point formulation. It does **not** reopen conceptual expansion, authorize implementation, authorize requirements changes, or authorize challenge experiments.
 
 Meaning:
 
