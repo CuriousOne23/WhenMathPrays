@@ -4,7 +4,7 @@
 **Status:** Research proposal for bounded S2M characterization (non-normative).  
 **Purpose:** Freeze a bounded proposal for observing differences in retained S2M surfaces under a separate-versus-together contrast of relational material, using already-realized legitimate observation surfaces and existing authority only.
 
-Review state: **BEING REVIEWED**
+Review state: **APPROVED**
 
 ## 1) Scientific question
 
