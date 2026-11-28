@@ -1,11 +1,12 @@
 # IdOB Relational-Space Localization S2M Identity-Retaining Organizational Change Contrast Design
 
 **Date:** 2026-11-28  
-**Status:** Mechanical characterization design prepared for review (non-normative).  
+**Status:** Mechanical characterization design (non-normative).  
 **Proposal authority:** [idob_relational_space_localization_s2m_identity_retaining_organizational_change_proposal.md](idob_relational_space_localization_s2m_identity_retaining_organizational_change_proposal.md).  
 **Purpose:** Freeze bounded mechanical prerequisites for realizing the identity-retaining organizational change contrast under existing authority, or record HOLD if it cannot be constructed cleanly.
 
-Review state: **BEING REVIEWED**
+Review state: **APPROVED**  
+Disposition: **HOLD**
 
 ## 1) Design intent
 
