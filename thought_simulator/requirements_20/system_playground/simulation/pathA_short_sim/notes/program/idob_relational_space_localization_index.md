@@ -53,7 +53,7 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - Functional reframing and competing-conjecture trajectory: **RECORDED / BEING REVIEWED**.
 - Constructive-control P0/P1 proposal: **APPROVED FOR IMPLEMENTATION/EXECUTION**.
 - Constructive-control P0/P1 mechanical design: **APPROVED FOR IMPLEMENTATION/EXECUTION**.
-- Current program state: **BOUNDED M1-M6 S2M structure-observation-surface unit CLOSED; return to broader breadth-first S2M-space exploration; next experiment NOT SELECTED / NOT AUTHORIZED**.
+- Current program state: **BOUNDED M1-M6 S2M structure-observation-surface unit CLOSED; return to broader breadth-first S2M-space exploration; separate-together contrast proposal UNDER REVIEW**.
 - Localization source selection: **NOT AUTHORIZED**.
 - Localization read/access change: **NOT AUTHORIZED**.
 - Representation-family design: **NOT AUTHORIZED**.
@@ -77,6 +77,7 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - S2M structure observation-surface closeout: **RECORDED**.
 - S2M structure observation-surface experimental unit: **CLOSED** at stated claim boundary.
 - Questions raised by M1-M6 unit: **RETAINED / NON-BLOCKING** (do not automatically authorize higher-resolution re-characterization of M1-M5).
+- S2M separate-together contrast proposal: **UNDER REVIEW**.
 - Natural-structure discovery probe: **NOT DESIGNED / NOT AUTHORIZED**.
 - Production selector research authorized: **NO**.
 - Category integration authorized: **NO**.
@@ -92,13 +93,13 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - **Information/Representation Sufficiency characterization:** implemented and executed after approved pre-execution review; evidence, observation, classifications, and bounded interpretation human-approved.
 - **Pre-localization provenance boundary:** contract approved (non-normative boundary only; no source selected/authorized).
 - **S2M structure observation-surface characterization:** bounded M1-M6 unit executed, reviewed (including interpretive correction), and closed; open questions retained as non-blocking under the research-plan trajectory-deviation criterion.
-- **Current program state:** return to broader breadth-first exploration of other aspects/properties of S2M space; next specific experiment not selected or authorized by the closeout.
+- **Current program state:** return to broader breadth-first exploration of other aspects/properties of S2M space; separate-together contrast proposal under review; next specific experiment not selected or authorized.
 
 ## Current next step
 
-Discuss/design/review a next breadth-first experimental view of S2M space as a separate package before any implementation or execution.  
+Review the separate-together contrast proposal.  
 Do not automatically deepen the closed M1-M5 neighborhood, resolve M6, select a localization source, add a read edge, propose architecture, open HOW-2 or Gate C, or reopen the closed S2M traversal characterization cycle.  
-This closeout does not authorize a next experiment.
+The proposal does not authorize mechanical design, implementation, or execution.
 
 ## Not yet authorized
 
@@ -108,7 +109,8 @@ This closeout does not authorize a next experiment.
 - Category integration work;
 - final YAML/IdOB representation design;
 - higher-resolution re-characterization of the closed M1-M5 neighborhood;
-- any next characterization run merely by virtue of this closeout.
+- any next characterization run merely by virtue of this closeout or the proposal;
+- mechanical design, implementation, or execution of the separate-together contrast.
 
 ## Document registry
 
@@ -174,6 +176,9 @@ This closeout does not authorize a next experiment.
 
 - [idob_relational_space_localization_s2m_structure_observation_surface_closeout.md](idob_relational_space_localization_s2m_structure_observation_surface_closeout.md)  
   **Role:** human-approved closeout of the bounded M1-M6 structure-observation-surface unit; corrected claim boundaries; non-blocking open questions; restoration of broader breadth-first S2M-space exploration without authorizing a next experiment.
+
+- [idob_relational_space_localization_s2m_separate_together_contrast_proposal.md](idob_relational_space_localization_s2m_separate_together_contrast_proposal.md)  
+  **Role:** bounded proposal freezing the separate-versus-together contrast as a scientific question, with operational language, evidence basis, scope, non-goals, HOLD condition, and authorization boundary; no mechanical design or execution authorized.
 
 ## Characterization program
 
