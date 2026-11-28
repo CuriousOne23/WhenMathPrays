@@ -288,3 +288,11 @@ Prior non-blocking questions from the closed M1-M6 unit remain retained separate
   **Relationship:** The observation record is [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_observation.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_observation.md). The unit closeout is [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_closeout.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_closeout.md).
 
 Future observation/realization/characterization/closeout documents should be registered here only when they are actually created.
+
+## Continuation / handoff (post–Batch 1)
+
+This index records the IdOB relational-space localization / S2M characterization track through completion of Breadth-First Batch 1. Batch 1 is complete. This index remains historical authority for the work recorded here and is not being retroactively consolidated.
+
+Continued research state, standing experimental inventory, Batch 2 and later work, and the simplified documentation workflow are maintained in:
+
+[idob_relational_space_localization_index_2.md](idob_relational_space_localization_index_2.md)
