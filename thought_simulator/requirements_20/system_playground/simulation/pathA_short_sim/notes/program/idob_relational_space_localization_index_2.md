@@ -98,14 +98,27 @@ Batch 2 evidence remains part of the accumulated characterization record. Ordina
 - C2 reconciled result: **APPROVED** — original keyed R1 grounding rejected for challenged M1–M3 path; deterministic endpoint-association candidate production identified instead (`R1_MECHANICAL_GROUNDING_REJECTED_FOR_CHALLENGED_PATH`)
 - C3 result: **APPROVED** — association only; attributable R2 participation remains unavailable
 - Overall challenge disposition: **APPROVED — RETAIN WITH BOUNDED REVISION**
-- Model 0: **APPROVED / FROZEN**, unchanged
-- Model 0 revision: **NOT YET AUTHORIZED**
-- R1 normative-requirements gate: **NOT OPEN**
-- R2 normative-requirements gate: **OPEN FOR SEPARATE DISCUSSION** (no requirement approved; no R2 implementation authorized)
-- Normative requirements changes: **NOT AUTHORIZED**
+- Model 0: **APPROVED**; historical frozen model; challenged as written; unchanged
+- Model 0 challenge: **COMPLETE**; results **APPROVED**; disposition **APPROVED — RETAIN WITH BOUNDED REVISION**
 - R1/R2 realization: **NOT AUTHORIZED**
+- Normative requirements changes: **NOT AUTHORIZED**
 - Ordinary Batch 3 selection: remains **PAUSED**
-- Next substantive step: review and disposition of the bounded R1 grounding revision, including whether it should become Model 0.1
+
+## 5C. Model 0.1 challenge-earned revision
+
+- Model 0.1 document: [idob_relational_space_localization_s2m_model_0_1.md](idob_relational_space_localization_s2m_model_0_1.md)
+- Kind: challenge-earned bounded revision; non-normative formulation artifact
+- Review state: **BEING REVIEWED**
+- Revision scope: corrects R1 mechanical grounding and P1 only
+- R1 actual candidate producer: seed endpoint → endpoint association lookup → candidate interpretation
+- R1 explicit producer provenance: not retained
+- R1 normative-requirements gate: **NOT OPEN** (pending Model 0.1 review)
+- R2: unchanged; requirements gate **OPEN FOR SEPARATE DISCUSSION**; no requirement or implementation authorized
+- R3: unchanged and supported at challenged resolution
+- Batch 3: **PAUSED**
+- Standing inventory: retained; unselected; unranked; undesigned; unauthorized
+- Next substantive step: **review Model 0.1**
+- Requirements changes and implementation: **NOT AUTHORIZED**
 
 ## 6. Simplified experimental-document workflow
 
@@ -165,19 +178,16 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Batch 2 closeout: **PENDING**.
 - Ordinary Batch 3 inventory selection: **PAUSED**.
 - Remaining standing-inventory candidates stay **UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED / PAUSED**.
-- Model 0 remains **APPROVED** and **FROZEN**, unchanged — [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md).
-- Model 0 challenge design / reconciled results: **APPROVED** — [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md).
-- Challenge execution: **PERFORMED**; evidence: **RECORDED**.
-- C1: **APPROVED** — supported at challenged resolution.
-- C2: **APPROVED** — original keyed R1 grounding rejected for challenged M1–M3 path; deterministic endpoint-association candidate production identified instead.
-- C3: **APPROVED** — association only; attributable R2 participation remains unavailable.
-- Overall challenge disposition: **APPROVED — RETAIN WITH BOUNDED REVISION**.
-- R1 requirements gate: **NOT OPEN**.
-- R2 requirements gate: **OPEN FOR SEPARATE DISCUSSION** (no requirement approved).
+- Model 0: **APPROVED**; historical frozen model; challenged as written; unchanged — [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md).
+- Model 0 challenge: **COMPLETE**; results **APPROVED**; disposition **APPROVED — RETAIN WITH BOUNDED REVISION** — [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md).
+- Model 0.1: challenge-earned bounded revision; **BEING REVIEWED** — [idob_relational_space_localization_s2m_model_0_1.md](idob_relational_space_localization_s2m_model_0_1.md).
+- Model 0.1 corrects R1 mechanical grounding and P1 only; R2/R3, utility criteria, language priors, and three-relation theory preserved.
+- R1 actual candidate producer: seed endpoint → endpoint association lookup → candidate interpretation; explicit producer provenance not retained.
+- R1 requirements gate: **NOT OPEN** (pending Model 0.1 review).
+- R2 requirements gate: **OPEN FOR SEPARATE DISCUSSION** (no requirement approved; no implementation authorized).
 - Potential semantic-policy gap: **NOT IDENTIFIED FROM CURRENT EVIDENCE**.
-- Model 0 revision: **NOT YET AUTHORIZED** (no silent rewrite of frozen Model 0; no Model 0.1 created).
 - R1/R2 realization: **NOT AUTHORIZED**.
 - Normative requirements changes: **NOT AUTHORIZED**.
-- Ordinary Batch 3 inventory selection: remains **PAUSED**; standing-inventory candidates stay unselected/unranked.
-- Next recorded program step: review and disposition of the bounded R1 grounding revision, including whether it should become Model 0.1.
-- Architecture, HOW-2, Gate C, Category/YAML integration, and conceptual expansion of frozen Model 0 remain **NOT AUTHORIZED**.
+- Ordinary Batch 3 inventory selection: remains **PAUSED**; standing-inventory candidates stay unselected/unranked/undesigned/unauthorized.
+- Next recorded program step: **review Model 0.1**.
+- Architecture, HOW-2, Gate C, Category/YAML integration, Batch 3 selection, and expansion beyond the bounded R1 correction remain **NOT AUTHORIZED**.
