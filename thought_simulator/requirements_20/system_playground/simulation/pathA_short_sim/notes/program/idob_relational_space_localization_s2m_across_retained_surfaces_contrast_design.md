@@ -5,7 +5,7 @@
 **Proposal authority:** [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_proposal.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_proposal.md).  
 **Purpose:** Freeze bounded mechanical prerequisites for realizing the across-retained-surfaces contrast under existing authority.
 
-Review state: **BEING REVIEWED**
+Review state: **BEING REVIEWED** (revised)
 
 ## 1) Design intent
 
@@ -27,9 +27,15 @@ The following are available under existing Path A realization and prior characte
 
 ## 3) Controlled conditions for this unit
 
-Select one fixed input condition for which all three retained surfaces are already represented in existing authority records (for example, an M1-M5 cell in which seed, candidate, and support states are recorded as available).
+Eligible conditions are those M1-M5 cells in existing authority records for which all three retained surfaces are represented in a form that permits extraction under the semantic-slice replay policy.
 
-The controlled factor is which surface is inspected. The input condition remains fixed.
+Deterministic selection rule (frozen before execution):
+
+1. List all eligible M1-M5 cells in the order they appear in the authoritative case matrix of the closed S2M structure-observation-surface design (M1, M2, M3, M4, M5).
+2. Select the earliest cell in that order that is eligible.
+3. Record the full list of eligible cells and the application of the rule that yields the selected cell.
+
+The controlled factor is which surface is inspected. The selected input condition remains fixed.
 
 ## 4) What must remain fixed
 
@@ -39,7 +45,9 @@ The controlled factor is which surface is inspected. The input condition remains
 
 ## 5) Differences that may travel with the contrast and bounding
 
-By design, no input-side differences travel with the contrast. Any surface-specific representation differences (for example, unresolved states present in one surface but not another) are part of the observation being recorded, not confounding factors to be removed. If a chosen condition lacks representation on one of the three surfaces in existing records, that condition is not used; another condition for which all three are represented is selected. If no such condition exists, HOLD.
+No input-side differences are intentionally introduced because the same recorded condition and authority anchor are used for all three surface inspections. Any discovered mismatch in condition identity or anchor integrity results in HOLD rather than comparison.
+
+Surface-specific representation differences (for example, unresolved states present in one surface but not another) are part of the observation being recorded, not confounding factors to be removed.
 
 ## 6) Surfaces observed
 
@@ -47,18 +55,30 @@ All three already-qualified retained surfaces under the single fixed condition: 
 
 ## 7) Successful construction
 
-Successful construction is the existence, in existing authority records, of at least one fixed input condition under which all three retained surfaces have recorded observations that can be extracted under the semantic-slice replay policy. No new case, new surface, or new presentation is required.
+Successful construction is the existence, in existing authority records, of at least one eligible M1-M5 cell under the frozen selection rule, with all three retained surfaces having recorded observations that can be extracted under the semantic-slice replay policy, and with condition identity and anchor integrity verified. No new case, new surface, or new presentation is required.
 
 ## 8) HOLD condition
 
-Return **HOLD** only if no fixed input condition exists in existing records for which all three retained surfaces are represented in a form that permits comparison under the semantic-slice policy. Under current records this condition is expected to be met for at least one M1-M5 cell; if review of the records shows otherwise, HOLD is the result.
+Return **HOLD** if:
+
+- no eligible M1-M5 cell exists under the frozen selection rule, or
+- condition identity or anchor integrity fails verification for the selected cell.
 
 ## 9) What gets recorded
 
+Admissible comparison record (frozen; no pre-classified outcomes):
+
+- Literal information present on each surface: the authorized semantic slice extracted from each surface, without translation of one surface into another.
+- Presence or absence of directly shared identifiers or relations: only where the same authorized identity or relation is explicitly present on more than one surface.
+- Surface-specific information: information present on one surface for which no direct comparison is authorized on another.
+- Unavailable or unresolved comparison: used when the surfaces do not provide a defensible common comparison basis.
+- No inferred equivalence: similar wording, position, or apparent role is not treated as sameness unless existing authority establishes the correspondence.
+
+Also recorded:
+
+- the full list of eligible conditions and the application of the frozen selection rule;
 - the fixed condition identity and its authority anchor;
-- the extracted observation from each of the three surfaces under that condition;
-- noted similarities and differences among the three surface observations;
-- confirmation that no input-side differences were introduced;
+- confirmation of condition identity and anchor integrity (or HOLD if mismatch);
 - semantic-slice replay status;
 - claim boundary that the observations are case-bounded to the selected condition and do not establish surface-independence, coherence, or any property of S2M space.
 
