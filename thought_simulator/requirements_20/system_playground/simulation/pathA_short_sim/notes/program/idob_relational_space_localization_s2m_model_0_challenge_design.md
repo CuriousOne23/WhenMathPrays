@@ -1,15 +1,19 @@
 # IdOB Relational-Space Localization S2M Model 0 Challenge Design
 
 **Status:** Model 0 challenge design, non-normative.  
-**Review state:** **APPROVED**  
+**Challenge design review state:** **APPROVED**  
 **Challenge execution authorization (C1-C3):** **AUTHORIZED**  
 **Challenge execution state:** **PERFORMED**  
-**Evidence/results state:** **RECORDED / BEING REVIEWED**  
-**Final scientific disposition:** **BEING REVIEWED**  
+**Evidence/results state:** **RECORDED**  
+**C1 result:** **APPROVED**  
+**C2 reconciled result:** **APPROVED**  
+**C3 result:** **APPROVED**  
+**Overall challenge disposition:** **APPROVED — RETAIN WITH BOUNDED REVISION**  
+**Model 0 revision:** **NOT YET AUTHORIZED**  
 **Frozen model authority:** [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md)  
 **Active continuity:** [idob_relational_space_localization_index_2.md](idob_relational_space_localization_index_2.md)
 
-Human approval accepted this challenge design. Execution authorization for C1-C3 was recorded separately and is now completed; R1/R2 realization, requirements changes, architecture changes, and modification of frozen Model 0 remain unauthorized.
+Human approval accepted this challenge design. C1–C3 execution was performed and the reconciled challenge results/disposition below are **APPROVED**. R1/R2 realization, normative requirements changes, architecture changes, creation of Model 0.1, and modification of frozen Model 0 remain unauthorized.
 
 ## Purpose
 
@@ -460,7 +464,7 @@ Validation/replay:
 - C3 reused evidence replay flags: pass (`CR01`, `CR02`, `CR06`)
 - challenge runner syntax check (`py_compile`): pass
 
-### C1 result
+### C1 result — **APPROVED**
 
 Target:
 
@@ -474,20 +478,22 @@ Evidence used:
 Observed bounded result:
 
 - classification: `preservation_supported`
-- candidate identities/multiplicity/status organization remained explicit in the bounded trace;
+- candidate identity/multiplicity/status organization remained explicit;
+- the bounded trace did not force collapse of alternatives;
+- replay passed;
 - distinct status values were preserved where present (for example `candidate_unselected` and `refused` in M2);
 - unresolved/unavailable distinctions present in the bounded record remained explicit.
 
 Bounded interpretation:
 
-- supports alternative/status preservation for the challenged bounded trace.
+- supports alternative/status preservation for the challenged bounded trace at the challenged resolution.
 
 Contradiction/capability boundary:
 
 - contradiction: none
 - named capability boundary: none
 
-### C2 result
+### C2 result — reconciled / **APPROVED**
 
 Target:
 
@@ -495,26 +501,117 @@ Target:
 
 Evidence used:
 
-- direct production behavior probe under identical fixed inputs for M1-M3 (`run1` vs `run2`), using existing runtime path only;
+- direct production behavior probe under identical fixed inputs for M1–M3 (`run1` vs `run2`), using existing runtime path only;
+- subsequent read-only runtime-path reconciliation;
+- subsequent read-only endpoint-association producer-provenance inspection;
 - no R1 provenance retention or new edge implemented.
 
-Recorded key/card inputs and candidate-set retrieval result:
+Observed:
 
-- in all challenged cases/runs, `structural_key = null`, `card_id = null`, `candidate_group_ids = null`;
-- candidate-set outputs replayed identically per fixed input.
+- M1–M3 candidate outputs replayed deterministically.
+- The challenged runtime path did not populate:
+  - `structural_key`;
+  - `card_id`;
+  - `candidate_group_ids`.
+- Runtime-path reconciliation showed that these S2M candidate identities are produced through endpoint association rather than the previously assumed keyed IdOB meaning-group lookup.
 
-Observed bounded result:
+Actual challenged production path:
 
-- classification: `lookup_instability_or_contradiction`
-- deterministic candidate retrieval by fixed input is observable;
-- keyed lookup identity (`structural_key`/`card_id`) is not evidenced in the challenged production path.
+```text
+seed written relations
+    →
+endpoint extraction
+    →
+endpoint association lookup
+    →
+candidate interpretations
+```
+
+Therefore:
+
+- deterministic candidate production is supported;
+- `structural_key` / `card_id` → candidate grounding is **not** supported for the challenged M1–M3 candidate path;
+- the original R1 mechanical grounding is rejected for these challenged cases;
+- this does **not** reject the R1 relation family itself.
+
+**Corrected bounded classification:** `R1_MECHANICAL_GROUNDING_REJECTED_FOR_CHALLENGED_PATH`
+
+The superseded original label `lookup_instability_or_contradiction` is withdrawn as too broad. Candidate production itself is **not** characterized as unstable.
+
+#### Follow-up producer-provenance inspection (read-only)
+
+A second read-only inspection traced candidate creation inside the endpoint-association producer and established:
+
+- Seed endpoints are used to load endpoint association records.
+- Candidate interpretations are constructed from association content.
+- Candidate rows retain candidate content fields such as:
+  - `from`;
+  - `relation`;
+  - `to`;
+  - `major`;
+  - optional subcategory;
+  - later `selection_state`.
+- The association loader exposes association content but does not retain an explicit source-row identity/provenance token sufficient to create a persisted provenance edge.
+- Emitted candidate records do **not** preserve an explicit:
+
+```text
+endpoint / association-record
+    →
+candidate
+```
+
+provenance edge.
+
+The lineage is therefore implicit/reconstructable by value matching in narrow cases, but is **not** retained as an explicit replayable per-candidate provenance edge.
+
+Reconstructability-by-value is **not** upgraded into explicit provenance.
+
+#### Revised R1 challenge interpretation
+
+The R1 relation family survives the challenge.
+
+What failed was the specific mechanical grounding frozen in Model 0:
+
+```text
+structural_key / card_id
+    → retrieves →
+candidate
+```
+
+for the challenged M1–M3 S2M candidate path.
+
+The actual mechanically observed production route is:
+
+```text
+seed endpoint
+    → endpoint association lookup →
+candidate interpretation
+```
+
+At the mechanical level, this is recorded only as the actual producer relationship.
+
+Frozen Model 0 is **not** silently rewritten and is **not** stated to already contain this corrected grounding.
+
+The corrected grounding is a **proposed bounded revision** resulting from challenge evidence.
+
+#### Revised R1 provenance gap
+
+The actual endpoint-association producer does not retain explicit per-candidate producer provenance.
+
+The revised finite R1 gap is therefore:
+
+Retain an explicit, replayable provenance relationship connecting the actual endpoint/association producer input to its emitted candidate interpretation, if later requirements review determines such provenance is necessary.
+
+No normative requirement text is written here.  
+No implementation is authorized.  
+Value matching is **not** asserted as sufficient provenance.
 
 Contradiction/capability boundary:
 
-- contradiction: deterministic retrieval observed, but no non-null structural_key/card_id lookup identity emitted for challenged cases;
-- named capability boundary: `STRUCTURAL_KEY_OR_CARD_ID_LOOKUP_IDENTITY_UNREALIZED_IN_CURRENT_PATH`.
+- contradiction: original keyed R1 grounding rejected for challenged M1–M3 path;
+- named capability boundary: `ENDPOINT_ASSOCIATION_PRODUCER_PROVENANCE_EDGE_NOT_RETAINED`.
 
-### C3 result
+### C3 result — **APPROVED**
 
 Target:
 
@@ -528,29 +625,52 @@ Evidence used:
 
 Observed bounded result:
 
-- strongest supported classification: `association_only`
-- cue/provenance/state co-variation is observed (for example supporting present in `CR01`, absent in `CR02`);
-- attributable participation is not supported by existing evidence.
+- strongest supported classification: **ASSOCIATION ONLY**
+- contextual/provenance and state differences have bounded observed association/co-variation;
+- existing evidence does not establish attributable participation;
+- no context-evidence/candidate/state participation operation presently exists;
+- qualification/causation is not inferred.
 
 Contradiction/capability boundary:
 
 - contradiction: none
 - named capability boundary: `NO_ATTRIBUTABLE_CONTEXT_EVIDENCE_CANDIDATE_STATE_PARTICIPATION_OPERATION_IN_CURRENT_REALIZATION`.
 
-### Overall bounded challenge disposition (proposed)
+The named R2 realization-capability boundary is preserved.
 
-- `RETAIN WITH BOUNDED REVISION`
+### Overall Model 0 challenge disposition — **APPROVED**
+
+- **APPROVED — RETAIN WITH BOUNDED REVISION**
 
 Reason:
 
-- C1 supports R3-preservation behavior in bounded trace;
-- C2 challenges the currently stated keyed-lookup mechanical grounding as evidenced in this challenged path;
-- C3 supports association-only classification with an explicit attributable-participation capability boundary.
+- C1 supports the R3 use at the challenged resolution.
+- C3 preserves the R2 association-versus-participation boundary and exposes the named R2 capability gap.
+- C2 rejected a specific R1 mechanical grounding but did not reject the R1 relation family.
+- Runtime-path reconciliation identified the actual candidate producer without requiring R4 or another relation family.
+- Therefore the smallest response is a bounded R1 grounding revision, not rejection of Model 0.
+
+Approved disposition meaning:
+
+- Model 0 is **not** rejected.
+- R3 remains supported at the challenged resolution.
+- R2 remains association-only under current realization, with the named attributable-participation gap.
+- R1 as a relation family remains viable.
+- The original `structural_key` / `card_id` mechanical grounding for R1 is rejected for the challenged M1–M3 S2M candidate path.
+- The actual challenged candidate-production path is the seed-endpoint → endpoint-association lookup → candidate-interpretation path.
+- The actual producer does not retain an explicit replayable endpoint/association-record → candidate provenance edge.
+- Therefore Model 0 requires a bounded R1 mechanical-grounding revision.
+
+Frozen Model 0 was challenged as written. C2 identified a bounded mechanical-grounding error. This challenge record contains the proposed correction. Frozen Model 0 is **not** silently rewritten. A later explicit decision will determine whether the bounded revision becomes Model 0.1 or another approved revision state.
+
+**Model 0 revision: NOT YET AUTHORIZED.**
 
 ### Requirements-change gate status (separate discussion only)
 
-- R1 gate: `NOT OPEN`
-- R2 gate: `OPEN FOR SEPARATE DISCUSSION`
-- potential semantic-policy gap: `NOT IDENTIFIED_FROM_CURRENT_EVIDENCE`
+- R1 gate: **NOT OPEN**  
+  Reason: the original R1 requirement candidate was based on the wrong mechanical grounding for the challenged path. The actual endpoint-association provenance gap is now identified, but the corrected R1 grounding and candidate realization requirement must first receive explicit review. No normative requirement is authorized.
+- R2 gate: **OPEN FOR SEPARATE DISCUSSION**  
+  Explicitly: no R2 requirement is approved; no R2 implementation is authorized; no semantic-policy change is authorized.
+- potential semantic-policy gap: **NOT IDENTIFIED FROM CURRENT EVIDENCE**
 
-No normative requirements change, semantic-policy change, or architecture change is authorized or performed by this challenge execution record.
+No normative requirements change, semantic-policy change, architecture change, R1/R2 implementation, or Model 0.1 creation is authorized or performed by this challenge execution/reconciliation record.

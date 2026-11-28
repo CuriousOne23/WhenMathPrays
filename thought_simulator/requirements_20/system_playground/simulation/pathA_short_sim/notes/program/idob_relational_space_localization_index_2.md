@@ -87,23 +87,25 @@ Batch 2 evidence remains part of the accumulated characterization record. Ordina
 - Implementation of R1/R2, architecture, and production changes: **NOT AUTHORIZED**
 - Conceptual expansion remains paused; approval does not reopen Model 0 formulation
 
-## 5B. Model 0 challenge design
+## 5B. Model 0 challenge design / reconciled results
 
 - Challenge design: [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md)
-- Review state: **APPROVED**
-- Challenge units: **C1 → C2 → C3**
-- Challengeability: P2/R3 challengeable now; P1/R1 partially challengeable now; P3/R2 blocked for direct participation test by known capability gap
+- Challenge design: **APPROVED**
 - Challenge execution: **PERFORMED**
-- Challenge evidence/results: **RECORDED / BEING REVIEWED**
-- Overall challenge disposition: **BEING REVIEWED**
+- Evidence: **RECORDED**
+- Challenge units: **C1 → C2 → C3**
+- C1 result: **APPROVED** — R3 alternative/status preservation supported at challenged resolution
+- C2 reconciled result: **APPROVED** — original keyed R1 grounding rejected for challenged M1–M3 path; deterministic endpoint-association candidate production identified instead (`R1_MECHANICAL_GROUNDING_REJECTED_FOR_CHALLENGED_PATH`)
+- C3 result: **APPROVED** — association only; attributable R2 participation remains unavailable
+- Overall challenge disposition: **APPROVED — RETAIN WITH BOUNDED REVISION**
+- Model 0: **APPROVED / FROZEN**, unchanged
+- Model 0 revision: **NOT YET AUTHORIZED**
+- R1 normative-requirements gate: **NOT OPEN**
+- R2 normative-requirements gate: **OPEN FOR SEPARATE DISCUSSION** (no requirement approved; no R2 implementation authorized)
+- Normative requirements changes: **NOT AUTHORIZED**
 - R1/R2 realization: **NOT AUTHORIZED**
-- Requirements change: **NOT AUTHORIZED**
 - Ordinary Batch 3 selection: remains **PAUSED**
-- Challenge execution remained bounded to C1-C3 only
-- R1 requirements gate (separate discussion): **NOT OPEN**
-- R2 requirements gate (separate discussion): **OPEN FOR SEPARATE DISCUSSION** (no requirement authorized)
-- Model 0 remains unchanged pending review
-- Next step: review C1-C3 evidence and proposed bounded Model 0 challenge disposition
+- Next substantive step: review and disposition of the bounded R1 grounding revision, including whether it should become Model 0.1
 
 ## 6. Simplified experimental-document workflow
 
@@ -163,20 +165,19 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Batch 2 closeout: **PENDING**.
 - Ordinary Batch 3 inventory selection: **PAUSED**.
 - Remaining standing-inventory candidates stay **UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED / PAUSED**.
-- Model 0 remains **APPROVED** and **FROZEN FOR CHALLENGE** — [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md).
-- Model 0 contains R1, R2, R3 only; R1 has a provenance-retention gap; R2 has an attributable-participation gap; R3 is realized.
-- Model 0 challenge design: **APPROVED** — [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md).
-- Challenge units: C1, C2, C3 (order C1 → C2 → C3).
-- Challenge execution: **PERFORMED**.
-- Challenge evidence/results: **RECORDED / BEING REVIEWED**.
-- Overall challenge disposition: **BEING REVIEWED**.
-- Proposed bounded disposition from executed challenge: `RETAIN WITH BOUNDED REVISION`.
-- R1 requirements gate (separate discussion): **NOT OPEN**.
-- R2 requirements gate (separate discussion): **OPEN FOR SEPARATE DISCUSSION**.
-- Potential semantic-policy gap from executed challenge: **NOT IDENTIFIED FROM CURRENT EVIDENCE**.
+- Model 0 remains **APPROVED** and **FROZEN**, unchanged — [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md).
+- Model 0 challenge design / reconciled results: **APPROVED** — [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md).
+- Challenge execution: **PERFORMED**; evidence: **RECORDED**.
+- C1: **APPROVED** — supported at challenged resolution.
+- C2: **APPROVED** — original keyed R1 grounding rejected for challenged M1–M3 path; deterministic endpoint-association candidate production identified instead.
+- C3: **APPROVED** — association only; attributable R2 participation remains unavailable.
+- Overall challenge disposition: **APPROVED — RETAIN WITH BOUNDED REVISION**.
+- R1 requirements gate: **NOT OPEN**.
+- R2 requirements gate: **OPEN FOR SEPARATE DISCUSSION** (no requirement approved).
+- Potential semantic-policy gap: **NOT IDENTIFIED FROM CURRENT EVIDENCE**.
+- Model 0 revision: **NOT YET AUTHORIZED** (no silent rewrite of frozen Model 0; no Model 0.1 created).
 - R1/R2 realization: **NOT AUTHORIZED**.
-- Candidate realization requirements remain **non-normative**; no requirements change is authorized.
+- Normative requirements changes: **NOT AUTHORIZED**.
 - Ordinary Batch 3 inventory selection: remains **PAUSED**; standing-inventory candidates stay unselected/unranked.
-- Next recorded program step: review of C1-C3 evidence and proposed bounded Model 0 challenge disposition.
-- Model 0 remains unchanged pending review; no execution-time revision/repair authorized.
-- Architecture, HOW-2, Gate C, Category/YAML integration, and conceptual expansion of Model 0 remain **NOT AUTHORIZED**.
+- Next recorded program step: review and disposition of the bounded R1 grounding revision, including whether it should become Model 0.1.
+- Architecture, HOW-2, Gate C, Category/YAML integration, and conceptual expansion of frozen Model 0 remain **NOT AUTHORIZED**.
