@@ -53,7 +53,7 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - Functional reframing and competing-conjecture trajectory: **RECORDED / BEING REVIEWED**.
 - Constructive-control P0/P1 proposal: **APPROVED FOR IMPLEMENTATION/EXECUTION**.
 - Constructive-control P0/P1 mechanical design: **APPROVED FOR IMPLEMENTATION/EXECUTION**.
-- Current program state: **BOUNDED M1-M6 S2M structure-observation-surface unit CLOSED; temporary breadth-first batch complete at design review: two units CLOSED at HOLD; across-retained-surfaces design APPROVED and implementation/execution AUTHORIZED**.
+- Current program state: **BOUNDED M1-M6 S2M structure-observation-surface unit CLOSED; Batch 1 COMPLETE (separate-together CLOSED/HOLD; across-retained-surfaces CLOSED after approved execution/observation; identity-retaining organizational change CLOSED/HOLD); Batch 2 NOT AUTHORIZED**.
 - Localization source selection: **NOT AUTHORIZED**.
 - Localization read/access change: **NOT AUTHORIZED**.
 - Representation-family design: **NOT AUTHORIZED**.
@@ -82,14 +82,21 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - S2M identity-retaining organizational change contrast proposal: **APPROVED**.
 - S2M separate-together contrast design: **APPROVED / HOLD**.
 - S2M separate-together contrast closeout: **RECORDED**.
+- S2M separate-together contrast experimental unit: **CLOSED / HOLD** at construction.
 - S2M across-retained-surfaces contrast design: **APPROVED**.
 - S2M across-retained-surfaces contrast implementation: **PERFORMED**.
 - S2M across-retained-surfaces contrast execution: **PERFORMED**.
 - S2M across-retained-surfaces contrast evidence: **RECORDED**.
 - S2M across-retained-surfaces contrast observation: **RECORDED**.
 - S2M across-retained-surfaces contrast results: **APPROVED**.
+- S2M across-retained-surfaces contrast closeout: **RECORDED**.
+- S2M across-retained-surfaces contrast experimental unit: **CLOSED** after approved execution/observation.
 - S2M identity-retaining organizational change contrast design: **APPROVED / HOLD**.
 - S2M identity-retaining organizational change contrast closeout: **RECORDED**.
+- S2M identity-retaining organizational change experimental unit: **CLOSED / HOLD** at construction.
+- Batch 1 (temporary breadth-first batch): **COMPLETE**.
+- Batch 1 methodological result: batching produced two informative construction HOLDs and one executable case-bounded observation while preserving independent claim boundaries.
+- Batch 2: **NOT AUTHORIZED**.
 - Natural-structure discovery probe: **NOT DESIGNED / NOT AUTHORIZED**.
 - Production selector research authorized: **NO**.
 - Category integration authorized: **NO**.
@@ -105,12 +112,12 @@ Frozen track authority: [idob_relational_space_localization_research_plan.md](id
 - **Information/Representation Sufficiency characterization:** implemented and executed after approved pre-execution review; evidence, observation, classifications, and bounded interpretation human-approved.
 - **Pre-localization provenance boundary:** contract approved (non-normative boundary only; no source selected/authorized).
 - **S2M structure observation-surface characterization:** bounded M1-M6 unit executed, reviewed (including interpretive correction), and closed; open questions retained as non-blocking under the research-plan trajectory-deviation criterion.
-- **Current program state:** temporary breadth-first batch execution state: across-retained-surfaces unit executed, recorded, and APPROVED; two units remain closed at HOLD; no replacement units added to the batch.
+- **Current program state:** Batch 1 complete — separate-together CLOSED/HOLD at construction; across-retained-surfaces CLOSED after approved execution/observation; identity-retaining organizational change CLOSED/HOLD at construction. Batch 2 not authorized.
 
 ## Current next step
 
-Explicit disposition of the approved across-retained-surfaces unit before any follow-on S2M experiment authorization.  
-Do not automatically deepen the closed M1-M5 neighborhood, resolve M6, select a localization source, add a read edge, propose architecture, open HOW-2 or Gate C, reopen the closed S2M traversal characterization cycle, or add replacement experiments to the current frozen batch.
+No next experiment is selected or authorized.  
+Do not automatically deepen the closed M1-M5 neighborhood, resolve M6, select a localization source, add a read edge, propose architecture, open HOW-2 or Gate C, reopen the closed S2M traversal characterization cycle, authorize Batch 2, or treat standing-inventory candidates as authorized work.
 
 ## Not yet authorized
 
@@ -121,7 +128,8 @@ Do not automatically deepen the closed M1-M5 neighborhood, resolve M6, select a 
 - final YAML/IdOB representation design;
 - higher-resolution re-characterization of the closed M1-M5 neighborhood;
 - implementation or execution of the HOLD units;
-- replacement experiments within the current frozen batch.
+- Batch 2 or any new experiment;
+- ranking, selection, design, or authorization of standing-inventory candidates.
 
 ## Document registry
 
@@ -209,11 +217,43 @@ Do not automatically deepen the closed M1-M5 neighborhood, resolve M6, select a 
 - [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_observation.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_observation.md)  
   **Role:** executed across-retained-surfaces contrast observation record with deterministic eligibility/selection trace, fixed-condition anchor integrity check, admissible comparison record, and replay result.
 
+- [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_closeout.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_closeout.md)  
+  **Role:** human-approved closeout of the across-retained-surfaces contrast unit after approved execution/observation; preserves case-bounded conclusions and claim boundary; records newly exposed questions as unselected inventory candidates only.
+
 - [idob_relational_space_localization_s2m_identity_retaining_organizational_change_design.md](idob_relational_space_localization_s2m_identity_retaining_organizational_change_design.md)  
   **Role:** mechanical design for the identity-retaining organizational change contrast; APPROVED with HOLD disposition.
 
 - [idob_relational_space_localization_s2m_identity_retaining_organizational_change_closeout.md](idob_relational_space_localization_s2m_identity_retaining_organizational_change_closeout.md)  
   **Role:** short closeout of the identity-retaining organizational change contrast unit at its mechanical-construction HOLD boundary; scientific question remains unanswered; prior identity-stability checks not treated as answering the question.
+
+## Prospective documentation workflow (Batch 2 onward)
+
+Beginning with Batch 2, the preferred experimental documentation model is:
+
+**one experiment = one lifecycle document**
+
+with clearly separated sections for:
+
+- scientific question/proposal;
+- mechanical design;
+- construction disposition (RUN/HOLD);
+- observation/evidence, if executed;
+- closeout/claim boundary;
+- status/history.
+
+This changes documentation organization only. It does not weaken existing review gates or evidentiary distinctions. Batch 1 multi-document records are not retroactively consolidated.
+
+## Standing inventory (unselected candidates)
+
+Candidates only. Not ranked, selected, designed, or authorized:
+
+- whether the M1 shared-identity pattern appears under other eligible conditions such as M2/M3;
+- whether seed-surface information ever has an authorized common comparison basis with the other retained surfaces without new access;
+- whether the common-anchor eligibility limitation seen for M4/M5 appears under other future contrasts;
+- cardinality/overlap variation;
+- limited successive-state observation.
+
+Prior non-blocking questions from the closed M1-M6 unit remain retained separately and likewise unauthorized as follow-on work by default.
 
 ## Characterization program
 
@@ -245,6 +285,6 @@ Do not automatically deepen the closed M1-M5 neighborhood, resolve M6, select a 
 - [support/tools/idob_relational_space_localization_s2m_across_retained_surfaces_contrast_characterization.py](../../support/tools/idob_relational_space_localization_s2m_across_retained_surfaces_contrast_characterization.py)  
   **What it is:** bounded across-retained-surfaces contrast characterization executable for this track. Applies frozen M1-M5 eligibility and deterministic selection, verifies fixed-condition/anchor integrity, records literal retained-surface observations and admissible comparison outputs, enforces semantic-slice replay, and writes JSON under `local_characterization/sessions/idob_relational_space_localization_s2m_across_retained_surfaces_contrast/runs/`.  
   **Open when:** You need the executable that produced across-retained-surfaces evidence for the authorized unit.  
-  **Relationship:** The observation record is [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_observation.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_observation.md).
+  **Relationship:** The observation record is [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_observation.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_observation.md). The unit closeout is [idob_relational_space_localization_s2m_across_retained_surfaces_contrast_closeout.md](idob_relational_space_localization_s2m_across_retained_surfaces_contrast_closeout.md).
 
 Future observation/realization/characterization/closeout documents should be registered here only when they are actually created.
