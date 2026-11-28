@@ -1,9 +1,11 @@
 # IdOB Relational-Space Localization S2M Model 0 Challenge Design
 
-**Status:** Model 0 challenge design, non-normative, prepared for review.  
-**Review state:** **BEING REVIEWED**  
+**Status:** Model 0 challenge design, non-normative.  
+**Review state:** **APPROVED**  
 **Frozen model authority:** [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md)  
 **Active continuity:** [idob_relational_space_localization_index_2.md](idob_relational_space_localization_index_2.md)
+
+Human approval accepts this challenge design. It does **not** authorize C1/C2/C3 execution, R1/R2 realization, requirements changes, architecture changes, or modification of frozen Model 0.
 
 ## Purpose
 

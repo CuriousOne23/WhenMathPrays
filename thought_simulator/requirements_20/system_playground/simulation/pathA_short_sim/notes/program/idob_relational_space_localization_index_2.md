@@ -90,14 +90,15 @@ Batch 2 evidence remains part of the accumulated characterization record. Ordina
 ## 5B. Model 0 challenge design
 
 - Challenge design: [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md)
-- Status: Model 0 challenge design — **BEING REVIEWED**
+- Review state: **APPROVED**
 - Challenge units: **C1 → C2 → C3**
 - Challengeability: P2/R3 challengeable now; P1/R1 partially challengeable now; P3/R2 blocked for direct participation test by known capability gap
 - Challenge execution: **NOT AUTHORIZED**
 - R1/R2 realization: **NOT AUTHORIZED**
 - Requirements change: **NOT AUTHORIZED**
 - Ordinary Batch 3 selection: remains **PAUSED**
-- Next step: review of the Model 0 challenge design
+- Approval of the challenge design does not authorize execution
+- Next step: explicit authorization of challenge execution (starting with C1), if and when separately granted
 
 ## 6. Simplified experimental-document workflow
 
@@ -159,11 +160,12 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Remaining standing-inventory candidates stay **UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED / PAUSED**.
 - Model 0 remains **APPROVED** and **FROZEN FOR CHALLENGE** — [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md).
 - Model 0 contains R1, R2, R3 only; R1 has a provenance-retention gap; R2 has an attributable-participation gap; R3 is realized.
-- Model 0 challenge design created and under review — [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md) (**BEING REVIEWED**).
+- Model 0 challenge design: **APPROVED** — [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md).
 - Challenge units: C1, C2, C3 (order C1 → C2 → C3).
 - Challenge execution: **NOT AUTHORIZED**.
 - R1/R2 realization: **NOT AUTHORIZED**.
 - Candidate realization requirements remain **non-normative**; no requirements change is authorized.
 - Ordinary Batch 3 inventory selection: remains **PAUSED**; standing-inventory candidates stay unselected/unranked.
-- Next recorded program step: review of the Model 0 challenge design.
+- Next recorded program step: explicit authorization of challenge execution (starting with C1), if and when separately granted.
+- Approval of the challenge design does not authorize C1/C2/C3 execution.
 - Architecture, HOW-2, Gate C, Category/YAML integration, and conceptual expansion of Model 0 remain **NOT AUTHORIZED**.
