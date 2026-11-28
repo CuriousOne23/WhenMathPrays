@@ -30,26 +30,39 @@ Bounded methodological result: Batch 1 produced two informative construction HOL
 
 ## 4. Standing experimental inventory
 
-Carried forward from Index 1 only. Status for every candidate:
+### Provisionally selected into Batch 2 / proposal review
+
+- seed-surface authorized shared-content inspection → [idob_relational_space_localization_s2m_seed_shared_content_experiment.md](idob_relational_space_localization_s2m_seed_shared_content_experiment.md)  
+  (derived from the prior inventory candidate concerning authorized shared content between the retained seed surface and other retained surfaces under existing records; scientific question/proposal stage only)
+
+### Remaining candidates
+
+Status for every candidate below:
 
 **UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED**
 
 - whether the M1 shared-identity pattern appears under other eligible conditions such as M2/M3;
-- whether seed-surface information ever has an authorized common comparison basis with the other retained surfaces without new access;
 - whether the common-anchor eligibility limitation seen for M4/M5 appears under other future contrasts;
-- cardinality/overlap variation;
-- limited successive-state observation.
+- limited successive-state observation;
+- cardinality variation;
+- overlap variation.
 
 Prior non-blocking questions from the closed M1-M6 unit remain under Index 1 authority and likewise unauthorized as follow-on work by default. They are not duplicated here and are not Batch 2 membership.
 
-No candidate above is prioritized or selected into Batch 2 by this index.
+Cardinality variation and overlap variation are separate inventory candidates only. Neither is prioritized or designed.
 
 ## 5. Batch 2 state
 
-**Batch 2: NOT AUTHORIZED**
+**Batch 2:** provisional membership selected; scientific question/proposal under review; not advanced beyond proposal stage.
 
-No Batch 2 experiments are currently selected.  
-No mechanical design, implementation, or execution is authorized.
+- provisional size: **1**
+- provisional member: seed-surface authorized shared-content inspection
+- lifecycle document: [idob_relational_space_localization_s2m_seed_shared_content_experiment.md](idob_relational_space_localization_s2m_seed_shared_content_experiment.md)
+- scientific question/proposal stage: **BEING REVIEWED**
+- mechanical design: **NOT AUTHORIZED**
+- implementation/execution: **NOT AUTHORIZED**
+
+No second Batch 2 experiment is selected. Batch size remains 1 because only one candidate survived scientific-question review cleanly enough to freeze.
 
 ## 6. Simplified experimental-document workflow
 
@@ -99,8 +112,9 @@ This is intended to reduce document proliferation without reducing evidentiary d
 ## 8. Current authorization state / next action
 
 - Batch 1 is complete.
-- Batch 2 is **NOT AUTHORIZED**.
-- No next experiment is selected.
-- The standing inventory exists for future batch selection.
-- The next substantive research action is discussion/review of the standing inventory and possible Batch 2 membership.
-- Such discussion does not itself authorize an experiment.
+- Batch 2 provisional membership is recorded (size 1); proposal-stage review is the active gate.
+- Mechanical design is **NOT AUTHORIZED**.
+- Implementation/execution is **NOT AUTHORIZED**.
+- Remaining standing-inventory candidates stay unselected.
+- Next substantive research action: complete proposal-stage review of the Batch 2 lifecycle document.
+- Proposal review does not itself authorize mechanical design, RUN/HOLD disposition, implementation, or execution.
