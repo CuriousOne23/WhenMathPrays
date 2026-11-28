@@ -50,6 +50,15 @@ def _count_by_key(rows: List[Dict[str, object]], key: str) -> Dict[str, int]:
     return out
 
 
+def _lineage_has_candidate_rows(lineage: Optional[Dict[str, object]]) -> bool:
+    if not lineage or "records" not in lineage:
+        return False
+    for row in lineage["records"]:
+        if str(row.get("candidate_id")) != "UNAVAILABLE" and "candidate_reference" in row:
+            return True
+    return False
+
+
 def _load_authority(base_dir: Path) -> Dict[str, Dict[str, Dict[str, object]]]:
     traversal_path = (
         base_dir
@@ -143,12 +152,17 @@ def _evaluate_eligibility(
     seed_available = bool(
         traversal and "door_result" in traversal and "written_relations_count" in traversal["door_result"]
     )
+    seed_source = "traversal_case" if seed_available else None
     if not seed_available:
         reasons.append("S_surface_seed_not_represented_in_authority_records")
 
     candidates_available = bool(
         traversal and "C_t_observation" in traversal and "candidate_keys" in traversal["C_t_observation"]
     )
+    candidates_source = "traversal_case" if candidates_available else None
+    if not candidates_available and _lineage_has_candidate_rows(lineage):
+        candidates_available = True
+        candidates_source = "lineage_case"
     if not candidates_available:
         reasons.append("S_surface_candidates_not_represented_in_authority_records")
 
@@ -229,7 +243,9 @@ def _evaluate_eligibility(
         },
         "surface_presence": {
             "S_surface_seed": seed_available,
+            "S_surface_seed_source": seed_source,
             "S_surface_candidates": candidates_available,
+            "S_surface_candidates_source": candidates_source,
             "S_surface_support": support_available,
             "support_surface_source": support_source,
         },

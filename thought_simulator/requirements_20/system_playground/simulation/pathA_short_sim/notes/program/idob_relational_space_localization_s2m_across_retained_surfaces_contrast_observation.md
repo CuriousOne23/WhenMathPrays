@@ -38,26 +38,23 @@ Authority records used:
 
 Authoritative order: `M1, M2, M3, M4, M5`
 
-Eligibility evaluation:
+Per-cell surface-source/anchor audit:
 
-- `M1`: eligible
-  - anchor: `TC02_no_correspondence` + `CR02_no_relation_record`
-  - all three retained surfaces represented
-  - condition/anchor integrity check: pass
-- `M2`: eligible
-  - anchor: `TC10_multi_candidate`
-  - all three retained surfaces represented (support from traversal aggregate support fields)
-  - condition/anchor integrity check: pass
-- `M3`: eligible
-  - anchor: `TC01_support` + `CR01_support_record`
-  - all three retained surfaces represented
-  - condition/anchor integrity check: pass
-- `M4`: ineligible
-  - anchor: `CR06_duplicate_dependency`
-  - ineligible reason: `S_surface_seed` and `S_surface_candidates` not represented in authority records for this cell
-- `M5`: ineligible
-  - anchor: `CR08_independence_unavailable`
-  - ineligible reason: `S_surface_seed` and `S_surface_candidates` not represented in authority records for this cell
+| Cell | S_surface_seed source/status | S_surface_candidates source/status | S_surface_support source/status | Common-anchor status | Eligibility |
+|---|---|---|---|---|---|
+| M1 | `TC02_no_correspondence` / present and aligned | `TC02_no_correspondence` / present and aligned | `CR02_no_relation_record` / present and aligned | pass (`The sky is blue.`, no prior context, traversal+support records agree) | eligible |
+| M2 | `TC10_multi_candidate` / present and aligned | `TC10_multi_candidate` / present and aligned | `TC10_multi_candidate` (aggregate support fields) / present and aligned | pass (`Where is the book?`, no prior context) | eligible |
+| M3 | `TC01_support` / present and aligned | `TC01_support` / present and aligned | `CR01_support_record` / present and aligned | pass (`The sky is blue.`, prior context `["cold"]`, traversal+support records agree) | eligible |
+| M4 | no seed record under `CR06_duplicate_dependency` anchor in underlying authority; previously marked available only at broader M1-M6 matrix level | `CR06_duplicate_dependency` lineage records / present | `CR06_duplicate_dependency` lineage records / present | fail for present experiment: three required surfaces cannot be established under one qualifying common fixed-condition authority anchor | ineligible |
+| M5 | no seed record under `CR08_independence_unavailable` anchor in underlying authority; previously marked available only at broader M1-M6 matrix level | `CR08_independence_unavailable` lineage records / present | `CR08_independence_unavailable` lineage records / present | fail for present experiment: three required surfaces cannot be established under one qualifying common fixed-condition authority anchor | ineligible |
+
+Eligibility audit conclusion:
+
+- `M1`: present and aligned under qualifying common anchor -> eligible.
+- `M2`: present and aligned under qualifying common anchor -> eligible.
+- `M3`: present and aligned under qualifying common anchor -> eligible.
+- `M4`: retained surface information exists, but required three-surface common-anchor criterion is not satisfied -> ineligible.
+- `M5`: retained surface information exists, but required three-surface common-anchor criterion is not satisfied -> ineligible.
 
 Eligible list in order: `["M1", "M2", "M3"]`
 
@@ -71,6 +68,16 @@ Selected fixed condition and anchor:
 - input: sentence `"The sky is blue."`, prior context `[]`
 - anchor set: traversal `TC02_no_correspondence`; support `CR02_no_relation_record`
 - explicit condition/anchor integrity check across surfaces: **pass**
+
+M4/M5 reconciliation note:
+
+M4/M5 were previously recorded as having retained surface information in the bounded M1-M6 characterization.  
+For this across-retained-surfaces unit, they are ineligible because the three required surface observations cannot be established under the qualifying common fixed condition and authority anchor required by the approved design.
+
+Implementation audit note:
+
+The original run artifact's M4/M5 reason text treated `S_surface_candidates` as traversal-only.  
+Review of authoritative lineage records confirms candidate-surface information is present there; the decisive ineligibility factor remains failure to establish all three required surfaces under one qualifying common anchor.
 
 ## 4) Literal semantic-slice observation (selected condition only)
 
