@@ -214,7 +214,7 @@ No account is declared the settled winner at this stage.
 
 The scientific characterization is provisional and structurally complete for the selected boundary, and the documentary sourcing pass has now been completed from the verified claim-to-source record.
 
-Where exact bibliographic information is already confidently available, it should be retained. Missing bibliographic metadata must not be guessed.
+Verified bibliographic information is retained in Section 13. Bibliographic metadata was not inferred or guessed.
 
 Documentary work completed in this pass:
 
@@ -233,7 +233,6 @@ Verified source set used in this characterization:
 - referenced 2023 Czech replication;
 - referenced 2024 review of good-enough processing;
 - Futrell, Gibson, and Levy work relevant to incrementality / unified expectation-memory modeling;
-- any additional primary studies required to substantiate the calibrated claims.
 
 Documentary sourcing state:
 
