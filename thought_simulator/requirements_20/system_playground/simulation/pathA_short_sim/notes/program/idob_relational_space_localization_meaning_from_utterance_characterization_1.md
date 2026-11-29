@@ -4,7 +4,7 @@
 
 **Document type:** Independent scientific characterization artifact  
 **Phase:** Phase 1  
-**Status:** Initial framing and characterization boundary  
+**Status:** Entry-region selected; provisional scientific characterization recorded; structural freeze criterion satisfied; documentary freeze criterion pending  
 **Current realization under study:** None  
 **TS authority:** None during Phase 1  
 
@@ -131,25 +131,109 @@ This list records neighboring entry points. Inclusion here does not establish th
 
 ### 5.1 Selection record
 
-Before the main characterization expands, the selected entry region must record:
+The completed entry selection record is:
 
-- **Selected region:** to be established from the initial scientific survey.
-- **Reason for selection:** why this region is an appropriate first bounded cut into the governing question.
-- **Alternatives considered:** neighboring regions that could reasonably have been selected.
-- **Reason for deferral:** why those alternatives are deferred rather than rejected.
-- **Boundary:** what Characterization 1 will deliberately not attempt to settle.
+- **Selected region:** online incremental comprehension, bounded initially to sentence-level processing during a single unfolding utterance.
+- **Reason for selection:** this is the smallest scientifically defensible first cut that remains tightly bound to the governing question while avoiding premature ontological commitments about what meaning is. Core phenomena are experimentally observable without requiring prior adoption of a settled theory of composition, construction, inference, or the ultimate representational nature of meaning.
+- **Alternatives considered:** lexical / grammatical / compositional contribution; linguistic contribution versus pragmatic/contextual inference; discourse situation models; production.
+- **Reason for deferral:** production primarily reverses the immediate direction of inquiry (from intended meaning toward linguistic expression); discourse situation models immediately expand beyond the first single-utterance boundary; lexical/compositional work more directly engages unresolved commitments about composition; linguistic-versus-pragmatic characterization quickly expands into speaker intention, world knowledge, social context, and communicative inference. These neighboring regions are deferred, not rejected.
+- **Boundary:** Characterization 1 examines sentence-level incremental comprehension as the first bounded component of obtaining meaning from an utterance; it does not equate sentence processing with the complete process of utterance interpretation.
+- **Deliberately deferred:** production; complete lexical or compositional theory; full pragmatic speaker meaning; extended discourse and situation models; broad social cognition; general world-knowledge integration; ultimate representational nature of meaning.
 
 The selection itself is therefore inspectable and open to later criticism.
 
 ---
 
-## 6. Initial Characterization Target
+## 6. Provisional Characterization of the Selected Region
 
-A provisional region of interest is the relationship between an utterance's linguistic organization and the meaning obtained from it, including cases in which different linguistic forms or structures may support related, similar, or contextually equivalent interpretations.
+The selected region for Characterization 1 is online incremental comprehension, bounded initially to sentence-level processing during a single unfolding utterance.
 
-This wording is **not frozen** and is not yet the scientific conclusion. Its purpose is to provide an initial literature-facing search region from which a more defensible Characterization 1 boundary can be selected.
+This is the first bounded observational component through which the governing question is being investigated. It does **not** claim that sentence processing completely explains how meaning is obtained from an utterance.
 
-The survey must determine how the relevant scientific fields themselves characterize this region before the project's own terminology is imposed upon it.
+### 6.1 Calibrated empirical characterization
+
+1. **Incrementality**  
+   **Evidence class:** broadly supported empirical pattern.  
+   **Working claim:** Information from each word is incrementally integrated into a developing representation.  
+   **Qualification:** degree of commitment to any single partial analysis varies.
+
+2. **Temporary ambiguity effects**  
+   **Evidence class:** replicated empirical pattern within established paradigms.  
+   **Working claim:** Temporarily ambiguous language can produce measurable processing differences at or after disambiguation. These effects have been demonstrated across multiple paradigms and in more than one language and participant population, while their magnitude and cue sensitivity vary.  
+   **Confidence boundary:** high for existence of the effect in standard materials; unrestricted cross-linguistic or cross-modal generality is not claimed.
+
+3. **Lingering or incomplete revision**  
+   **Evidence class:** highly supported but qualified empirical pattern.  
+   **Working claim:** Aspects of an earlier interpretation may persist after disambiguation under established garden-path paradigms.  
+   **Qualifications:** persistence is partial and paradigm-dependent; the form, completeness, and generality of residual representation are not singular.  
+   **Confidence boundary:** high that persistence can occur under established paradigms; moderate concerning form, completeness, and generality.
+
+4. **Modulation by lexical bias, plausibility, expectation, and memory**  
+   **Evidence class:** supported but qualified.  
+   **Working claim:** Ambiguity effects are modulated by lexical bias, plausibility, expectation, and memory constraints.  
+   **Qualification:** relative weighting is model-dependent and interactions with individual differences exist.
+
+5. **Online versus offline measures**  
+   **Evidence class:** methodological distinction.  
+   **Working claim:** Online and offline measures are commonly used to probe different stages or products of comprehension; neither should be assumed to substitute fully for the other.  
+   **Qualification:** offline measures are sensitive to task and memory demands.
+
+### 6.2 Garden-path status within the selected region
+
+Garden-path phenomena are a high-visibility experimental case within incremental comprehension, not the definition of the entire selected region.
+
+They are useful because they expose temporary ambiguity, incremental commitment, processing difficulty, revision, and persistence of preliminary interpretation.
+
+Characterization 1 therefore uses garden-path evidence as one important window rather than collapsing the entire selected region to garden-path effects alone.
+
+### 6.3 Theoretical accounts (kept separate from observations)
+
+- **Serial / syntax-first Garden Path accounts:** theoretical proposals explaining empirical patterns in this region.
+- **Parallel / constraint-based accounts:** theoretical proposals for the same region using multiple interacting constraints.
+- **Good-enough processing:**  
+  - observed finding: aspects of earlier interpretation may persist;  
+  - proposed explanation: comprehension may sometimes produce task-sufficient rather than fully resolved representations;  
+  - broader-theory status: active and influential, but not uniformly supported.  
+  Original studies support incomplete or lingering reinterpretation in tested materials. Broader good-enough processing claims remain under active investigation and receive mixed support.
+- **Resource-rational and related unified expectation-memory accounts:** proposed modeling frameworks that aim to unify expectation and memory constraints; they remain provisional.
+
+No account is declared the settled winner at this stage.
+
+### 6.4 Unresolved questions at current boundary
+
+- The precise form of intermediate representations remains disputed.
+- Conditions under which revision is complete versus partial remain unresolved at the required generality.
+- Cross-linguistic and individual-difference scope remains qualified rather than universal.
+
+### 6.5 Discriminating observation versus theoretical discrimination
+
+- **Empirical pattern:** temporarily ambiguous input can produce measurable processing differences at or after disambiguation, and aspects of earlier interpretation may persist under established garden-path paradigms.
+- **Theoretical discrimination:** competing accounts differ in predictions concerning representation of alternatives, completeness of revision, and contribution of structural versus non-structural constraints. These differences may be experimentally tested against the empirical pattern.
+
+### 6.6 Source-verification and calibration state (documentary status)
+
+The scientific characterization is provisional and structurally complete for the selected boundary, but documentary completion is still pending.
+
+Where exact bibliographic information is already confidently available, it should be retained. Missing bibliographic metadata must not be guessed.
+
+Remaining documentary work includes:
+
+1. complete bibliographic entries for every source;
+2. direct citation placement beside every substantive scientific claim;
+3. verification that each cited source supports the precise calibrated wording used here;
+4. explicit distinction among primary findings, replications, review/synthesis, and theoretical proposals;
+5. final audit separating empirical observation, qualification, theoretical explanation, and unresolved question;
+6. final confirmation that no present-realization vocabulary or evidence entered Phase 1 characterization.
+
+Bibliographic completion/verification remains required for cited or referenced materials including:
+
+- Wagers & Dillon (2025), *Open Encyclopedia of Cognitive Science*, "Sentence Processing", Version 2;
+- Christianson et al. (2001);
+- Patson et al. paraphrasing work;
+- referenced 2023 Czech replication;
+- referenced 2024 review of good-enough processing;
+- Futrell, Gibson, and Levy work relevant to incrementality / unified expectation-memory modeling;
+- any additional primary studies required to substantiate the calibrated claims.
 
 ---
 
@@ -274,15 +358,29 @@ Those classifications must emerge from later analysis and evidence rather than b
 
 ## 12. Current Stop Point
 
-This document establishes the Phase 1 question, firewall, entry-selection requirement, evidence classes, work sequence, and freeze criterion.
+Current state:
 
-It does **not** yet claim that Characterization 1 has been performed or frozen.
+- scientific survey: **PERFORMED**;
+- candidate regions: **IDENTIFIED AND COMPARED**;
+- Characterization 1 selected region: **ONLINE INCREMENTAL COMPREHENSION**;
+- selection stage: **COMPLETE**;
+- scientific characterization: **PROVISIONAL / STRUCTURALLY COMPLETE FOR CURRENT BOUNDARY**;
+- structural freeze criterion: **SATISFIED**;
+- documentary freeze criterion: **NOT YET SATISFIED**;
+- Characterization 1: **NOT YET FROZEN**;
+- Phase 1 epistemic firewall: **REMAINS ACTIVE**;
+- TS comparison before explicit freeze: **NOT AUTHORIZED**.
 
-The next work is the independent scientific survey required to:
+No further conceptual expansion or entry-region decision is presently required for Characterization 1.
 
-1. make the candidate entry regions concrete from established sources;
-2. select and justify the first bounded region;
-3. characterize that region under the Phase 1 firewall;
-4. and carry the result to the freeze criterion.
+The next work is documentary/evidentiary:
 
-Only after that freeze does comparison with TS begin.
+1. complete bibliography;
+2. direct claim-level citations;
+3. source-to-wording verification;
+4. incorporation of accepted calibrations into fully cited claim locations;
+5. final evidence/theory separation audit;
+6. Phase 1 firewall audit;
+7. final freeze review.
+
+Only after explicit Characterization 1 freeze does comparison with TS begin.
