@@ -119,7 +119,7 @@ Batch 2 evidence remains part of the accumulated characterization record. Ordina
 - R3: unchanged and supported at challenged resolution
 - Batch 3: **PAUSED**
 - Standing inventory: retained; unselected; unranked; undesigned; unauthorized
-- Previously recorded next substantive step (R1-vs-R2 requirements-discussion order decision) is now **SUSPENDED** pending completion and freeze of independent Characterization 1
+- Previously recorded next substantive step (R1-vs-R2 requirements-discussion order decision) remains **SUSPENDED** after independent Characterization 1 freeze, pending a separate independent-science-side program decision
 - Requirements changes and implementation: **NOT AUTHORIZED**
 - Further Model 0.1 conceptual expansion: **NOT AUTHORIZED**
 
@@ -129,18 +129,30 @@ Batch 2 evidence remains part of the accumulated characterization record. Ordina
 - Kind: independent scientific characterization artifact
 - Phase: **Phase 1**
 - Governing question: **"Given an utterance, how is meaning obtained?"**
-- Current status: initial framing and characterization boundary recorded; scientific survey **NOT YET PERFORMED**; Characterization 1 **NOT YET FROZEN**
+- Current status: approved freeze recorded; Characterization 1 **FROZEN AT ITS STATED BOUNDARY**
 - Current realization under study for Phase 1: **None**
 - TS authority for Phase 1: **None**
 - Phase 1 starting terrain: established science concerning cognition, language, grammar, meaning/semantics, pragmatics, and related relevant fields
 - Phase 1 firewall: excludes present TS realization, Path A architecture, Model 0/0.1, R1/R2/R3, and TS-specific vocabulary/mechanisms as evidence or organizing premises
 - S2M organizing-premise boundary: term intentionally not used as Phase 1 organizing scientific premise
-- Process state: controls/work-sequence/freeze criterion are established in the characterization document; scientific characterization itself is not yet complete
-- Entry-region selection state: first Characterization 1 entry region **NOT YET SELECTED / NOT YET FROZEN**
+- Process state: controls/work-sequence/freeze criterion established and carried through final review for Characterization 1
+- Scientific survey: **PERFORMED**
+- Candidate entry regions: **IDENTIFIED AND COMPARED**
+- Characterization 1 selected region: **ONLINE INCREMENTAL COMPREHENSION**
+- Selected boundary: **SENTENCE-LEVEL PROCESSING DURING A SINGLE UNFOLDING UTTERANCE**
+- Selection stage: **COMPLETE**
+- Scientific characterization for selected boundary: **COMPLETE**
+- Structural freeze criterion: **SATISFIED**
+- Documentary sourcing pass: **COMPLETE**
+- Documentary freeze criterion: **SATISFIED**
+- Phase 1 firewall: **INTACT**
+- Final freeze review disposition: **APPROVED FOR FREEZE WITH NON-BLOCKING NOTES**
+- Characterization 1 freeze state: **FROZEN AT ITS STATED BOUNDARY**
 - Required visible selection record (per characterization document): selected region, reason for selection, alternatives considered, reasons alternatives are deferred, and deliberate characterization boundary
 - Evidence-class and freeze-criterion usage: use exactly the characterization document's evidence classes and freeze criterion; no expansion here
 - Freeze meaning boundary: freeze does not mean permanent truth; it means the independent characterization is not later altered merely to accommodate present TS realization, while evidence-based scientific revision remains possible
-- Program-state consequence: Model 0.1 remains frozen at present resolution; Model 0.1 is not rejected or revised; R1/R2/R3 are not invalidated; no implementation or normative requirements change is authorized by this characterization start
+- Frozen-boundary scientific limit: Characterization 1 is one bounded component of obtaining meaning from an utterance; it does not claim that sentence processing completely explains utterance interpretation; neighboring regions remain deferred, not rejected
+- Program-state consequence: Model 0.1 remains frozen at present resolution; Model 0.1 is not rejected or revised; R1/R2/R3 are not invalidated; no implementation or normative requirements change is authorized by Characterization 1 freeze
 
 ## 6. Simplified experimental-document workflow
 
@@ -210,11 +222,20 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Potential semantic-policy gap: **NOT IDENTIFIED FROM CURRENT EVIDENCE**.
 - R1/R2 realization: **NOT AUTHORIZED**.
 - Normative requirements changes: **NOT AUTHORIZED**.
-- Independent Characterization 1 (Phase 1): **STARTED (FRAMING/BOUNDARY ONLY)** — [idob_relational_space_localization_meaning_from_utterance_characterization_1.md](idob_relational_space_localization_meaning_from_utterance_characterization_1.md).
-- Characterization 1 scientific survey: **NOT YET PERFORMED**.
-- Characterization 1 first entry-region selection/freeze: **NOT YET SELECTED / NOT YET FROZEN**.
-- Model 0.1 next-step order decision (corrected R1 provenance vs R2 participation requirements-discussion order): **SUSPENDED** pending Characterization 1 freeze.
+- Independent Characterization 1 (Phase 1): **FROZEN AT STATED BOUNDARY** — [idob_relational_space_localization_meaning_from_utterance_characterization_1.md](idob_relational_space_localization_meaning_from_utterance_characterization_1.md).
+- Characterization 1 scientific survey: **PERFORMED**.
+- Characterization 1 candidate regions: **IDENTIFIED AND COMPARED**.
+- Characterization 1 selected region: **ONLINE INCREMENTAL COMPREHENSION**.
+- Characterization 1 selected boundary: **SENTENCE-LEVEL PROCESSING DURING A SINGLE UNFOLDING UTTERANCE**.
+- Characterization 1 selection stage: **COMPLETE**.
+- Characterization 1 scientific characterization for selected boundary: **COMPLETE**.
+- Characterization 1 structural freeze criterion: **SATISFIED**.
+- Characterization 1 documentary sourcing pass: **COMPLETE**.
+- Characterization 1 documentary freeze criterion: **SATISFIED**.
+- Characterization 1 Phase 1 firewall: **INTACT**.
+- Model 0.1 next-step order decision (corrected R1 provenance vs R2 participation requirements-discussion order): **SUSPENDED** pending separate independent-science-side program decision.
 - Ordinary Batch 3 inventory selection: remains **PAUSED**; standing-inventory candidates stay unselected/unranked/undesigned/unauthorized.
-- Next recorded program step: perform the independent scientific survey under the Phase 1 firewall; make candidate entry regions concrete from established sources; select and justify the first bounded characterization region; characterize that region; and carry Characterization 1 to its freeze criterion.
-- Post-freeze sequencing boundary: only after Characterization 1 freeze may present TS be reintroduced for separate comparison/critique, capability assessment, discussion, manuscript work, and likely experiments.
+- Next recorded scientific decision: determine whether the frozen Characterization 1 together with the completed independent scientific survey provides sufficient scientifically supported structure to begin a higher-level independent utterance-to-meaning scientific integration, or whether another bounded scientific characterization is required first.
+- Legitimate next outcomes (decision not yet made): (1) begin independent utterance-to-meaning scientific integration if scientifically sufficient without inventing unsupported relationships; or (2) identify the scientifically necessary next bounded region and create Characterization 2 before integration.
+- Model 0.1 downstream suspension remains: R1/R2 requirements-order discussion, normative requirements changes, implementation changes, architecture changes, and other previously unauthorized downstream work remain suspended/not authorized.
 - Further Model 0.1 conceptual expansion, architecture, HOW-2, Gate C, Category/YAML integration, and Batch 3 selection remain **NOT AUTHORIZED**.

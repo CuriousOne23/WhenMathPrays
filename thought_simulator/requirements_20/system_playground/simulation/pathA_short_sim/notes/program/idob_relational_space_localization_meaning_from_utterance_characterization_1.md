@@ -4,7 +4,7 @@
 
 **Document type:** Independent scientific characterization artifact  
 **Phase:** Phase 1  
-**Status:** Entry-region selected; provisional scientific characterization recorded; structural freeze criterion satisfied; documentary freeze criterion pending  
+**Status:** Entry-region selected; scientific characterization complete for selected boundary; structural and documentary freeze criteria satisfied; Characterization 1 frozen at stated boundary  
 **Current realization under study:** None  
 **TS authority:** None during Phase 1  
 
@@ -144,7 +144,7 @@ The selection itself is therefore inspectable and open to later criticism.
 
 ---
 
-## 6. Provisional Characterization of the Selected Region
+## 6. Characterization of the Selected Region (Frozen Boundary)
 
 The selected region for Characterization 1 is online incremental comprehension, bounded initially to sentence-level processing during a single unfolding utterance.
 
@@ -212,7 +212,7 @@ No account is declared the settled winner at this stage.
 
 ### 6.6 Source-verification and calibration state (documentary status)
 
-The scientific characterization is provisional and structurally complete for the selected boundary, and the documentary sourcing pass has now been completed from the verified claim-to-source record.
+The scientific characterization is complete for the selected boundary, and documentary sourcing was completed from the verified claim-to-source record.
 
 Verified bibliographic information is retained in Section 13. Bibliographic metadata was not inferred or guessed.
 
@@ -229,15 +229,15 @@ Verified source set used in this characterization:
 
 - Wagers & Dillon (2025), *Open Encyclopedia of Cognitive Science*, "Sentence Processing", Version 2;
 - Christianson et al. (2001);
-- Patson et al. paraphrasing work;
-- referenced 2023 Czech replication;
-- referenced 2024 review of good-enough processing;
+- Patson et al. (2009), paraphrasing-task replication evidence;
+- Ceháková & Chromý (2023), cross-linguistic garden-path evidence;
+- Frances (2024), good-enough processing review/synthesis;
 - Futrell, Gibson, and Levy work relevant to incrementality / unified expectation-memory modeling;
 
 Documentary sourcing state:
 
 - **DOCUMENTARY SOURCING PASS: COMPLETE**
-- **DOCUMENTARY FREEZE CRITERION: READY FOR FINAL REVIEW**
+- **DOCUMENTARY FREEZE CRITERION: SATISFIED**
 
 ---
 
@@ -367,24 +367,19 @@ Current state:
 - scientific survey: **PERFORMED**;
 - candidate regions: **IDENTIFIED AND COMPARED**;
 - Characterization 1 selected region: **ONLINE INCREMENTAL COMPREHENSION**;
+- selected boundary: **SENTENCE-LEVEL PROCESSING DURING A SINGLE UNFOLDING UTTERANCE**;
 - selection stage: **COMPLETE**;
-- scientific characterization: **PROVISIONAL / STRUCTURALLY COMPLETE FOR CURRENT BOUNDARY**;
+- scientific characterization for selected boundary: **COMPLETE**;
 - structural freeze criterion: **SATISFIED**;
 - documentary sourcing pass: **COMPLETE**;
-- documentary freeze criterion: **READY FOR FINAL REVIEW**;
-- Characterization 1: **NOT YET FROZEN**;
-- Phase 1 epistemic firewall: **REMAINS ACTIVE**;
-- TS comparison before explicit freeze: **NOT AUTHORIZED**.
+- documentary freeze criterion: **SATISFIED**;
+- final freeze review disposition: **APPROVED FOR FREEZE WITH NON-BLOCKING NOTES**;
+- Characterization 1: **FROZEN AT ITS STATED BOUNDARY**;
+- Phase 1 epistemic firewall: **INTACT**.
 
 No further conceptual expansion or entry-region decision is presently required for Characterization 1.
 
-The next work is final review:
-
-1. final evidence/theory separation audit;
-2. Phase 1 firewall audit;
-3. independent final freeze review.
-
-Only after explicit Characterization 1 freeze does comparison with TS begin.
+Frozen boundary reminder: Characterization 1 remains one bounded component of obtaining meaning from an utterance. It does not claim that sentence processing completely explains utterance interpretation, and deferred neighboring regions remain deferred, not rejected.
 
 ---
 
