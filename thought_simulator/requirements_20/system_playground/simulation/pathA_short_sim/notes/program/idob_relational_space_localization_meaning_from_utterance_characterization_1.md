@@ -154,78 +154,78 @@ This is the first bounded observational component through which the governing qu
 
 1. **Incrementality**  
    **Evidence class:** broadly supported empirical pattern.  
-   **Working claim:** Information from each word is incrementally integrated into a developing representation.  
+   **Working claim:** Information from each word is incrementally integrated into a developing representation (Wagers & Dillon, 2025).  
    **Qualification:** degree of commitment to any single partial analysis varies.
 
 2. **Temporary ambiguity effects**  
    **Evidence class:** replicated empirical pattern within established paradigms.  
-   **Working claim:** Temporarily ambiguous language can produce measurable processing differences at or after disambiguation. These effects have been demonstrated across multiple paradigms and in more than one language and participant population, while their magnitude and cue sensitivity vary.  
+   **Working claim:** Temporarily ambiguous language can produce measurable processing differences at or after disambiguation. These effects have been demonstrated across multiple paradigms and in more than one language and participant population, while their magnitude and cue sensitivity vary (Wagers & Dillon, 2025; Ceháková & Chromý, 2023).  
    **Confidence boundary:** high for existence of the effect in standard materials; unrestricted cross-linguistic or cross-modal generality is not claimed.
 
 3. **Lingering or incomplete revision**  
    **Evidence class:** highly supported but qualified empirical pattern.  
-   **Working claim:** Aspects of an earlier interpretation may persist after disambiguation under established garden-path paradigms.  
+   **Working claim:** Aspects of an earlier interpretation may persist after disambiguation under established garden-path paradigms (Christianson et al., 2001; Patson et al., 2009; Ceháková & Chromý, 2023).  
    **Qualifications:** persistence is partial and paradigm-dependent; the form, completeness, and generality of residual representation are not singular.  
    **Confidence boundary:** high that persistence can occur under established paradigms; moderate concerning form, completeness, and generality.
 
 4. **Modulation by lexical bias, plausibility, expectation, and memory**  
    **Evidence class:** supported but qualified.  
-   **Working claim:** Ambiguity effects are modulated by lexical bias, plausibility, expectation, and memory constraints.  
+   **Working claim:** Ambiguity effects are modulated by lexical bias, plausibility, expectation, and memory constraints (Wagers & Dillon, 2025; Futrell et al., 2020).  
    **Qualification:** relative weighting is model-dependent and interactions with individual differences exist.
 
 5. **Online versus offline measures**  
    **Evidence class:** methodological distinction.  
-   **Working claim:** Online and offline measures are commonly used to probe different stages or products of comprehension; neither should be assumed to substitute fully for the other.  
+   **Working claim:** Online and offline measures are commonly used to probe different stages or products of comprehension; neither should be assumed to substitute fully for the other (Wagers & Dillon, 2025; Christianson et al., 2001; Patson et al., 2009).  
    **Qualification:** offline measures are sensitive to task and memory demands.
 
 ### 6.2 Garden-path status within the selected region
 
-Garden-path phenomena are a high-visibility experimental case within incremental comprehension, not the definition of the entire selected region.
+Garden-path phenomena are a high-visibility experimental case within incremental comprehension, not the definition of the entire selected region (Wagers & Dillon, 2025; Christianson et al., 2001; Patson et al., 2009; Ceháková & Chromý, 2023).
 
-They are useful because they expose temporary ambiguity, incremental commitment, processing difficulty, revision, and persistence of preliminary interpretation.
+They are useful because they expose temporary ambiguity, incremental commitment, processing difficulty, revision, and persistence of preliminary interpretation (Wagers & Dillon, 2025; Christianson et al., 2001; Patson et al., 2009; Ceháková & Chromý, 2023).
 
 Characterization 1 therefore uses garden-path evidence as one important window rather than collapsing the entire selected region to garden-path effects alone.
 
 ### 6.3 Theoretical accounts (kept separate from observations)
 
-- **Serial / syntax-first Garden Path accounts:** theoretical proposals explaining empirical patterns in this region.
-- **Parallel / constraint-based accounts:** theoretical proposals for the same region using multiple interacting constraints.
+- **Serial / syntax-first Garden Path accounts:** theoretical proposals explaining empirical patterns in this region (Wagers & Dillon, 2025).
+- **Parallel / constraint-based accounts:** theoretical proposals for the same region using multiple interacting constraints (Wagers & Dillon, 2025).
 - **Good-enough processing:**  
-  - observed finding: aspects of earlier interpretation may persist;  
+  - observed finding: aspects of earlier interpretation may persist (Christianson et al., 2001; Patson et al., 2009);  
   - proposed explanation: comprehension may sometimes produce task-sufficient rather than fully resolved representations;  
-  - broader-theory status: active and influential, but not uniformly supported.  
-  Original studies support incomplete or lingering reinterpretation in tested materials. Broader good-enough processing claims remain under active investigation and receive mixed support.
-- **Resource-rational and related unified expectation-memory accounts:** proposed modeling frameworks that aim to unify expectation and memory constraints; they remain provisional.
+  - broader-theory status: active and influential, but not uniformly supported (Frances, 2024).  
+  Original studies support incomplete or lingering reinterpretation in tested materials. Broader good-enough processing claims remain under active investigation and receive mixed support (Christianson et al., 2001; Patson et al., 2009; Frances, 2024).
+- **Resource-rational and related unified expectation-memory accounts:** proposed modeling frameworks that aim to unify expectation and memory constraints; they remain provisional (Futrell et al., 2020).
 
 No account is declared the settled winner at this stage.
 
 ### 6.4 Unresolved questions at current boundary
 
-- The precise form of intermediate representations remains disputed.
-- Conditions under which revision is complete versus partial remain unresolved at the required generality.
-- Cross-linguistic and individual-difference scope remains qualified rather than universal.
+- The precise form of intermediate representations remains disputed (Wagers & Dillon, 2025; Frances, 2024).
+- Conditions under which revision is complete versus partial remain unresolved at the required generality (Wagers & Dillon, 2025; Frances, 2024).
+- Cross-linguistic and individual-difference scope remains qualified rather than universal (Wagers & Dillon, 2025; Ceháková & Chromý, 2023).
 
 ### 6.5 Discriminating observation versus theoretical discrimination
 
-- **Empirical pattern:** temporarily ambiguous input can produce measurable processing differences at or after disambiguation, and aspects of earlier interpretation may persist under established garden-path paradigms.
-- **Theoretical discrimination:** competing accounts differ in predictions concerning representation of alternatives, completeness of revision, and contribution of structural versus non-structural constraints. These differences may be experimentally tested against the empirical pattern.
+- **Empirical pattern:** temporarily ambiguous input can produce measurable processing differences at or after disambiguation, and aspects of earlier interpretation may persist under established garden-path paradigms (Wagers & Dillon, 2025; Christianson et al., 2001; Patson et al., 2009; Ceháková & Chromý, 2023).
+- **Theoretical discrimination:** competing accounts differ in predictions concerning representation of alternatives, completeness of revision, and contribution of structural versus non-structural constraints. These differences may be experimentally tested against the empirical pattern (Wagers & Dillon, 2025).
 
 ### 6.6 Source-verification and calibration state (documentary status)
 
-The scientific characterization is provisional and structurally complete for the selected boundary, but documentary completion is still pending.
+The scientific characterization is provisional and structurally complete for the selected boundary, and the documentary sourcing pass has now been completed from the verified claim-to-source record.
 
 Where exact bibliographic information is already confidently available, it should be retained. Missing bibliographic metadata must not be guessed.
 
-Remaining documentary work includes:
+Documentary work completed in this pass:
 
-1. complete bibliographic entries for every source;
-2. direct citation placement beside every substantive scientific claim;
-3. verification that each cited source supports the precise calibrated wording used here;
-4. explicit distinction among primary findings, replications, review/synthesis, and theoretical proposals;
-5. final audit separating empirical observation, qualification, theoretical explanation, and unresolved question;
-6. final confirmation that no present-realization vocabulary or evidence entered Phase 1 characterization.
+1. complete bibliographic entries for all verified sources in this characterization;
+2. direct citation placement beside substantive scientific claims intended to survive freeze;
+3. verification alignment between cited sources and calibrated claim wording;
+4. explicit distinction among primary findings, replications, review/synthesis, and theoretical proposals/models;
+5. explicit maintenance of observation/theory separation in Sections 6.3 and 6.5;
+6. documentary confirmation that no present-realization vocabulary or evidence entered Phase 1 characterization.
 
-Bibliographic completion/verification remains required for cited or referenced materials including:
+Verified source set used in this characterization:
 
 - Wagers & Dillon (2025), *Open Encyclopedia of Cognitive Science*, "Sentence Processing", Version 2;
 - Christianson et al. (2001);
@@ -234,6 +234,11 @@ Bibliographic completion/verification remains required for cited or referenced m
 - referenced 2024 review of good-enough processing;
 - Futrell, Gibson, and Levy work relevant to incrementality / unified expectation-memory modeling;
 - any additional primary studies required to substantiate the calibrated claims.
+
+Documentary sourcing state:
+
+- **DOCUMENTARY SOURCING PASS: COMPLETE**
+- **DOCUMENTARY FREEZE CRITERION: READY FOR FINAL REVIEW**
 
 ---
 
@@ -366,21 +371,41 @@ Current state:
 - selection stage: **COMPLETE**;
 - scientific characterization: **PROVISIONAL / STRUCTURALLY COMPLETE FOR CURRENT BOUNDARY**;
 - structural freeze criterion: **SATISFIED**;
-- documentary freeze criterion: **NOT YET SATISFIED**;
+- documentary sourcing pass: **COMPLETE**;
+- documentary freeze criterion: **READY FOR FINAL REVIEW**;
 - Characterization 1: **NOT YET FROZEN**;
 - Phase 1 epistemic firewall: **REMAINS ACTIVE**;
 - TS comparison before explicit freeze: **NOT AUTHORIZED**.
 
 No further conceptual expansion or entry-region decision is presently required for Characterization 1.
 
-The next work is documentary/evidentiary:
+The next work is final review:
 
-1. complete bibliography;
-2. direct claim-level citations;
-3. source-to-wording verification;
-4. incorporation of accepted calibrations into fully cited claim locations;
-5. final evidence/theory separation audit;
-6. Phase 1 firewall audit;
-7. final freeze review.
+1. final evidence/theory separation audit;
+2. Phase 1 firewall audit;
+3. independent final freeze review.
 
 Only after explicit Characterization 1 freeze does comparison with TS begin.
+
+---
+
+## 13. References (verified sources used in Characterization 1)
+
+- Wagers, M., & Dillon, B. (2025). Sentence processing. In M. C. Frank & A. Majid (Eds.), *Open Encyclopedia of Cognitive Science*. MIT Press. https://doi.org/10.21428/e2759450.624d819a  
+  Version 2, published 27 May 2025.  
+  Type: review/synthesis.
+
+- Futrell, R., Gibson, E., & Levy, R. P. (2020). Lossy-context surprisal: An information-theoretic model of memory effects in sentence processing. *Cognitive Science, 44*(3), e12814. https://doi.org/10.1111/cogs.12814  
+  Type: theoretical proposal/model.
+
+- Christianson, K., Hollingworth, A., Halliwell, J. F., & Ferreira, F. (2001). Thematic roles assigned along the garden path linger. *Cognitive Psychology, 42*(4), 368–407. https://doi.org/10.1006/cogp.2001.0752  
+  Type: primary empirical study.
+
+- Patson, N. D., Darowski, E. S., Moon, N., & Ferreira, F. (2009). Lingering misinterpretations in garden-path sentences: Evidence from a paraphrasing task. *Journal of Experimental Psychology: Learning, Memory, and Cognition, 35*(1), 280–285. https://doi.org/10.1037/a0014276  
+  Type: replication / primary empirical study using paraphrasing.
+
+- Ceháková, M., & Chromý, J. (2023). Garden-path sentences and the diversity of their (mis)representations. *PLOS ONE, 18*(7), e0288817. https://doi.org/10.1371/journal.pone.0288817  
+  Type: primary empirical study / cross-linguistic replication.
+
+- Frances, C. (2024). Good enough processing: What have we learned in the 20 years since Ferreira et al. (2002)? *Frontiers in Psychology, 15*, 1323700. https://doi.org/10.3389/fpsyg.2024.1323700  
+  Type: review/synthesis.
