@@ -119,9 +119,28 @@ Batch 2 evidence remains part of the accumulated characterization record. Ordina
 - R3: unchanged and supported at challenged resolution
 - Batch 3: **PAUSED**
 - Standing inventory: retained; unselected; unranked; undesigned; unauthorized
-- Next substantive step: decide which finite realization gap crosses into requirements discussion, and in what order (corrected R1 provenance vs R2 participation)
+- Previously recorded next substantive step (R1-vs-R2 requirements-discussion order decision) is now **SUSPENDED** pending completion and freeze of independent Characterization 1
 - Requirements changes and implementation: **NOT AUTHORIZED**
 - Further Model 0.1 conceptual expansion: **NOT AUTHORIZED**
+
+## 5D. Independent meaning-from-utterance characterization (Phase 1)
+
+- Characterization document: [idob_relational_space_localization_meaning_from_utterance_characterization_1.md](idob_relational_space_localization_meaning_from_utterance_characterization_1.md)
+- Kind: independent scientific characterization artifact
+- Phase: **Phase 1**
+- Governing question: **"Given an utterance, how is meaning obtained?"**
+- Current status: initial framing and characterization boundary recorded; scientific survey **NOT YET PERFORMED**; Characterization 1 **NOT YET FROZEN**
+- Current realization under study for Phase 1: **None**
+- TS authority for Phase 1: **None**
+- Phase 1 starting terrain: established science concerning cognition, language, grammar, meaning/semantics, pragmatics, and related relevant fields
+- Phase 1 firewall: excludes present TS realization, Path A architecture, Model 0/0.1, R1/R2/R3, and TS-specific vocabulary/mechanisms as evidence or organizing premises
+- S2M organizing-premise boundary: term intentionally not used as Phase 1 organizing scientific premise
+- Process state: controls/work-sequence/freeze criterion are established in the characterization document; scientific characterization itself is not yet complete
+- Entry-region selection state: first Characterization 1 entry region **NOT YET SELECTED / NOT YET FROZEN**
+- Required visible selection record (per characterization document): selected region, reason for selection, alternatives considered, reasons alternatives are deferred, and deliberate characterization boundary
+- Evidence-class and freeze-criterion usage: use exactly the characterization document's evidence classes and freeze criterion; no expansion here
+- Freeze meaning boundary: freeze does not mean permanent truth; it means the independent characterization is not later altered merely to accommodate present TS realization, while evidence-based scientific revision remains possible
+- Program-state consequence: Model 0.1 remains frozen at present resolution; Model 0.1 is not rejected or revised; R1/R2/R3 are not invalidated; no implementation or normative requirements change is authorized by this characterization start
 
 ## 6. Simplified experimental-document workflow
 
@@ -191,6 +210,11 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Potential semantic-policy gap: **NOT IDENTIFIED FROM CURRENT EVIDENCE**.
 - R1/R2 realization: **NOT AUTHORIZED**.
 - Normative requirements changes: **NOT AUTHORIZED**.
+- Independent Characterization 1 (Phase 1): **STARTED (FRAMING/BOUNDARY ONLY)** — [idob_relational_space_localization_meaning_from_utterance_characterization_1.md](idob_relational_space_localization_meaning_from_utterance_characterization_1.md).
+- Characterization 1 scientific survey: **NOT YET PERFORMED**.
+- Characterization 1 first entry-region selection/freeze: **NOT YET SELECTED / NOT YET FROZEN**.
+- Model 0.1 next-step order decision (corrected R1 provenance vs R2 participation requirements-discussion order): **SUSPENDED** pending Characterization 1 freeze.
 - Ordinary Batch 3 inventory selection: remains **PAUSED**; standing-inventory candidates stay unselected/unranked/undesigned/unauthorized.
-- Next recorded program step: decide which of Model 0.1’s two finite realization gaps should cross into requirements discussion, and in what order (corrected R1 producer-provenance vs R2 attributable participation).
+- Next recorded program step: perform the independent scientific survey under the Phase 1 firewall; make candidate entry regions concrete from established sources; select and justify the first bounded characterization region; characterize that region; and carry Characterization 1 to its freeze criterion.
+- Post-freeze sequencing boundary: only after Characterization 1 freeze may present TS be reintroduced for separate comparison/critique, capability assessment, discussion, manuscript work, and likely experiments.
 - Further Model 0.1 conceptual expansion, architecture, HOW-2, Gate C, Category/YAML integration, and Batch 3 selection remain **NOT AUTHORIZED**.
