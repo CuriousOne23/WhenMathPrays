@@ -25,10 +25,11 @@ Use these navigation indexes to find the right family. They do not duplicate con
 
 - [notes/program/category_selection_index.md](notes/program/category_selection_index.md) — Category Selection document family (characterization, qualification, palette, observations, program closeout). Cue-source and empirical records for category evidence. **Current goal family** (category selection; see status.md). The present characterization cycle is closed at its characterized boundary ([program closeout](notes/program/category_selection_characterization_program_closeout.md)).
 - [notes/program/s2m_index.md](notes/program/s2m_index.md) — S2M document family (relational proposal and IdOB traversal proposal). Owns the mechanical chain from structure through legal candidates, correspondence, and directional discrimination. **Research (non-normative); not the current goal.** The narrow S2M seed is historical / accomplished; the current IdOB traversal characterization cycle is closed at its present-realization boundary ([closeout](notes/program/s2m_idob_traversal_characterization_closeout.md)).
-- [notes/program/idob_relational_space_localization_index.md](notes/program/idob_relational_space_localization_index.md) — IdOB relational-space localization — bounded research into whether a replaceable organizational/index layer over stable IdOB relational identities can help Path A identify a tractable active relational surface without treating organizational selection as meaning. Gate A / Phase 3 has been executed with bounded fixture-relative and oracle-relative classification CONTINUE; Gate B design is frozen; Gate B execution is not performed and not authorized. **Active research (non-normative); not the current goal.** Use the track index for current status before any Gate B work.
+- [notes/program/idob_relational_space_localization_index.md](notes/program/idob_relational_space_localization_index.md) — IdOB relational-space localization, Index 1 (historical authority through Breadth-First Batch 1). Bounded research into whether a replaceable organizational/index layer over stable IdOB relational identities can help Path A identify a tractable active relational surface without treating organizational selection as meaning. Gate A / Phase 3: CONTINUE (bounded fixture-relative / oracle-relative). Gate B: executed; classification NEGATIVE; human review APPROVED; closeout recorded; no HOW-2 in this cycle; Gate C not authorized. Batch 1 complete. **Active research (non-normative); not the current goal.**
+- [notes/program/idob_relational_space_localization_index_2.md](notes/program/idob_relational_space_localization_index_2.md) — IdOB relational-space localization / S2M characterization, Index 2 (continuity after Batch 1): the Batch 2 seed shared-content experiment (closeout pending), Model 0 (frozen, challenged) and Model 0.1 (active provisional mapping model; non-normative), and the independent meaning-from-utterance Characterization 1 (Phase 1; frozen at its stated boundary). **Active research (non-normative); not the current goal.** It authorizes no requirements, implementation, or architecture change.
 - [notes/program/scalability/scalability_index.md](notes/program/scalability/scalability_index.md) — Scalability document family (expansion principles, user guide, decision states). **Sibling program; not the current goal.**
 
-For IdOB traversal (research) questions open the S2M index. For IdOB relational-space localization (research) questions open the localization index. For Category Selection characterization questions open the Category Selection index.
+For IdOB traversal (research) questions open the S2M index. For IdOB relational-space localization (research) questions open Index 2 for the current research state and Index 1 for Batch 1 and earlier history. For Category Selection characterization questions open the Category Selection index.
 
 ## Expanding Path A
 
@@ -83,7 +84,7 @@ S2M runs as two additive outputs attached by **IdOB**. Neither replaces the teac
 
   With no selection cue (the seed currently writes `selection_cues: []`), `meaning_relations` and `active_space` are empty: the run reports `default_meaning` and lists `candidate_interpretations` without legitimizing them (`s2m/loop.py`, `s2m/legitimate.py`).
 
-  With `--enable-category-selection` (default off), TPU copies the merged ISc category result into `tp.semantic.isc_category_result` (`primitives_pathA_short.py:657-672`). `s2m/loop.py:28-37` reads `category_cue` and `top_category` from it; a non-empty cue resolves `active_space` and lets `s2m/legitimate.py` legitimize only the licensed candidates that match the selected category. The cue is reported in `cue_state` and `category_result` of `s2m_meaning`; the seed's own `selection_cues` stays `[]` (`idob/experimental_seed.py:58-59`). A cue with no licensed candidate leaves `meaning_relations` empty and marks the candidate `refused`. Replay: `PYTHONPATH=. python3 support/tools/s2m_category_selection_replay.py`.
+  With `--enable-category-selection` (default off), TPU copies the merged ISc category result into `tp.semantic.isc_category_result` (`primitives_pathA_short.py:729-745`). `s2m/loop.py:28-37` reads `category_cue` and `top_category` from it; a non-empty cue resolves `active_space` and lets `s2m/legitimate.py` legitimize only the licensed candidates that match the selected category. The cue is reported in `cue_state` and `category_result` of `s2m_meaning`; the seed's own `selection_cues` stays `[]` (`idob/experimental_seed.py:58-59`). A cue with no licensed candidate leaves `meaning_relations` empty and marks the candidate `refused`. Replay: `PYTHONPATH=. python3 support/tools/s2m_category_selection_replay.py`.
 
 - **Disabled:**
   ```bash
@@ -98,9 +99,8 @@ The primitive that performs the mapping is IdOB. Details and acceptance criteria
 ## Simulation directories
 
 - `desks/` — SOB, SROB, CnOB, SmOB.
-- `characterization/` — characterization run dispatcher, artifact writer, and the `infra_smoke` type (used only with `run_examples.py --characterize`).
+- `characterization/` — Milestone-1 characterization library: run dispatcher, artifact writer, and the `infra_smoke` type (used only with `run_examples.py --characterize`).
 - `idob/` — sum, packet, claim, and connection record.
-- `characterization/` — Milestone-1 characterization library used by `run_examples.py --characterize`.
 - `scalability/` — bounded Path A scalability analysis library used by `run_scalability.py`.
 - `support/` — YAML cards, schemas, relation list, replays.
 - `notes/program/` — status, onboarding pages, and document-family indexes.
@@ -341,8 +341,11 @@ IdOB teaching card (packet, dict `semantic_core`): [debug/primitives/IdOB.md](de
 - S2M index:  
   [notes/program/s2m_index.md](notes/program/s2m_index.md)
 
-- IdOB relational-space localization index (research):  
+- IdOB relational-space localization Index 1 (active research; historical authority through Batch 1):  
   [notes/program/idob_relational_space_localization_index.md](notes/program/idob_relational_space_localization_index.md)
+
+- IdOB relational-space localization Index 2 (active research; current localization / S2M research state):  
+  [notes/program/idob_relational_space_localization_index_2.md](notes/program/idob_relational_space_localization_index_2.md)
 
 - Scalability index:  
   [notes/program/scalability/scalability_index.md](notes/program/scalability/scalability_index.md)
@@ -387,7 +390,6 @@ pathA_short_sim/
 |-- s2m/
 |-- mapping/
 |-- stores/
-|-- characterization/
 |-- scalability/
 |
 |-- support/

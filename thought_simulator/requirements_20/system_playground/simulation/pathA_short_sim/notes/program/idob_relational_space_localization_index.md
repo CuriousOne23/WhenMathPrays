@@ -4,6 +4,8 @@
 **Status:** Navigation/continuity index (non-normative).  
 **Purpose:** Entry point for the IdOB Relational-Space Organization for Tractable Path A Selection research track.
 
+> **Current state lives in Index 2.** This index is historical authority through completion of Breadth-First Batch 1 (see *Continuation / handoff (post–Batch 1)* at the end of this page). Status lines below such as "Batch 2: NOT AUTHORIZED" and "No next experiment is selected or authorized" record the state at Batch 1 completion. For Batch 2, Model 0 / Model 0.1, and the independent meaning-from-utterance Characterization 1, open [idob_relational_space_localization_index_2.md](idob_relational_space_localization_index_2.md).
+
 ## What this track studies
 
 Whether a replaceable organizational/index layer over stable IdOB relational identities can help Path A identify a tractable active relational surface, without treating organizational selection as meaning.

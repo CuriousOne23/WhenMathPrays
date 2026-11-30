@@ -239,3 +239,17 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Legitimate next outcomes (decision not yet made): (1) begin independent utterance-to-meaning scientific integration if scientifically sufficient without inventing unsupported relationships; or (2) identify the scientifically necessary next bounded region and create Characterization 2 before integration.
 - Model 0.1 downstream suspension remains: R1/R2 requirements-order discussion, normative requirements changes, implementation changes, architecture changes, and other previously unauthorized downstream work remain suspended/not authorized.
 - Further Model 0.1 conceptual expansion, architecture, HOW-2, Gate C, Category/YAML integration, and Batch 3 selection remain **NOT AUTHORIZED**.
+
+## 9. Characterization program
+
+Registers the characterization executables for work tracked in this index. Index 1 registers the earlier executables (Gate A / Phase 3, Gate B, Information/Representation Sufficiency, P0/P1 constructive control, M1-M6 structure observation surface, across-retained-surfaces contrast). Each script's docstring and its lifecycle/design document remain the contract.
+
+- [support/tools/idob_relational_space_localization_s2m_seed_shared_content_experiment_characterization.py](../../support/tools/idob_relational_space_localization_s2m_seed_shared_content_experiment_characterization.py)  
+  **What it is:** Batch 2 seed-surface shared-content characterization (sole Batch 2 unit). Inspects the frozen M1-M3 cells, records seed/candidate/support shared-identity and shared-relation comparisons under the frozen equality rule, runs the semantic-slice replay, and writes JSON under `local_characterization/sessions/idob_relational_space_localization_s2m_seed_shared_content_experiment/runs/`.  
+  **Inputs:** the S2M IdOB traversal and correspondence run artifacts at fixed paths under `local_characterization/sessions/` (gitignored local artifacts; not carried by a clean checkout).  
+  **Relationship:** lifecycle document [idob_relational_space_localization_s2m_seed_shared_content_experiment.md](idob_relational_space_localization_s2m_seed_shared_content_experiment.md).
+
+- [support/tools/idob_relational_space_localization_s2m_model_0_challenge_characterization.py](../../support/tools/idob_relational_space_localization_s2m_model_0_challenge_characterization.py)  
+  **What it is:** bounded C1 → C2 → C3 challenge execution for frozen Model 0. Computes the C1-C3 classifications, a proposed overall challenge disposition, and the requirements-change gate states, and writes JSON under `local_characterization/sessions/idob_relational_space_localization_s2m_model_0_challenge/runs/`. It does not modify Model 0.  
+  **Inputs include:** the Batch 2 seed shared-content run artifact and the S2M IdOB traversal, correspondence, and lineage-opposition run artifacts at fixed paths under `local_characterization/sessions/` (gitignored local artifacts; not carried by a clean checkout).  
+  **Relationship:** challenge design [idob_relational_space_localization_s2m_model_0_challenge_design.md](idob_relational_space_localization_s2m_model_0_challenge_design.md); model [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md); revision [idob_relational_space_localization_s2m_model_0_1.md](idob_relational_space_localization_s2m_model_0_1.md).
