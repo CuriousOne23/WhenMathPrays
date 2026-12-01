@@ -113,3 +113,6 @@ thought_simulator/requirements_20/system_playground/simulation/pathA_short_sim/l
 thought_simulator/requirements_20/system_playground/simulation/pathA_short_sim/local_scalability/*
 !thought_simulator/requirements_20/system_playground/simulation/pathA_short_sim/local_scalability/.gitignore
 /debug_query_log.txt
+
+# Local WMP Context Bridge - never commit to repository
+/WMP_Context_Bridge/
