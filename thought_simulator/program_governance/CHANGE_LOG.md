@@ -236,3 +236,6 @@
 2026-11-30 | Path A Account drift | main @ 1433575; Nov 28–29 door/status.md drift report filed; status.md door link resolved; earlier flags still open | write=no
 2026-11-30 | ShortSim Docs scheduled drift watch | 8:08 AM MST run; range 4b9431a..1433575; K1–K5 on branch shortsim-docs/20261130-1433575 (commit b6e934a, PR not open); M1–M2 carried forward; N3, N4, N5, N7, D4, P1 still open; V1–V10 | write=no
 2026-11-30 | Helm | digest 2026-11-30; recorded Flow F-000, Catalog C-000 (C-005 still open; 11-23 already shown as C-005), Terms T-060, Inventory 2026-11-30, Path A Account 2026-11-30, ShortSim Docs 2026-11-30 (PR not open); governance reports only | write=no
+2026-12-07 | Catalog weekly safety net | C-000 | none; all eight scope files byte-identical to 11-30 scan at 143357593135; C-005 still open (bare `meaning_semantics`); C-001–C-003 open, C-004 closed; next id C-006 | write=no
+2026-11-30 | ShortSim Trajectory | NEUTRAL, leaning ADVANCES note filed (27657bf...1433575) | write=no
+2026-12-07 | Helm | digest 2026-12-07 on PR #219; recorded Catalog C-000, ShortSim Trajectory 2026-11-30 (NEUTRAL, leaning ADVANCES); Flow, Terms, and Inventory 2026-12-07 pending | write=no
