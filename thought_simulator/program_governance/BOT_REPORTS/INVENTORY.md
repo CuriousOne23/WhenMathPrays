@@ -1,9 +1,9 @@
 repo: CuriousOne23/WhenMathPrays
-as_of: 2026-11-30
-sha: 1433575
-working_tree_bytes: 20969161
-git_dir_bytes: 6967461
-tracked_bytes: 20969161
+as_of: 2026-12-07
+sha: 15ec839
+working_tree_bytes: 20969238
+git_dir_bytes: 6968780
+tracked_bytes: 20969238
 file_count: 2726
 top_n: 100
 
@@ -112,34 +112,43 @@ Inventory agent suggest-only report: a human decides keep/delete/gitignore; noth
 | 99 | thought_simulator/program_governance/BOT_INBOX.md | BOT_INBOX.md | 26898 | other | yes | keep |  |
 | 100 | thought_simulator/requirements_20/20.92_ts_parameter_table.md | 20.92_ts_parameter_table.md | 26834 | requirements | yes | keep |  |
 
-## Delta vs 2026-11-23
+## Delta vs 2026-11-30
 
-- sha: b204030 -> 1433575 (commit date 2026-11-28 18:11:33 America/Phoenix; subject: closing characterization)
-- working_tree_bytes: 19784157 -> 20969161 (+1185004)
-- git_dir_bytes: 6595272 -> 6967461 (+372189); shallow-clone .git size can vary across clones
-- tracked_bytes: 19784157 -> 20969161 (+1185004)
-- file_count: 2623 -> 2726 (+103)
+- sha: 1433575 -> 15ec839 (commit date 2026-12-01 03:21:58 America/Phoenix; subject: Update .gitignore). Only one commit on main since 1433575.
+- working_tree_bytes: 20969161 -> 20969238 (+77)
+- git_dir_bytes: 6967461 -> 6968780 (+1319); shallow-clone .git size can vary across clones. This week's git_dir_bytes is from a separate --depth 1 clone (the analysis clone was --depth 50 so 1433575 was reachable for the .gitignore diff).
+- tracked_bytes: 20969161 -> 20969238 (+77)
+- file_count: 2726 -> 2726 (+0)
 - suggested counts: keep=99, delete=0, gitignore=1 -> keep=99, delete=0, gitignore=1 (unchanged)
-- top-100 size changes (still present): LATEST.md 119705 -> 197646 (+77941); category_selection_observation.md 72187 -> 77369 (+5182); primitives_pathA_short.py 36732 -> 39261 (+2529); 20.705_patha_pathb_flow.md 41134 -> 43110 (+1976); user_guide.md 27258 -> 28622 (+1364); category_selection_stage1_modification_map.md 30592 -> 30616 (+24)
-- top-100 exits (6): still present, dropped below the new rank-100 cutoff of 26834 bytes (sizes unchanged): docs/geometry_of_thought_basins.md (26499); thought_simulator/thought_simulator_playground/40.60_iiinb_prototypes/software_description.md (26149); thought_simulator/requirements_20/20.32_cob_requirements.md (25549); thought_simulator/thought_simulator_playground/40.160_tp_lifecycle/harness.py (25474); docs/Relational_Physics.md (25422); thought_simulator/requirements_20/20.80_gb_requirements.md (25412)
-- top-100 entries (6): thought_simulator/program_governance/BOT_REPORTS/2026-11-23.md (136451); thought_simulator/requirements_20/system_playground/simulation/pathA_short_sim/notes/program/idob_relational_space_localization_research_plan.md (33305); thought_simulator/program_governance/BOT_REPORTS/2026-11-27.md (30271); thought_simulator/requirements_20/system_playground/simulation/pathA_short_sim/notes/program/category_selection_program_reference.md (30265); thought_simulator/requirements_20/system_playground/simulation/pathA_short_sim/support/tools/idob_relational_space_localization_information_representation_sufficiency_characterization.py (29203); thought_simulator/requirements_20/system_playground/simulation/pathA_short_sim/support/tools/idob_relational_space_localization_gate_b_characterization.py (27012)
+- top-100 size changes (still present): none. All 100 paths and sizes are identical to 2026-11-30.
+- top-100 exits (0): none.
+- top-100 entries (0): none.
+- The +77 tracked/working-tree bytes are exactly the growth of .gitignore (3218 -> 3295). No other path was added, deleted, or resized. `git diff --stat --diff-filter=D 1433575 HEAD` is empty; `git diff --name-status 1433575 HEAD` is only `M .gitignore`.
 
 ## Other observations
 
-- Live-tree re-verification (fresh clone at sha 1433575; each path checked on disk and with git ls-files):
+- .gitignore change at 15ec839 (`git diff 1433575 HEAD -- .gitignore`): three lines appended after `/debug_query_log.txt` (file also lost its trailing newline):
+
+      # Local WMP Context Bridge - never commit to repository
+      /WMP_Context_Bridge/
+
+  The new `/WMP_Context_Bridge/` rule matches no tracked file. `WMP_Context_Bridge/` is not present in the fresh-clone working tree.
+- Tracked files that already match .gitignore (`git ls-files -ci --exclude-standard`; rule from `git check-ignore -v --no-index`). Neither is in the top 100, and both rules already existed at 1433575 (same line numbers). The 2026-12-01 commit did not create these matches:
+  - docs/assets/dummy.md (1 byte, a single newline): already gitignored (`.gitignore:106:docs/assets/**`). Tracked.
+  - logs/baseline/README.md (3417 bytes): already gitignored (`.gitignore:73:/logs`). Tracked.
+- Live-tree re-verification (fresh clone at sha 15ec839; each path checked on disk and with git ls-files):
   - root `$null`: confirmed absent (not in working tree, not tracked).
   - docs/bridge-to-realization/path-from-manifold-to-realization_bak.md: confirmed absent (not in working tree, not tracked).
   - thought_simulator/thought_simulator_playground/40.50_inb_prototypes/artifacts/inb_verification_run_2026-06-08.json: confirmed absent (not in working tree, not tracked). The verification copy thought_simulator/verification/30.50_inb_prototypes/inb_verification_run_2026-06-08.json remains tracked (26959 bytes, suggested keep).
   - tests/fidelity_asymmetry_sensitivity.png: confirmed not tracked and not present in the fresh-clone working tree. git check-ignore matches it via `.gitignore:36:tests/*.png` (the file itself is absent).
   - debug_query_log.txt: confirmed not tracked and not present in the fresh-clone working tree; `/debug_query_log.txt` is present in .gitignore (confirmed; check-ignore `.gitignore:115:/debug_query_log.txt`).
-  - simulations/zombie_love_plot.png: confirmed still present and tracked (108424 bytes). Not matched by .gitignore. Remains the only non-keep row (suggested gitignore). This scan did not independently verify a generator; no `zombie_love` references were found under simulations/, tests/, or tools/.
-- Human dispositions record (found; not invented). CHANGE_LOG.md 2026-11-22 EVENT disposition (11:55 AM America/Phoenix, stamp=human) and the matching block in BOT_INBOX.md / BOT_REPORTS/2026-11-23.md / LATEST.md say, recorded only (no delete/untrack/.gitignore in that change): APPROVE DELETE of the playground INB JSON (retain the verification copy) and path-from-manifold-to-realization_bak.md; APPROVE UNTRACK / IGNORE tests/fidelity_asymmetry_sensitivity.png (tests/*.png already covers it); CONDITIONAL simulations/zombie_love_plot.png (verify regenerability first; if generated, untrack and use the narrowest reasonable ignore rule; do not automatically ignore simulations/*.png); APPROVE remove+gitignore debug_query_log.txt after confirming generated debug output; APPROVE delete `$null` (no permanent ignore unless recurrence). The 2026-11-23 digest notes those cleanups still needed human go-ahead at the time of the record. The live tree at this tip matches last week's post-PR #207 verification: the approved deletes/untracks/gitignore for `$null`, the _bak.md, the playground INB JSON, the fidelity PNG, and debug_query_log.txt remain in effect; zombie_love_plot.png remains tracked, consistent with the CONDITIONAL disposition.
-- git check-ignore over all tracked files: 0 matches (no still-tracked gitignored files).
+  - simulations/zombie_love_plot.png: confirmed still present and tracked (108424 bytes). Not matched by .gitignore. Remains the only non-keep row in the top 100 (suggested gitignore). This scan did not independently verify a generator; no `zombie_love` references were found under simulations/, tests/, or tools/ (same as 2026-11-30).
+- Human dispositions record (found; not invented). CHANGE_LOG.md 2026-11-22 EVENT disposition (11:55 AM America/Phoenix, stamp=human) and the matching block in BOT_INBOX.md / BOT_REPORTS/2026-11-23.md / LATEST.md say, recorded only (no delete/untrack/.gitignore in that change): APPROVE DELETE of the playground INB JSON (retain the verification copy) and path-from-manifold-to-realization_bak.md; APPROVE UNTRACK / IGNORE tests/fidelity_asymmetry_sensitivity.png (tests/*.png already covers it); CONDITIONAL simulations/zombie_love_plot.png (verify regenerability first; if generated, untrack and use the narrowest reasonable ignore rule; do not automatically ignore simulations/*.png); APPROVE remove+gitignore debug_query_log.txt after confirming generated debug output; APPROVE delete `$null` (no permanent ignore unless recurrence). The live tree at this tip still matches the post-PR #207 verification: the approved deletes/untracks/gitignore for `$null`, the _bak.md, the playground INB JSON, the fidelity PNG, and debug_query_log.txt remain in effect; zombie_love_plot.png remains tracked, consistent with the CONDITIONAL disposition.
 - class counts in this top-100: other 28, playground 23, bot-report 20, requirements 18, binary 6, archive 3, glossary 2.
 
 ## Issues/notes
 
-- Shallow clone (--depth 1); git_dir_bytes reflects shallow .git.
+- git_dir_bytes reflects a separate shallow clone (--depth 1). The working tree used for ranking and the .gitignore diff was a --depth 50 clone of the same tip.
 - Suggest-only: no files deleted, .gitignore untouched, nothing pushed.
-- LATEST pointer line (for Helm to fold into LATEST.md / digest): `inventory: INVENTORY.md | agent=Inventory | top-100 by size | human keep/delete/gitignore | stamp=2026-11-30`
-- Intended repo paths (not committed here): thought_simulator/program_governance/BOT_REPORTS/INVENTORY.md and thought_simulator/program_governance/BOT_REPORTS/inventory/2026-11-30.md
+- LATEST pointer line (for Helm to fold into LATEST.md / digest): `inventory: INVENTORY.md | agent=Inventory | top-100 by size | human keep/delete/gitignore | stamp=2026-12-07`
+- Intended repo paths (not committed here): thought_simulator/program_governance/BOT_REPORTS/INVENTORY.md and thought_simulator/program_governance/BOT_REPORTS/inventory/2026-12-07.md
