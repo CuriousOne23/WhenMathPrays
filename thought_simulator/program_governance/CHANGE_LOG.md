@@ -244,3 +244,4 @@
 2026-12-07 | Terms weekly safety net | T-000 | none; scored on main 15ec839 vs last scan 1433575; diff is .gitignore only; T-042–T-060 still live, not re-emitted | write=no
 2026-12-14 | Catalog weekly safety net | C-000 | none; main tip 15ec839fcc99 (unchanged); all eight scope files byte-identical to 12-07 scan; C-005 still open (bare `meaning_semantics`); C-001–C-003 open, C-004 closed; next id C-006 | write=no
 2026-12-14 | Flow weekly safety net | F-000 | none; main tip still 15ec839, same as 12-07 scan; no 20.705 or hop-home change; watch note on SOB HLR-20.40.010-018 vs 20.705 §2.1 unchanged; F-001–F-008 not re-emitted; next id F-009 | write=no
+2026-12-14 | Terms weekly safety net | T-000 | none; main still 15ec839, same tip as 12-07 scan; no glossary, home, or law file changed; T-042–T-060 still live, not re-emitted | write=no
