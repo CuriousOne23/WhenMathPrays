@@ -1,5 +1,5 @@
 repo: CuriousOne23/WhenMathPrays
-as_of: 2026-12-07
+as_of: 2026-12-14
 sha: 15ec839
 working_tree_bytes: 20969238
 git_dir_bytes: 6968780
@@ -150,5 +150,5 @@ Inventory agent suggest-only report: a human decides keep/delete/gitignore; noth
 
 - git_dir_bytes reflects a separate shallow clone (--depth 1). The working tree used for ranking and the .gitignore diff was a --depth 50 clone of the same tip.
 - Suggest-only: no files deleted, .gitignore untouched, nothing pushed.
-- LATEST pointer line (for Helm to fold into LATEST.md / digest): `inventory: INVENTORY.md | agent=Inventory | top-100 by size | human keep/delete/gitignore | stamp=2026-12-07`
-- Intended repo paths (not committed here): thought_simulator/program_governance/BOT_REPORTS/INVENTORY.md and thought_simulator/program_governance/BOT_REPORTS/inventory/2026-12-07.md
+- LATEST pointer line (for Helm to fold into LATEST.md / digest): `inventory: INVENTORY.md | agent=Inventory | top-100 by size | human keep/delete/gitignore | stamp=2026-12-14`
+- Intended repo paths (not committed here): thought_simulator/program_governance/BOT_REPORTS/INVENTORY.md and thought_simulator/program_governance/BOT_REPORTS/inventory/2026-12-14.md
