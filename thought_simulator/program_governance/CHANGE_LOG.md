@@ -246,3 +246,4 @@
 2026-12-14 | Flow weekly safety net | F-000 | none; main tip still 15ec839, same as 12-07 scan; no 20.705 or hop-home change; watch note on SOB HLR-20.40.010-018 vs 20.705 §2.1 unchanged; F-001–F-008 not re-emitted; next id F-009 | write=no
 2026-12-14 | Terms weekly safety net | T-000 | none; main still 15ec839, same tip as 12-07 scan; no glossary, home, or law file changed; T-042–T-060 still live, not re-emitted | write=no
 2026-12-14 | Inventory weekly safety net | re-stamp of the 12-07 scan with no content change; 2726 files; keep 99, gitignore 1 (simulations/zombie_love_plot.png, conditional), delete 0 | write=no
+2026-12-21 | Flow weekly safety net | F-000 | none; main tip still 15ec839, unchanged since 12-07 and 12-14 scans; no 20.705 or hop-home changes; watch note on SOB HLR-20.40.010-018 vs 20.705 §2.1 unchanged; F-001–F-008 not re-emitted; next id F-009 | write=no
