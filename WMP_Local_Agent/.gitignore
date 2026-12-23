@@ -1,0 +1,23 @@
+# Runtime state
+buffer/
+logs/
+outbound_events/
+review_results/
+tx_working/
+staging/results/
+
+# Python and pytest caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments and local configuration
+.venv/
+venv/
+.env
+.env.*
+
+# Generated diagnostic captures
+tests/diagnostics/captures/
+tests/diagnostics/results/
+tests/diagnostics/**/*.zip
