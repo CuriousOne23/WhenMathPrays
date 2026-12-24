@@ -13,6 +13,7 @@ eggs/
 # (Do not ignore .vscode so settings.json is shared)
 
 # Large / generated binaries (see docs/OFFLINE_MEDIA.md)
+*.zip
 docs/music/audio/
 docs/videos/
 docs/Other_papers/
