@@ -14,6 +14,7 @@ eggs/
 
 # Large / generated binaries (see docs/OFFLINE_MEDIA.md)
 *.zip
+*.gz
 docs/music/audio/
 docs/videos/
 docs/Other_papers/
