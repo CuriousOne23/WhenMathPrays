@@ -252,3 +252,4 @@
 2026-12-21 | Terms weekly safety net | T-000 | none; main still 15ec839, unchanged since 12-07 and 12-14 scans; no glossary, home, or law file changed; T-042–T-060 still live, not re-emitted | write=no
 2026-12-22 | ShortSim Status goal-distance | catch-up report filed; covers pathA_short_sim work 5329a67b to 14335759 | write=no
 2026-12-28 | Catalog weekly safety net | C-000 | none; main tip 8c20ae2fbaf8 (moved from 15ec839fcc99); all eight scope files byte-identical to 12-21 scan; C-005 still open (bare `meaning_semantics`); C-001–C-003 open, C-004 closed; next id C-006 | write=no
+2026-12-28 | Flow weekly safety net | F-000 | none; main 8c20ae2 (baseline 15ec839); compare 15ec839...8c20ae2 6 commits, 4 files changed, 0 paths under thought_simulator/requirements_20/; all 41 baseline files and 28/28 hops unchanged; watch note on SOB HLR-20.40.010-018 vs 20.705 §2.1 unchanged; F-001–F-008 not re-emitted; next id F-009 | write=no
