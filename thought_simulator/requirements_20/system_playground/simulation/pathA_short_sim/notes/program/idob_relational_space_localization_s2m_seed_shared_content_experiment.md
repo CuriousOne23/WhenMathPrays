@@ -335,7 +335,7 @@ Replay / validation:
 
 ## 9. Closeout / claim boundary
 
-**PENDING REVIEW — no scientific closeout performed in this execution job.**
+**CLOSED / BOUNDED OBSERVATIONAL LIMITATION** (Grok: APPROVE WITH CORRECTIONS). For M1-M3, no authorized seed-to-candidate/support shared identities or relations were claimed. The frozen comparison remained `UNRESOLVED_NO_SEED_NAMED_ITEM_FIELD_IN_AUTHORIZED_SEED_SURFACE`: the authorized seed fields lack a named item. This does not establish absence of shared structure, fundamental incomparability, or failure of other mapping routes. Replay PASS; frozen population enforced; candidate-support sharing excluded. The limitation was anticipated. **Local utility:** this mapping route cannot presently establish shared identity; other category-signal investigations remain open.
 
 ## 10. Status / review history
 
@@ -346,5 +346,5 @@ Replay / validation:
 - construction disposition: **RUN**;
 - implementation: **AUTHORIZED -> PERFORMED**;
 - execution: **AUTHORIZED -> PERFORMED**;
-- observation/evidence: **RECORDED / BEING REVIEWED**;
-- closeout: **PENDING**.
+- observation/evidence: **RECORDED / REVIEWED**;
+- closeout: **CLOSED / BOUNDED OBSERVATIONAL LIMITATION**.

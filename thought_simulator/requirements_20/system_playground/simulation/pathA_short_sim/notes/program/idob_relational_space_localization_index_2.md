@@ -34,8 +34,7 @@ Bounded methodological result: Batch 1 produced two informative construction HOL
 ### Batch 2 member (sole unit)
 
 - seed-surface authorized shared-content inspection → [idob_relational_space_localization_s2m_seed_shared_content_experiment.md](idob_relational_space_localization_s2m_seed_shared_content_experiment.md)  
-  (proposal APPROVED; mechanical design APPROVED; construction disposition RUN; implementation/execution PERFORMED; observation/evidence RECORDED / BEING REVIEWED; closeout PENDING)
-
+  (proposal APPROVED; mechanical design APPROVED; construction disposition RUN; implementation/execution PERFORMED; observation/evidence RECORDED; closeout CLOSED / BOUNDED OBSERVATIONAL LIMITATION: no authorized shared items under the frozen seed field scope; the absence of relational structure is not established)
 ### Remaining candidates (paused — not currently being selected)
 
 Ordinary Batch 3 inventory selection is **PAUSED** while Model 0 challenge/prediction planning proceeds. Candidates remain retained and are **not** deleted.
@@ -56,7 +55,7 @@ Cardinality variation and overlap variation are separate inventory candidates on
 
 ## 5. Batch 2 state
 
-**Batch 2:** sole unit selected; proposal and mechanical design APPROVED; construction disposition RUN; implementation/execution performed; observation/evidence recorded and under review; closeout pending.
+**Batch 2:** sole unit completed; proposal and mechanical design APPROVED; construction disposition RUN; implementation/execution performed; evidence recorded; closeout **CLOSED / BOUNDED OBSERVATIONAL LIMITATION**. No authorized shared items were found within the frozen seed field scope; this does not establish absence of relational structure.
 
 - Batch 2 size: **1**
 - member: seed-surface authorized shared-content inspection
@@ -66,8 +65,8 @@ Cardinality variation and overlap variation are separate inventory candidates on
 - construction disposition: **RUN**
 - implementation: **AUTHORIZED -> PERFORMED**
 - execution: **AUTHORIZED -> PERFORMED**
-- observation/evidence: **RECORDED / BEING REVIEWED**
-- closeout: **PENDING**
+- observation/evidence: **RECORDED / REVIEWED** (bounded by frozen seed field scope; retained in the accumulated characterization record).
+- closeout: **CLOSED / BOUNDED OBSERVATIONAL LIMITATION**.
 
 No second Batch 2 experiment is selected. Batch size remains 1 because only one candidate survived scientific-question review cleanly enough to freeze.
 
@@ -208,8 +207,8 @@ This is intended to reduce document proliferation without reducing evidentiary d
 - Batch 2 construction disposition: **RUN**.
 - Batch 2 implementation: **AUTHORIZED -> PERFORMED**.
 - Batch 2 execution: **AUTHORIZED -> PERFORMED**.
-- Batch 2 observation/evidence: **RECORDED / BEING REVIEWED** (remains part of the accumulated characterization record).
-- Batch 2 closeout: **PENDING**.
+- Batch 2 observation/evidence: **RECORDED / REVIEWED** (bounded observational limitation; retained in the accumulated characterization record).
+- Batch 2 closeout: **CLOSED / BOUNDED OBSERVATIONAL LIMITATION**; no authorized shared items under frozen seed scope, without concluding absence of relational structure.
 - Ordinary Batch 3 inventory selection: **PAUSED**.
 - Remaining standing-inventory candidates stay **UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED / PAUSED**.
 - Model 0: **APPROVED**; historical frozen model; challenged as written; unchanged — [idob_relational_space_localization_s2m_model_0.md](idob_relational_space_localization_s2m_model_0.md).
