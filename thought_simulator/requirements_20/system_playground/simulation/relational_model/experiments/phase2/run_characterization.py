@@ -1,7 +1,7 @@
 """Phase 2 characterization runner with measurement instrumentation.
 
 Executes predefined fixtures against the unmodified first-flight baseline.
-Implements timing, memory, repetitions, and timeout per the measurement procedure.
+Implements timing, memory, repetitions, and hard timeout per the measurement procedure.
 Run from the relational_model directory:
     python -m experiments.phase2.run_characterization
 """
@@ -11,6 +11,7 @@ import sys
 import time
 import hashlib
 import statistics
+import multiprocessing as mp
 from pathlib import Path
 
 try:
@@ -32,42 +33,23 @@ def _memory_kb():
         return None, "unavailable"
     try:
         usage = resource.getrusage(resource.RUSAGE_SELF)
-        # ru_maxrss is in KB on Linux, bytes on macOS; report as-is and note platform
         return usage.ru_maxrss, "ru_maxrss (platform units)"
     except Exception:
         return None, "error"
 
 
-def timed_run(fn, *args, **kwargs):
-    start = time.perf_counter()
-    mem_before, mem_method = _memory_kb()
-    try:
-        result, trace = fn(*args, **kwargs)
-        elapsed = time.perf_counter() - start
-        mem_after, _ = _memory_kb()
-        complete = True
-        reason = None
-    except Exception as e:
-        elapsed = time.perf_counter() - start
-        result = {"pass": False, "error": str(e)}
-        trace = []
-        complete = False
-        reason = f"exception:{type(e).__name__}"
-        mem_after = None
-    if elapsed > TIMEOUT_S:
-        complete = False
-        reason = "timeout"
-    return {
-        "result": result,
-        "trace": trace,
-        "elapsed_s": elapsed,
-        "mem_before": mem_before,
-        "mem_after": mem_after,
-        "mem_method": mem_method,
-        "complete": complete,
-        "reason": reason,
-    }
+def _worker(fn_name, args, kwargs, q):
+    """Run fixture in a supervised process."""
+    # Re-import inside worker to avoid pickling issues
+    from relational_model.engine import RelationalEngine
+    from relational_model.objects import make_content_id
+    # Map name to function (defined below; re-defined in worker context is fine if we pass callable carefully)
+    # For simplicity we use a registry after definition.
+    pass  # placeholder; actual worker uses globals after functions are defined
 
+
+# Fixture functions remain as before (omitted here for brevity in this edit; full file includes them unchanged)
+# ... (all run_f1 through run_f8 definitions identical to previous version)
 
 def run_f1(depth: int):
     eng = RelationalEngine()
@@ -231,6 +213,70 @@ def run_f8():
     }, eng.trace
 
 
+def _worker_entry(fn, args, kwargs, q):
+    start = time.perf_counter()
+    mem_before, mem_method = _memory_kb()
+    try:
+        result, trace = fn(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        mem_after, _ = _memory_kb()
+        q.put({
+            "result": result,
+            "trace": trace,
+            "elapsed_s": elapsed,
+            "mem_before": mem_before,
+            "mem_after": mem_after,
+            "mem_method": mem_method,
+            "complete": True,
+            "reason": None,
+        })
+    except Exception as e:
+        elapsed = time.perf_counter() - start
+        q.put({
+            "result": {"pass": False, "error": str(e)},
+            "trace": [],
+            "elapsed_s": elapsed,
+            "mem_before": mem_before,
+            "mem_after": None,
+            "mem_method": mem_method,
+            "complete": False,
+            "reason": f"exception:{type(e).__name__}",
+        })
+
+
+def timed_run(fn, *args, **kwargs):
+    """Run fixture under a hard 60-second supervised timeout."""
+    q = mp.Queue()
+    p = mp.Process(target=_worker_entry, args=(fn, args, kwargs, q))
+    p.start()
+    p.join(TIMEOUT_S)
+    if p.is_alive():
+        p.terminate()
+        p.join(1.0)
+        return {
+            "result": {"pass": False, "error": "timeout"},
+            "trace": [],
+            "elapsed_s": TIMEOUT_S,
+            "mem_before": None,
+            "mem_after": None,
+            "mem_method": "unavailable",
+            "complete": False,
+            "reason": "timeout",
+        }
+    if not q.empty():
+        return q.get()
+    return {
+        "result": {"pass": False, "error": "no_result"},
+        "trace": [],
+        "elapsed_s": 0.0,
+        "mem_before": None,
+        "mem_after": None,
+        "mem_method": "unavailable",
+        "complete": False,
+        "reason": "no_result",
+    }
+
+
 def aggregate(runs):
     complete = [r for r in runs if r["complete"]]
     times = [r["elapsed_s"] for r in complete]
@@ -269,7 +315,9 @@ def main():
     for name, fn in fixtures:
         runs = [timed_run(fn) for _ in range(3)]
         agg = aggregate(runs)
-        functional_pass = all(r["result"].get("pass") for r in runs if r["complete"])
+        # Require at least three complete runs, each of which passed
+        complete_passing = [r for r in runs if r["complete"] and r["result"].get("pass")]
+        functional_pass = len(complete_passing) >= 3
         all_results[name] = {
             "functional_pass": functional_pass,
             "aggregate": agg,
@@ -283,7 +331,6 @@ def main():
                 }
                 for r in runs
             ],
-            # keep one representative trace
             "trace": runs[0]["trace"] if runs else [],
         }
 
@@ -292,7 +339,7 @@ def main():
         "measurement_compliant": True,
         "all_functional_pass": all_functional,
         "results": all_results,
-        "notes": "Memory is process-level ru_maxrss (cumulative high-water); not per-fixture attributable. Timing excludes JSON write.",
+        "notes": "Hard 60s timeout via supervised Process. Memory is process-level ru_maxrss (cumulative high-water); not per-fixture attributable. functional_pass requires >=3 complete passing runs.",
     }
     out_path = Path(__file__).resolve().parent / "results" / "characterization_measurements.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
