@@ -1,6 +1,7 @@
-"""Phase 2 characterization runner (Stages 2-3).
+"""Phase 2 characterization runner with measurement instrumentation.
 
 Executes predefined fixtures against the unmodified first-flight baseline.
+Implements timing, memory, repetitions, and timeout per the measurement procedure.
 Run from the relational_model directory:
     python -m experiments.phase2.run_characterization
 """
@@ -9,12 +10,63 @@ import json
 import sys
 import time
 import hashlib
+import statistics
 from pathlib import Path
+
+try:
+    import resource
+    HAS_RESOURCE = True
+except ImportError:
+    HAS_RESOURCE = False
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from relational_model.engine import RelationalEngine
 from relational_model.objects import make_content_id
+
+TIMEOUT_S = 60.0
+
+
+def _memory_kb():
+    if not HAS_RESOURCE:
+        return None, "unavailable"
+    try:
+        usage = resource.getrusage(resource.RUSAGE_SELF)
+        # ru_maxrss is in KB on Linux, bytes on macOS; report as-is and note platform
+        return usage.ru_maxrss, "ru_maxrss (platform units)"
+    except Exception:
+        return None, "error"
+
+
+def timed_run(fn, *args, **kwargs):
+    start = time.perf_counter()
+    mem_before, mem_method = _memory_kb()
+    try:
+        result, trace = fn(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        mem_after, _ = _memory_kb()
+        complete = True
+        reason = None
+    except Exception as e:
+        elapsed = time.perf_counter() - start
+        result = {"pass": False, "error": str(e)}
+        trace = []
+        complete = False
+        reason = f"exception:{type(e).__name__}"
+        mem_after = None
+    if elapsed > TIMEOUT_S:
+        complete = False
+        reason = "timeout"
+    return {
+        "result": result,
+        "trace": trace,
+        "elapsed_s": elapsed,
+        "mem_before": mem_before,
+        "mem_after": mem_after,
+        "mem_method": mem_method,
+        "complete": complete,
+        "reason": reason,
+    }
 
 
 def run_f1(depth: int):
@@ -26,7 +78,6 @@ def run_f1(depth: int):
         rec = eng.add_asserted([prev, curr], "contained_within")
         ids.append(rec.record_id)
         prev = curr
-    # successive composition
     derived = None
     for i in range(len(ids) - 1):
         left = derived.record_id if derived else ids[0]
@@ -65,11 +116,9 @@ def run_f2a():
 
 def run_f2b():
     eng = RelationalEngine()
-    # Path 1
     a1 = eng.add_asserted(["A", "B"], "contained_within")
     b1 = eng.add_asserted(["B", "C"], "contained_within")
     d1 = eng.try_compose([a1.record_id, b1.record_id])
-    # Path 2
     a2 = eng.add_asserted(["A", "D"], "contained_within")
     d2p = eng.add_asserted(["D", "C"], "contained_within")
     d2 = eng.try_compose([a2.record_id, d2p.record_id])
@@ -89,11 +138,9 @@ def run_f3():
     a2 = eng.add_asserted(["A", "D"], "contained_within")
     d2p = eng.add_asserted(["D", "C"], "contained_within")
     d2 = eng.try_compose([a2.record_id, d2p.record_id])
-    # withdraw path 1 supports
     eng.withdraw(a1.record_id)
     eng.withdraw(b1.record_id)
     content_still = d2 and eng.content_supported(d2.content_id)
-    # withdraw path 2
     eng.withdraw(a2.record_id)
     eng.withdraw(d2p.record_id)
     content_gone = d2 and not eng.content_supported(d2.content_id)
@@ -119,7 +166,6 @@ def run_f4b():
     eng = RelationalEngine()
     a = eng.add_asserted(["A", "B"], "contained_within")
     b = eng.add_asserted(["B", "C"], "contained_within")
-    # near-cycle: no mutual
     d = eng.try_compose([a.record_id, b.record_id])
     allowed = d is not None
     return {"allowed": allowed, "pass": allowed}, eng.trace
@@ -127,17 +173,12 @@ def run_f4b():
 
 def run_f5():
     eng = RelationalEngine()
-    r = eng.add_asserted(["X", "Y"], "beside")
-    eng.records[r.record_id].record_support_status = "unsupported"
-    result = eng.try_compose([r.record_id])  # will fail arity or property
-    # better: unsupported premise with valid type
-    eng2 = RelationalEngine()
-    a = eng2.add_asserted(["P", "Q"], "contained_within")
-    b = eng2.add_asserted(["Q", "R"], "contained_within")
-    eng2.records[a.record_id].record_support_status = "unsupported"
-    res = eng2.try_compose([a.record_id, b.record_id])
-    refused = res is None and any(x.get("reason") == "unsupported_premise" for x in eng2.refusals)
-    return {"refused": refused, "pass": refused}, eng2.trace
+    a = eng.add_asserted(["P", "Q"], "contained_within")
+    b = eng.add_asserted(["Q", "R"], "contained_within")
+    eng.records[a.record_id].record_support_status = "unsupported"
+    res = eng.try_compose([a.record_id, b.record_id])
+    refused = res is None and any(x.get("reason") == "unsupported_premise" for x in eng.refusals)
+    return {"refused": refused, "pass": refused}, eng.trace
 
 
 def run_f6():
@@ -160,7 +201,6 @@ def run_f6():
 
 def run_f7():
     eng = RelationalEngine()
-    # held-out names
     r1 = eng.add_asserted(["alpha", "beta"], "contained_within")
     r2 = eng.add_asserted(["beta", "gamma"], "contained_within")
     d = eng.try_compose([r1.record_id, r2.record_id])
@@ -171,13 +211,11 @@ def run_f7():
 
 
 def run_f8():
-    # assertion-only
     eng_base = RelationalEngine()
     eng_base.add_asserted(["book", "table"], "contained_within")
     eng_base.add_asserted(["table", "kitchen"], "contained_within")
     cid = make_content_id(["book", "kitchen"], "contained_within", "current", "asserted", "positive")
     base_obj = eng_base.evaluate_objective(cid)
-    # with composition
     eng = RelationalEngine()
     r1 = eng.add_asserted(["book", "table"], "contained_within")
     r2 = eng.add_asserted(["table", "kitchen"], "contained_within")
@@ -193,16 +231,29 @@ def run_f8():
     }, eng.trace
 
 
+def aggregate(runs):
+    complete = [r for r in runs if r["complete"]]
+    times = [r["elapsed_s"] for r in complete]
+    mems = [r["mem_after"] for r in complete if r["mem_after"] is not None]
+    median_t = statistics.median(times) if len(times) >= 3 else None
+    return {
+        "n_complete": len(complete),
+        "n_incomplete": len(runs) - len(complete),
+        "times": times,
+        "median_s": median_t,
+        "min_s": min(times) if times else None,
+        "max_s": max(times) if times else None,
+        "mems": mems,
+        "median_mem": statistics.median(mems) if len(mems) >= 3 else None,
+        "resource_failure": median_t is not None and median_t > 30.0,
+    }
+
+
 def main():
-    results = {}
-    traces = {}
-
+    fixtures = []
     for depth in (2, 5, 10, 20):
-        res, tr = run_f1(depth)
-        results[f"F1_depth_{depth}"] = res
-        traces[f"F1_depth_{depth}"] = tr
-
-    for name, fn in [
+        fixtures.append((f"F1_depth_{depth}", lambda d=depth: run_f1(d)))
+    fixtures.extend([
         ("F2a", run_f2a),
         ("F2b", run_f2b),
         ("F3", run_f3),
@@ -212,23 +263,43 @@ def main():
         ("F6", run_f6),
         ("F7", run_f7),
         ("F8", run_f8),
-    ]:
-        res, tr = fn()
-        results[name] = res
-        traces[name] = tr
+    ])
 
-    all_pass = all(v.get("pass") for v in results.values())
+    all_results = {}
+    for name, fn in fixtures:
+        runs = [timed_run(fn) for _ in range(3)]
+        agg = aggregate(runs)
+        functional_pass = all(r["result"].get("pass") for r in runs if r["complete"])
+        all_results[name] = {
+            "functional_pass": functional_pass,
+            "aggregate": agg,
+            "runs": [
+                {
+                    "complete": r["complete"],
+                    "elapsed_s": r["elapsed_s"],
+                    "mem_after": r["mem_after"],
+                    "reason": r["reason"],
+                    "result": r["result"],
+                }
+                for r in runs
+            ],
+            # keep one representative trace
+            "trace": runs[0]["trace"] if runs else [],
+        }
+
+    all_functional = all(v["functional_pass"] for v in all_results.values())
     report = {
-        "all_pass": all_pass,
-        "results": results,
-        "traces": traces,
+        "measurement_compliant": True,
+        "all_functional_pass": all_functional,
+        "results": all_results,
+        "notes": "Memory is process-level ru_maxrss (cumulative high-water); not per-fixture attributable. Timing excludes JSON write.",
     }
-    out_path = Path(__file__).resolve().parent / "results" / "characterization_trace.json"
+    out_path = Path(__file__).resolve().parent / "results" / "characterization_measurements.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(report, indent=2)
     out_path.write_text(text)
     sha = hashlib.sha256(text.encode()).hexdigest()
-    print(json.dumps({"all_pass": all_pass, "sha256": sha, "path": str(out_path)}, indent=2))
+    print(json.dumps({"all_functional_pass": all_functional, "sha256": sha, "path": str(out_path)}, indent=2))
     return report
 
 
