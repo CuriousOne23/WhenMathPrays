@@ -1,11 +1,23 @@
 # Relational Model Phase 2: Boundary Characterization and Engineering Readiness
 
-**Status:** PROPOSED — NOT AUTHORIZED  
+**Status:** PROPOSED — Stages 2–3 COMPLETE (original proposal preserved)  
 **Date:** 2026-12-31  
 **Collaborators:** CuriousOne23, Copilot, Grok  
 **Predecessor:** First-Flight experiment (CLOSED)  
 **Scope:** Standalone relational model only  
-**Boundaries:** A3 remains paused. A4 remains unauthorized. No Path A changes. No engine modifications until this protocol is agreed and a baseline characterization run is recorded.
+**Boundaries:** A3 remains paused. A4 remains unauthorized. No Path A changes.
+
+## Outcome Note (2026-12-31)
+
+Stages 2–3 have been executed against the unmodified first-flight baseline and are COMPLETE.
+
+- Evidence: `experiments/phase2/results/phase2_characterization_evidence.md`
+- Final runner commit: `5d0574bae4cfe164264833fc4d65af09aa5fe7e7`
+- Measurement JSON SHA-256: `a84b3f9942b16185feda85dc670cb9f47067a9aac730726331b3dbf58e0540b8`
+- 13 fixture configurations, 39 complete passing runs, no incomplete runs, no resource failures.
+- Stage 4 engineering remains unauthorized. No measured limitation on these fixtures currently justifies optimization.
+
+The remainder of this document is the original proposal, preserved without rewriting.
 
 ## 1. Purpose
 
