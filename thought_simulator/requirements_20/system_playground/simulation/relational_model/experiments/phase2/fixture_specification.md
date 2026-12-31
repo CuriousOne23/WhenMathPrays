@@ -1,0 +1,93 @@
+# Phase 2 Fixture Specification
+
+**Status:** DRAFT FOR REVIEW — NOT AUTHORIZED FOR EXECUTION  
+**Date:** 2026-12-31  
+**Governing document:** `docs/phase2_boundary_characterization_proposal.md`  
+**Baseline:** Unmodified first-flight implementation (Revision 5 contract)  
+**Boundaries:** No engine changes. No new relation types. No registry modifications. A3 paused. A4 unauthorized.
+
+## 1. Purpose
+
+Define the exact deterministic fixtures, expected outcomes, and classification rules for the Phase 2 boundary characterization before any execution occurs.
+
+Expected results are stated independently of observed results. Observations will be recorded later against this specification.
+
+## 2. Common Rules
+
+- All fixtures use only the existing registered properties (`contained_within` transitive, `connected_to` symmetric, others non-composable).
+- No new relation types are introduced.
+- Participant names are arbitrary strings; held-out cases use names not present in the first-flight demonstrations.
+- Temporal scope is `current`, modality is `asserted`, polarity is `positive` unless a fixture explicitly varies one of them.
+- Each fixture is self-contained and begins with an empty engine.
+- Expected outcomes list the records that should be derived, the refusals that should occur (with reason), and the final support status of relevant records.
+- Every outcome is pre-classified as expected refusal, implementation failure (if the engine violates the contract), representational limitation, or resource failure (if a declared bound is exceeded).
+
+## 3. Fixture Set
+
+### F1 — Long dependency chains
+Initial characterization points: depth 2, 5, 10, 20.
+
+**Construction:** Assert a linear chain of `contained_within` relations of the stated depth, then compose successively so that the first participant is derived as contained within the last.
+
+**Expected:**
+- One derived record per composition step.
+- Final content identity links the first and last participant.
+- All intermediate derived records remain supported until an explicit withdrawal.
+- Trace contains one derivation event per step with correct `support_ids`.
+
+**Classification:** Correct completion is expected behavior. Failure to derive the final content or incorrect support propagation is an implementation failure. Depths beyond 20 require a separately documented extension.
+
+### F2 — Branching graphs
+**F2a:** One premise supporting two independent derivations.  
+**F2b:** Two independent premises supporting one derived content (multiple support paths).
+
+**Expected:** Both derivations succeed; withdrawing the shared premise unsupported both dependents in F2a; withdrawing one premise in F2b leaves the derived content supported via the remaining path.
+
+### F3 — Multiple independent derivations of the same content
+Two distinct composition paths produce records with identical content identity but different `support_ids`.
+
+**Expected:** Both records are created. Content-level support remains true if either record is supported. Withdrawing one path’s support does not mark the content unsupported while the other path remains.
+
+### F4 — Circular and near-circular structures
+**F4a:** Mutual support cycle (two records each listing the other in `support_ids`) presented for further composition.  
+**F4b:** Near-cycle (A depends on B, B depends on C, C does not depend on A).
+
+**Expected:** F4a produces refusal with reason `circular_support`. F4b is allowed (acyclic).
+
+### F5 — Conflicting or unsupported premises
+Attempt composition using a record whose `record_support_status` is already `unsupported`, or using a relation type with no registered property.
+
+**Expected:** Refusal with reason `unsupported_premise` or `missing_property`. These are expected refusals, not experimental failures.
+
+### F6 — Repeated objective evaluations under changing support
+Derive a content, evaluate an objective (supported true, citing the derived record), withdraw a supporting premise, re-evaluate the same objective.
+
+**Expected:** First evaluation reports supported true and cites the record. Second evaluation reports supported false and still cites the same record. History is preserved.
+
+### F7 — Held-out participant and relation configurations
+Repeat a transitive composition and a symmetric composition using participant names and a chain topology not present in the first-flight cases, while using only registered properties.
+
+**Expected:** Same composition behavior as the corresponding first-flight cases. Success supports generalization of the registered mechanism; failure is an implementation defect relative to the contract.
+
+### F8 — Utility fixture (minimum utility requirement)
+**Assertions only:**  
+- book contained_within table  
+- table contained_within kitchen  
+
+**Objective:** Determine whether book is contained within kitchen.
+
+**Assertion-only baseline:** The objective cannot be satisfied from the asserted records alone (no record has content identity book|kitchen|contained_within|…).
+
+**With composition:** The derived record supplies the missing content. The objective cites that derived record and reports supported true.
+
+**Expected:** The difference is attributable to the derived record. The evidence record must identify the derived record ID and show that the assertion-only baseline lacks it.
+
+This fixture satisfies the minimum utility requirement of the Phase 2 proposal.
+
+## 4. Expected vs Observed
+
+The tables above state expected outcomes. Observed outcomes, traces, timings, and classifications will be recorded in the evidence record after an authorized run. Discrepancies will be classified according to the measurement and classification procedure.
+
+## 5. Authorization
+
+This specification defines fixtures only. No characterization run is authorized by its creation. Engine modifications remain unauthorized. A3 remains paused. A4 remains unauthorized.
