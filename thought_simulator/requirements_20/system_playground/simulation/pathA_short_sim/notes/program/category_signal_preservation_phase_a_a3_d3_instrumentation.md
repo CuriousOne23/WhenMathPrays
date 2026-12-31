@@ -18,7 +18,9 @@ This document defines the instrumentation required for A4. It specifies concrete
 | Retained | Field is present in TP or recorded output | Record presence and value |
 | Consumed | Field is read by the admission logic of the mechanism under test | Record the exact fields read for each decision |
 | Influential | Reading the field changes a candidate decision or selected space relative to a controlled contrast | Record the decision difference and the controlled contrast |
-| Causal attribution | The difference cannot be explained by top_category, cue membership, selected_space mediation, licensed inventory, or threshold shape under the controls of D2 | Record the residual after those controls are applied |
+| Causal attribution | The difference is isolated by a controlled intervention or contrast that holds alternative explanations fixed, and residual alternative explanations are recorded | Record the isolating contrast, the residual after that contrast, and the alternative explanations that remain compatible |
+
+Recording a residual after applying the controls listed in D2 is necessary but not sufficient for causal attribution. Causal attribution requires a pre-declared controlled intervention or contrast that isolates the relevant mechanism (non-top category evidence) while holding the listed alternatives fixed, together with an explicit record of any alternative explanation that the contrast does not exclude.
 
 ## 3. Required fields (both mechanisms)
 
@@ -45,6 +47,8 @@ This document defines the instrumentation required for A4. It specifies concrete
 - decision (selected / refused / legitimized)
 - category_evidence_contributed (list of category_ids whose values were used in the decision rule)
 - independent_legitimacy_assessment (classification against the independent criteria of D2/D5)
+- isolating_contrast_id (identifier of the controlled intervention or contrast used for causal attribution, if any)
+- residual_alternative_explanations (list of explanations still compatible after the isolating contrast)
 
 **Per-decision evidence provenance**
 - For each decision: the exact values of the fields that were read, the rule that was applied, and the contrast (fixed-space or mechanism-mediated) under which the decision was produced.
