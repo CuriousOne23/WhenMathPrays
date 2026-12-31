@@ -261,3 +261,4 @@
 2026-12-31 | ShortSim Docs scheduled drift watch | 8:12 AM MST run; range 8c20ae2..c4e2230; X1–X2 proposals only, no PR; V11 new; V8 resolved | write=no
 2026-12-31 | Path A Account drift | main @ c4e2230 (2026-12-30); Dec 30 door/status.md drift report filed; earlier flags from Nov 30 remain open | write=no
 2026-12-31 | ShortSim Trajectory | ADVANCES (modestly) note filed (0345ce0, c4e2230) | write=no
+2026-12-31 | ShortSim Status goal-distance | 12:04–12:14 PM MST; report filed; main @ 2c8e38f; covers commits cd5da2a through 2c8e38f | write=no
