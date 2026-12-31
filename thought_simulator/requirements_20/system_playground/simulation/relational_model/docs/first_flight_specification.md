@@ -22,7 +22,7 @@ Canonical string formed by joining, in order, with a delimiter that cannot appea
 Participants are listed in the order supplied (no sorting). Two records with identical canonical strings have the same `content_id`.
 
 ### Record identity
-A unique `record_id` minted for each assertion or derivation (e.g., `R1`, `R2`, … or UUID). Multiple records may support the same content identity.
+A unique `record_id` minted for each assertion or derivation (e.g., `R1`, `R2`, …). Multiple records may support the same content identity.
 
 ### Fields
 
@@ -62,11 +62,15 @@ The engine consults this registry. It does not infer properties from relation na
 **Property-specific preconditions**
 
 - Transitive (arity 2): two records, shared participant identity exact, identical `temporal_scope`, both positive polarity, registry property present.
-- Symmetric (arity 1): one record, registry property present, identical temporal_scope on the derived record.
+- Symmetric (arity 1): one record, registry property present.
+
+**Duplicate prevention and non-recursion**
+
+Before minting a derived record, the evaluator checks whether a record already exists with the same `content_id`, the same `support_ids` (as a set), and the same `composition_property`. If so, no new record is created. A derived record may not appear in its own `support_ids` or in any chain that would make it support itself.
 
 **Permitted derivation**
 
-- Mint a new record with `origin=derived`.
+- Mint a new record with `origin=derived` only if the duplicate check passes.
 - Set `support_ids` to the input record_id(s).
 - Set `composition_property` to the registry property.
 - Set `record_support_status=supported`.
@@ -80,18 +84,21 @@ The engine consults this registry. It does not infer properties from relation na
 - `temporal_mismatch` (scopes not identical)
 - `arity_mismatch`
 - `polarity_conflict`
+- `duplicate_derivation`
 
 ## 4. Support Lifecycle
 
 - Record-level: each record has its own `record_support_status`.
 - Content-level: supported iff ≥1 record with that content_id is `supported`.
 - Withdrawal of a supporting record:
-  - Appends a revision_history entry (with next `seq`) to every dependent record that lists it in `support_ids`.
-  - Re-evaluates that dependent record: if no remaining complete supporting set is supported, set its `record_support_status=unsupported`.
+  - Identify all direct dependents (records that list the withdrawn record in `support_ids`).
+  - Process dependents in deterministic order of increasing `record_id` (or creation sequence).
+  - For each, append a revision_history entry and re-evaluate: if no remaining complete supporting set is supported, set `record_support_status=unsupported`.
+  - Recursively propagate to dependents of those newly unsupported records, in the same deterministic order, until a fixed point.
+  - Circular support is ignored for the purpose of establishing support; a cycle cannot keep a record supported if all external supports are gone.
   - Does not assert negation.
   - Does not delete records.
-  - Other independent records supporting the same content_id are unaffected.
-- If one derivation is withdrawn and another independent derivation for the same content remains supported, content-level support continues; the withdrawn record itself is unsupported.
+- Independent derivations of the same content are unaffected by withdrawal of a different derivation.
 
 ## 5. Deterministic Cases
 
@@ -116,6 +123,7 @@ The engine consults this registry. It does not infer properties from relation na
 **Expected**
 
 - R5: participants=[B, A], relation_type=connected_to, origin=derived, support_ids=[R4], composition_property=symmetric, record_support_status=supported
+- No further record reversing R5 is created (duplicate prevention).
 
 ### Case C — Refusal
 
@@ -143,7 +151,7 @@ Start from Case A.
 - R3.record_support_status becomes unsupported.
 - R3.revision_history records the loss.
 - No negation record is created.
-- Content-level support for R3’s content_id becomes unsupported (only one derivation existed).
+- Content-level support for R3’s content_id becomes unsupported.
 
 ### Case E — Objective contribution
 
@@ -154,7 +162,7 @@ Start from Case A.
 
 ### Case F — Held-out participant substitution
 
-Same registry and engine. Substitute participants.
+Same registry and engine.
 
 **Input**
 
@@ -165,13 +173,39 @@ Same registry and engine. Substitute participants.
 
 - R10: participants=[cup, tray], relation_type=contained_within, origin=derived, support_ids=[R8, R9], composition_property=transitive, record_support_status=supported
 
-No engine or registry change.
+### Case G — Symmetry non-loop
+
+After Case B, attempt to compose R5 symmetrically.
+
+**Expected**
+
+- Refusal or no-op with reason `duplicate_derivation`.
+- Exactly one derived symmetry record exists.
+
+### Case H — Dependency chain
+
+Extend Case A: derive R11 from R3 and an additional asserted record R12 (table2 contained_within house, but use a chain that depends on R3).
+
+For concreteness:
+
+- After R3 exists, add R12: participants=[kitchen, house], relation_type=contained_within, temporal_scope=current, polarity=positive, origin=asserted, record_support_status=supported
+- Derive R13: participants=[book, house], support_ids=[R3, R12], composition_property=transitive
+
+**Action**
+
+- Withdraw R2.
+
+**Expected**
+
+- R3 becomes unsupported (as in Case D).
+- R13 becomes unsupported by propagation.
+- All records preserved; no negations asserted; propagation order deterministic.
 
 ## 6. Pass/Fail Criteria
 
-**Pass** if one trace contains successful A, B, F; refusal C with reason; revision D preserving history and marking only the dependent record unsupported without negation; and objective E citing the record and tracking content-level support.
+**Pass** if one trace contains successful A, B, F; refusal C; revision D; objective E; non-loop G; and chain propagation H, with history preserved and no negation asserted.
 
-**Fail** if any distinction collapses.
+**Fail** if any distinction collapses or if symmetry generates unbounded records or if chain withdrawal fails to propagate.
 
 ## 7. Boundaries
 
