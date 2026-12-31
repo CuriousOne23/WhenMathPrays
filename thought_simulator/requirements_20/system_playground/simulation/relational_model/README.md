@@ -63,6 +63,32 @@ Nine deterministic cases passed under inspection. The model demonstrated constru
 
 A3 (Category Signal Preservation) remains paused. A4 remains unauthorized. No Path A code has been modified. No engine changes were made for Phase 2.
 
+## Next Research Direction
+
+**Next proposed investigation: Objective-Directed Relational Utility**
+
+The objective is to determine whether the standalone model can use multiple relationships to investigate and accomplish objectives beyond simple transitivity and symmetry.
+
+The next research step should:
+
+- Identify a substantial relational problem requiring several interacting relationships.
+- Determine which capabilities the existing model already provides.
+- Identify the missing capabilities needed to investigate the objective.
+- Design a controlled experiment comparing the current model with a proposed extension.
+- Define measurable utility and failure criteria before implementation.
+
+**Boundaries for the next investigation**
+
+- First Flight: CLOSED.
+- Phase 2 Stages 2–3: COMPLETE.
+- Stage 4 optimization: Not authorized.
+- Path A integration: Not authorized.
+- A3: Paused.
+- A4: Unauthorized.
+- Next investigation: Proposal and design only.
+
+This is a design-stage direction only. No implementation or new experiments are authorized until a proposal is reviewed and accepted.
+
 ## How to Run
 
 First-flight demonstration:
