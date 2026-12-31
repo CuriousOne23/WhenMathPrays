@@ -14,28 +14,32 @@
 ## 1. Identification
 
 - **Run date:**
-- **Implementation commit(s):**
-- **Fixture specification version:**
+- **Exact implementation commit(s):** (full SHA)
+- **Fixture specification revision:** (commit SHA or document version)
+- **Protocol / measurement procedure revision:** (commit SHA)
 - **Engine:** unmodified first-flight baseline (confirm)
+- **Execution environment:** (OS, Python version, relevant library versions)
 - **Executor:**
+- **Trace filename(s):**
+- **Trace SHA-256:**
 
 ## 2. Summary
 
-| Fixture | Expected outcome | Observed outcome | Classification | Pass/Fail |
-|---------|------------------|------------------|----------------|-----------|
-| F1 depth 2 | | | | |
-| F1 depth 5 | | | | |
-| F1 depth 10 | | | | |
-| F1 depth 20 | | | | |
-| F2a | | | | |
-| F2b | | | | |
-| F3 | | | | |
-| F4a | | | | |
-| F4b | | | | |
-| F5 | | | | |
-| F6 | | | | |
-| F7 | | | | |
-| F8 (utility) | | | | |
+| Fixture | Expected outcome | Observed outcome | Classification | Completion status | Pass/Fail |
+|---------|------------------|------------------|----------------|-------------------|-----------|
+| F1 depth 2 | | | | complete / incomplete | |
+| F1 depth 5 | | | | complete / incomplete | |
+| F1 depth 10 | | | | complete / incomplete | |
+| F1 depth 20 | | | | complete / incomplete | |
+| F2a | | | | complete / incomplete | |
+| F2b | | | | complete / incomplete | |
+| F3 | | | | complete / incomplete | |
+| F4a | | | | complete / incomplete | |
+| F4b | | | | complete / incomplete | |
+| F5 | | | | complete / incomplete | |
+| F6 | | | | complete / incomplete | |
+| F7 | | | | complete / incomplete | |
+| F8 (utility) | | | | complete / incomplete | |
 
 ## 3. Utility Result (F8)
 
@@ -43,22 +47,24 @@
 - Full engine satisfied objective: yes/no
 - Derived record responsible for difference: record_id / content_id / none
 - Utility requirement met: yes/no
+- Interpretation boundary recorded: benefit of derivation over direct assertion lookup only; not general objective-directed reasoning: yes
 
 ## 4. Measurements
 
 For each timed fixture:
 
-- Median wall-clock time:
-- Time range:
-- Median memory:
-- Memory range:
-- Measurement method (resident set / object count):
+- Median wall-clock time (complete runs only):
+- Time range (complete runs only):
+- Median memory (complete runs only):
+- Memory range (complete runs only):
+- Measurement method: resident set size / proxy count (explicitly distinguished)
 - Number of complete runs:
-- Incomplete runs (if any):
+- Incomplete runs (count, reason, partial trace reference):
 
 ## 5. Trace References
 
 - Location of full JSON traces:
+- SHA-256 of each trace file:
 - Confirmation that every expected derivation, refusal, withdrawal, and objective event is present or explicitly noted as missing:
 
 ## 6. Deviations and Classifications
@@ -87,6 +93,7 @@ List every deviation from the fixture specification. For each:
 - No theory of meaning or cognition.
 - No capacity limit beyond the measured points.
 - No Path A integration.
+- No general objective-directed reasoning from the F8 result.
 - No authorization for engine changes (unless a separate Stage 4 proposal is later approved).
 
 ## 10. Engineering-Readiness Recommendation
