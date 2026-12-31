@@ -65,13 +65,11 @@ A3 (Category Signal Preservation) remains paused. A4 remains unauthorized. No Pa
 
 ## Next Research Direction
 
-**Next proposed investigation: Objective-Directed Relational Utility**
+**Next proposed investigation: Relational Objective Resolution**
 
-Design note: `docs/objective_directed_relational_utility_design.md` (commit `4787189a03d643e0a496d902a590d45bfad79385`)
+Architecture proposal (revised for review): `docs/relational_objective_resolution_architecture_proposal.md`
 
-The objective is to determine whether the standalone model can use multiple relationships to investigate and accomplish objectives beyond simple transitivity and symmetry, while remaining efficient against a large prepared relational space.
-
-The design separates offline preparation of a versioned relational knowledge base from online conversational reasoning that retrieves a bounded working set and maintains isolated conversation-specific state. It proposes a controlled comparison of bounded exhaustive (M0), indexed (M1), and objective-directed (M2) retrieval against the same prepared knowledge.
+The proposal defines a candidate engineering target capable of establishing relational knowledge, evaluating objectives under four-valued evidence states, classifying gaps, reevaluating under safeguarded hypothetical change, and reusing stable relational objects in a causally consequential way. Generic machinery is separated from domain knowledge. It is subject to six design-review gates and does not authorize implementation.
 
 **Boundaries**
 
@@ -81,7 +79,7 @@ The design separates offline preparation of a versioned relational knowledge bas
 - Path A integration: Not authorized.
 - A3: Paused.
 - A4: Unauthorized.
-- Next investigation: Proposal and design only. No implementation is authorized by the design note.
+- Next investigation: Design proposal only. No implementation is authorized.
 
 ## How to Run
 
