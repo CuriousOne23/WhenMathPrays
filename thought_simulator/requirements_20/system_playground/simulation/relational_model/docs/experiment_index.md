@@ -12,3 +12,9 @@ Fixtures: `experiments/phase2/fixture_specification.md`
 Measurement procedure: `experiments/phase2/measurement_and_classification.md` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
+
+## Next Research Direction
+
+**Objective-Directed Relational Utility** (proposal and design only).
+
+See the Next Research Direction section in the root `README.md` for the full statement of the proposed investigation, the required design steps, and the preserved boundaries (Stage 4 optimization not authorized, Path A integration not authorized, A3 paused, A4 unauthorized).
