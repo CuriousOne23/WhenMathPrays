@@ -256,3 +256,4 @@
 2026-12-28 | Inventory weekly safety net | fresh scan of main 8c20ae2 (6 commits from 15ec839); 2727 files (+1); top 100 identical to 12-21; keep 99, gitignore 1 (simulations/zombie_love_plot.png, conditional), delete 0; two newly tracked WMP_Local_Agent/ files match .gitignore:74, human decision needed | write=no
 2026-12-28 | Terms weekly safety net | T-000 | none; main 8c20ae2 vs last scan 15ec839; diff touches only .gitignore, WMP_Local_Agent/.gitignore, WMP_Local_Agent/tests/test_portable_roots.py, test_insert_bug.py; no glossary, home, or law file changed; T-042–T-060 still live, not re-emitted | write=no
 2026-12-30 | ShortSim Status goal-distance | 3:55 PM MST; Path A characterization report filed; covers commit 0345ce04 | write=no
+2026-12-30 | ShortSim Status goal-distance | 4:49 PM MST; goal-distance report filed; covers commit c4e2230c | write=no
