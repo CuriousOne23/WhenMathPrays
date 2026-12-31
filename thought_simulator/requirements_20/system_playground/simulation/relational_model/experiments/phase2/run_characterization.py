@@ -38,19 +38,6 @@ def _memory_kb():
         return None, "error"
 
 
-def _worker(fn_name, args, kwargs, q):
-    """Run fixture in a supervised process."""
-    # Re-import inside worker to avoid pickling issues
-    from relational_model.engine import RelationalEngine
-    from relational_model.objects import make_content_id
-    # Map name to function (defined below; re-defined in worker context is fine if we pass callable carefully)
-    # For simplicity we use a registry after definition.
-    pass  # placeholder; actual worker uses globals after functions are defined
-
-
-# Fixture functions remain as before (omitted here for brevity in this edit; full file includes them unchanged)
-# ... (all run_f1 through run_f8 definitions identical to previous version)
-
 def run_f1(depth: int):
     eng = RelationalEngine()
     ids = []
@@ -245,14 +232,31 @@ def _worker_entry(fn, args, kwargs, q):
 
 
 def timed_run(fn, *args, **kwargs):
-    """Run fixture under a hard 60-second supervised timeout."""
+    """Run fixture under a hard 60-second supervised timeout.
+
+    Parent polls the queue while the worker runs so a large result
+    cannot deadlock the join. A genuinely stalled worker is terminated.
+    """
     q = mp.Queue()
     p = mp.Process(target=_worker_entry, args=(fn, args, kwargs, q))
     p.start()
-    p.join(TIMEOUT_S)
-    if p.is_alive():
-        p.terminate()
-        p.join(1.0)
+    deadline = time.perf_counter() + TIMEOUT_S
+    result = None
+    while time.perf_counter() < deadline:
+        if not q.empty():
+            result = q.get()
+            break
+        if not p.is_alive():
+            # Process exited; give a brief moment for the final put
+            time.sleep(0.05)
+            if not q.empty():
+                result = q.get()
+            break
+        time.sleep(0.01)
+    if result is None:
+        if p.is_alive():
+            p.terminate()
+            p.join(1.0)
         return {
             "result": {"pass": False, "error": "timeout"},
             "trace": [],
@@ -263,18 +267,9 @@ def timed_run(fn, *args, **kwargs):
             "complete": False,
             "reason": "timeout",
         }
-    if not q.empty():
-        return q.get()
-    return {
-        "result": {"pass": False, "error": "no_result"},
-        "trace": [],
-        "elapsed_s": 0.0,
-        "mem_before": None,
-        "mem_after": None,
-        "mem_method": "unavailable",
-        "complete": False,
-        "reason": "no_result",
-    }
+    if p.is_alive():
+        p.join(1.0)
+    return result
 
 
 def aggregate(runs):
@@ -315,7 +310,6 @@ def main():
     for name, fn in fixtures:
         runs = [timed_run(fn) for _ in range(3)]
         agg = aggregate(runs)
-        # Require at least three complete runs, each of which passed
         complete_passing = [r for r in runs if r["complete"] and r["result"].get("pass")]
         functional_pass = len(complete_passing) >= 3
         all_results[name] = {
@@ -339,7 +333,7 @@ def main():
         "measurement_compliant": True,
         "all_functional_pass": all_functional,
         "results": all_results,
-        "notes": "Hard 60s timeout via supervised Process. Memory is process-level ru_maxrss (cumulative high-water); not per-fixture attributable. functional_pass requires >=3 complete passing runs.",
+        "notes": "Hard 60s timeout via supervised Process with concurrent queue polling (no join-before-get deadlock). Memory is process-level ru_maxrss (cumulative high-water); not per-fixture attributable. functional_pass requires >=3 complete passing runs.",
     }
     out_path = Path(__file__).resolve().parent / "results" / "characterization_measurements.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
