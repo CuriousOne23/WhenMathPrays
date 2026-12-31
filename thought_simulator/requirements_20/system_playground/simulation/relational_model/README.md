@@ -25,10 +25,19 @@ The model is deliberately independent of Thought Simulator Path A. It carries no
 
 ## Current Status
 
-Stage 1: Specification. Implementation is not authorized until the first-flight specification is written, reviewed, and approved.
+Prototype implemented against Revision 5 of `docs/first_flight_specification.md`.
 
-A3 (Category Signal Preservation) remains paused. A4 remains unauthorized.
+- Core engine: `src/relational_model/`
+- Demonstration: `examples/first_flight_demo.py` (cases A–H)
+- Specification: approved baseline
+
+A3 (Category Signal Preservation) remains paused. A4 remains unauthorized. No Path A code has been modified.
 
 ## How to Run
 
-Not yet implemented. After approval of `docs/first_flight_specification.md`, a minimal Python prototype will live under `src/relational_model/` and will be exercised by the tests and the `experiments/first_flight/` protocol.
+```bash
+cd thought_simulator/requirements_20/system_playground/simulation/relational_model
+python -m examples.first_flight_demo
+```
+
+The script prints a JSON summary of the eight cases and relies on the engine’s internal trace for full inspectability.
