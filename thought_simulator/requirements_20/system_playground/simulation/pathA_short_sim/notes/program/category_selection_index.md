@@ -313,3 +313,7 @@ This family is extensible. Register new category-selection/characterization docu
 - [Category Signal Preservation Phase A protocol](category_signal_preservation_phase_a_protocol.md): governing non-normative protocol; A1 verification open, A2 pending, A3/A4 unauthorized.
 - [A1 evidence ledger](category_signal_preservation_phase_a_a1_evidence_ledger.md): existing four-trace evidence and supplementary IdOB/S2M code-path verification; A1 OPEN pending provenance review and formal closeout, not an H1/H2 verdict.
 - A diagnostic non-top admission variant is not authorized. If later approved, it can characterize a modified realization only, not retrospectively establish existing behavior. November Category Selection HOLD remains unchanged.
+
+## Phase A A1 closeout status (2026-12-31; supersedes earlier OPEN navigation note)
+- **A1: CLOSED - BOUNDED OBSERVATIONAL FINDING.** See [formal A1 closeout, section 11 of the evidence ledger](category_signal_preservation_phase_a_a1_evidence_ledger.md). Existing short-sim traces preserve multi-category evidence; the inspected S2M admission path does not demonstrate independent consumption of non-top probability values or a controlled non-top admission effect. Neither H1 nor global H2 is established. H3 is carried as an evidence state into A2, not an already-completed A2 verdict.
+- **A2: PENDING**, separate interpretation record. **A3/A4: NOT AUTHORIZED.** No diagnostic variant authorized. November Category Selection **HOLD** remains unchanged.
