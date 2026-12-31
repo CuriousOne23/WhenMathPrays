@@ -1,5 +1,5 @@
-date: 2026-11-27
-events processed: EVENT policy 2026-08-30; EVENT decision 2026-08-30 (stamp=human); EVENT doc-change field-name authority 20.116 2026-08-30 (stamp=human); EVENT decision Cluster 1 IdOB invoke 2026-08-30 (stamp=human); EVENT decision Cluster 2 meaning-write 2026-08-30 (stamp=human); EVENT decision Cluster 3 OuBA door 2026-08-30 (stamp=human); EVENT doc-change 20.40 v1.3 2026-08-30 (stamp=human); EVENT decision TP.semantic.importance IdOB-prm 2026-08-31 (stamp=human); EVENT doc-change Path-A wording alignment 2026-08-31 (stamp=human, kind=view); Harness charter 2026-09-02 (stamp=human); Terms charter 2026-09-02 (stamp=human); EVENT policy Terms charter amend 2026-09-02 (stamp=human); Terms re-run cadence#4 2026-09-02 (stamp=human); EVENT policy Flow create+run 2026-09-03 (stamp=human); EVENT policy Catalog create+run 2026-09-03 (stamp=human); EVENT policy Terms once 2026-09-03 (stamp=human, kind=view); EVENT doc-change F-001–F-003 applied 2026-09-03 (stamp=human); EVENT policy Inventory create+run 2026-09-03 (stamp=human, kind=view); Flow weekly safety net F-000 2026-09-07; Terms weekly safety net T-050–T-051 2026-09-07; Catalog weekly safety net C-000 2026-09-14; Terms weekly safety net T-052–T-054 2026-09-14; Flow weekly safety net F-000 2026-09-21; Terms weekly safety net T-055–T-056 2026-09-21; Catalog weekly safety net C-000 2026-09-21; Flow weekly safety net F-000 2026-09-28; Terms weekly safety net T-000 2026-09-28; Catalog weekly safety net C-000 2026-09-28; Terms weekly safety net T-057 2026-10-05; Flow weekly safety net F-000 2026-10-05; Catalog weekly safety net C-000 2026-10-05; Inventory weekly safety net 2026-10-05; Terms weekly safety net T-000 2026-10-12; Flow weekly safety net F-000 2026-10-12; Catalog weekly safety net C-000 2026-10-12; Inventory weekly safety net 2026-10-12; Terms weekly safety net T-000 2026-10-19; Catalog weekly safety net C-000 2026-10-19; Flow weekly safety net F-000 2026-10-19; Inventory weekly safety net 2026-10-19 pending (not run); Terms weekly safety net T-000 2026-10-26; Catalog weekly safety net C-000 2026-10-26; Flow weekly safety net F-000 2026-10-26; Inventory weekly safety net 2026-10-26 unchanged since 2026-10-12 (same sha 9bafeed); fresh scan pending box recovery; unverified, for human: root debug_query_log.txt (13,475 bytes) gitignore candidate; zero-byte root file `$null` likely accidental redirect; Terms weekly safety net T-000 2026-11-02; Flow weekly safety net F-000 2026-11-02; Catalog weekly safety net C-000 2026-11-02; Inventory weekly safety net 2026-11-02; Terms weekly safety net T-000 2026-11-09; Flow weekly safety net F-000 2026-11-09; Catalog weekly safety net C-000 2026-11-09; Inventory weekly safety net 2026-11-09; Flow weekly safety net F-000 2026-11-16; Terms weekly safety net T-000 2026-11-16; Catalog weekly safety net C-000 2026-11-16; Inventory weekly safety net 2026-11-16; ShortSim Docs baseline drift report 2026-11-19; ShortSim Status baseline 2026-11-19; ShortSim Docs scheduled drift watch 2026-11-19; ShortSim Trajectory 2026-11-19; Path A Account first-pass 2026-11-19; Path A Account new drift 2026-11-19; ShortSim Status goal-distance 2026-11-19; ShortSim Trajectory ADVANCES 2026-11-19; Path A Account 2026-11-20; ShortSim Trajectory 2026-11-20; ShortSim Docs scheduled drift watch 2026-11-20; ShortSim Status goal-distance 2026-11-20; ShortSim Status goal-distance 2026-11-20 (~9:55 AM America/Phoenix); EVENT policy Flow scalability duty on human ask 2026-11-22 SUPERSEDED; EVENT policy Flow scalability duty auto-trigger 2026-11-22 (supersedes prior; human-ask trigger stays); Flow human-ask scan 2026-11-22 (F-004–F-008); EVENT directive 2026-11-22 10:49 AM America/Phoenix (four open items on PR #198); ShortSim Status + ShortSim Docs retargets confirmed; N1/N2/N6 PR #200 opened (not merged); correction: shortsim-docs/20261119-6e1a8d5 PR #195 closed unmerged 2026-11-19 8:52 AM MST (form not waiting on Submit); EVENT disposition 2026-11-22 11:55 AM America/Phoenix (Flow F-004–F-008 and Inventory); Catalog C-004 on F-008 (ref main cc08b82e697a); EVENT decision 2026-11-22 11:59 AM America/Phoenix (C-004 approved in principle; F-008 HOLD pending amendment landing); main tip moved to cc08b82 (#189–#202 merged); Flow weekly safety net F-000 2026-11-23; Catalog weekly safety net C-005 2026-11-23; Terms weekly safety net T-058–T-059 2026-11-23; Inventory weekly safety net 2026-11-23; ShortSim Docs scheduled drift watch 2026-11-23 (D1–D3 doc-only PR #211 opened, not merged); Path A Account 2026-11-23; ShortSim Status goal-distance 2026-11-23 (~3:55 PM Phoenix); Path A Account 2026-11-24; ShortSim Docs scheduled drift watch 2026-11-24 (S1–S5 on branch shortsim-docs/20261124-e4f4740, PR not open); ShortSim Status goal-distance 2026-11-24 (8:52 AM Phoenix); Path A Account 2026-11-25; ShortSim Trajectory x2 2026-11-25; ShortSim Status goal-distance 2026-11-25 (12:50 PM Phoenix); ShortSim Docs 2026-11-25; ShortSim Trajectory 2026-11-25 (DRIFTS mildly); ShortSim Trajectory 2026-11-25 (NEUTRAL leaning drift if it continues); Helm note 2026-11-25 (human set ShortSim scope: characterizing Path A); Path A Account 2026-11-26; ShortSim Docs 2026-11-26 (program-index pass, PR #216 opened, not merged); ShortSim Status goal-distance 2026-11-27 (1:05 PM Phoenix); ShortSim Docs 2026-11-26 (scheduled 8:04 AM MST run, PR #217 opened, not merged); ShortSim Trajectory 2026-11-26 (NEUTRAL, leaning ADVANCES); ShortSim Docs 2026-11-27 (scheduled 8:00 AM MST run, M1–M2 on branch shortsim-docs/20261127-4b9431a, PR not open); ShortSim Status goal-distance 2026-11-27 (1:58 PM Phoenix); ShortSim Status goal-distance 2026-11-27 (2:58 PM Phoenix); ShortSim Status goal-distance 2026-11-27 (3:52 PM Phoenix); ShortSim Trajectory 2026-11-27 (NEUTRAL mixed: the gap work advances, the P0/P1 direction leans toward drift)
+date: 2026-12-31
+events processed: EVENT policy 2026-08-30; EVENT decision 2026-08-30 (stamp=human); EVENT doc-change field-name authority 20.116 2026-08-30 (stamp=human); EVENT decision Cluster 1 IdOB invoke 2026-08-30 (stamp=human); EVENT decision Cluster 2 meaning-write 2026-08-30 (stamp=human); EVENT decision Cluster 3 OuBA door 2026-08-30 (stamp=human); EVENT doc-change 20.40 v1.3 2026-08-30 (stamp=human); EVENT decision TP.semantic.importance IdOB-prm 2026-08-31 (stamp=human); EVENT doc-change Path-A wording alignment 2026-08-31 (stamp=human, kind=view); Harness charter 2026-09-02 (stamp=human); Terms charter 2026-09-02 (stamp=human); EVENT policy Terms charter amend 2026-09-02 (stamp=human); Terms re-run cadence#4 2026-09-02 (stamp=human); EVENT policy Flow create+run 2026-09-03 (stamp=human); EVENT policy Catalog create+run 2026-09-03 (stamp=human); EVENT policy Terms once 2026-09-03 (stamp=human, kind=view); EVENT doc-change F-001–F-003 applied 2026-09-03 (stamp=human); EVENT policy Inventory create+run 2026-09-03 (stamp=human, kind=view); Flow weekly safety net F-000 2026-09-07; Terms weekly safety net T-050–T-051 2026-09-07; Catalog weekly safety net C-000 2026-09-14; Terms weekly safety net T-052–T-054 2026-09-14; Flow weekly safety net F-000 2026-09-21; Terms weekly safety net T-055–T-056 2026-09-21; Catalog weekly safety net C-000 2026-09-21; Flow weekly safety net F-000 2026-09-28; Terms weekly safety net T-000 2026-09-28; Catalog weekly safety net C-000 2026-09-28; Terms weekly safety net T-057 2026-10-05; Flow weekly safety net F-000 2026-10-05; Catalog weekly safety net C-000 2026-10-05; Inventory weekly safety net 2026-10-05; Terms weekly safety net T-000 2026-10-12; Flow weekly safety net F-000 2026-10-12; Catalog weekly safety net C-000 2026-10-12; Inventory weekly safety net 2026-10-12; Terms weekly safety net T-000 2026-10-19; Catalog weekly safety net C-000 2026-10-19; Flow weekly safety net F-000 2026-10-19; Inventory weekly safety net 2026-10-19 pending (not run); Terms weekly safety net T-000 2026-10-26; Catalog weekly safety net C-000 2026-10-26; Flow weekly safety net F-000 2026-10-26; Inventory weekly safety net 2026-10-26 unchanged since 2026-10-12 (same sha 9bafeed); fresh scan pending box recovery; unverified, for human: root debug_query_log.txt (13,475 bytes) gitignore candidate; zero-byte root file `$null` likely accidental redirect; Terms weekly safety net T-000 2026-11-02; Flow weekly safety net F-000 2026-11-02; Catalog weekly safety net C-000 2026-11-02; Inventory weekly safety net 2026-11-02; Terms weekly safety net T-000 2026-11-09; Flow weekly safety net F-000 2026-11-09; Catalog weekly safety net C-000 2026-11-09; Inventory weekly safety net 2026-11-09; Flow weekly safety net F-000 2026-11-16; Terms weekly safety net T-000 2026-11-16; Catalog weekly safety net C-000 2026-11-16; Inventory weekly safety net 2026-11-16; ShortSim Docs baseline drift report 2026-11-19; ShortSim Status baseline 2026-11-19; ShortSim Docs scheduled drift watch 2026-11-19; ShortSim Trajectory 2026-11-19; Path A Account first-pass 2026-11-19; Path A Account new drift 2026-11-19; ShortSim Status goal-distance 2026-11-19; ShortSim Trajectory ADVANCES 2026-11-19; Path A Account 2026-11-20; ShortSim Trajectory 2026-11-20; ShortSim Docs scheduled drift watch 2026-11-20; ShortSim Status goal-distance 2026-11-20; ShortSim Status goal-distance 2026-11-20 (~9:55 AM America/Phoenix); EVENT policy Flow scalability duty on human ask 2026-11-22 SUPERSEDED; EVENT policy Flow scalability duty auto-trigger 2026-11-22 (supersedes prior; human-ask trigger stays); Flow human-ask scan 2026-11-22 (F-004–F-008); EVENT directive 2026-11-22 10:49 AM America/Phoenix (four open items on PR #198); ShortSim Status + ShortSim Docs retargets confirmed; N1/N2/N6 PR #200 opened (not merged); correction: shortsim-docs/20261119-6e1a8d5 PR #195 closed unmerged 2026-11-19 8:52 AM MST (form not waiting on Submit); EVENT disposition 2026-11-22 11:55 AM America/Phoenix (Flow F-004–F-008 and Inventory); Catalog C-004 on F-008 (ref main cc08b82e697a); EVENT decision 2026-11-22 11:59 AM America/Phoenix (C-004 approved in principle; F-008 HOLD pending amendment landing); main tip moved to cc08b82 (#189–#202 merged); Flow weekly safety net F-000 2026-11-23; Catalog weekly safety net C-005 2026-11-23; Terms weekly safety net T-058–T-059 2026-11-23; Inventory weekly safety net 2026-11-23; ShortSim Docs scheduled drift watch 2026-11-23 (D1–D3 doc-only PR #211 opened, not merged); Path A Account 2026-11-23; ShortSim Status goal-distance 2026-11-23 (~3:55 PM Phoenix); Path A Account 2026-11-24; ShortSim Docs scheduled drift watch 2026-11-24 (S1–S5 on branch shortsim-docs/20261124-e4f4740, PR not open); ShortSim Status goal-distance 2026-11-24 (8:52 AM Phoenix); Path A Account 2026-11-25; ShortSim Trajectory x2 2026-11-25; ShortSim Status goal-distance 2026-11-25 (12:50 PM Phoenix); ShortSim Docs 2026-11-25; ShortSim Trajectory 2026-11-25 (DRIFTS mildly); ShortSim Trajectory 2026-11-25 (NEUTRAL leaning drift if it continues); Helm note 2026-11-25 (human set ShortSim scope: characterizing Path A); Path A Account 2026-11-26; ShortSim Docs 2026-11-26 (program-index pass, PR #216 opened, not merged); ShortSim Status goal-distance 2026-11-27 (1:05 PM Phoenix); ShortSim Docs 2026-11-26 (scheduled 8:04 AM MST run, PR #217 opened, not merged); ShortSim Trajectory 2026-11-26 (NEUTRAL, leaning ADVANCES); ShortSim Docs 2026-11-27 (scheduled 8:00 AM MST run, M1–M2 on branch shortsim-docs/20261127-4b9431a, PR not open); ShortSim Status goal-distance 2026-11-27 (1:58 PM Phoenix); ShortSim Status goal-distance 2026-11-27 (2:58 PM Phoenix); ShortSim Status goal-distance 2026-11-27 (3:52 PM Phoenix); ShortSim Trajectory 2026-11-27 (NEUTRAL mixed: the gap work advances, the P0/P1 direction leans toward drift); Flow weekly safety net F-000 2026-11-30; Catalog weekly safety net C-000 2026-11-30; Terms weekly safety net T-060 2026-11-30; Inventory weekly safety net 2026-11-30; Path A Account 2026-11-30; ShortSim Docs scheduled drift watch 2026-11-30 (K1–K5 on branch shortsim-docs/20261130-1433575, PR not open); Catalog weekly safety net C-000 2026-12-07; ShortSim Trajectory 2026-11-30 (NEUTRAL, leaning ADVANCES); Flow weekly safety net F-000 2026-12-07; Terms weekly safety net T-000 2026-12-07; Inventory weekly safety net 2026-12-07; Catalog weekly safety net C-000 2026-12-14; Flow weekly safety net F-000 2026-12-14; Terms weekly safety net T-000 2026-12-14; Inventory weekly safety net 2026-12-14; Flow weekly safety net F-000 2026-12-21; Catalog weekly safety net C-000 2026-12-21; Inventory weekly safety net 2026-12-21; Terms weekly safety net T-000 2026-12-21; ShortSim Status goal-distance 2026-12-22 (catch-up); Catalog weekly safety net C-000 2026-12-28; Flow weekly safety net F-000 2026-12-28; Inventory weekly safety net 2026-12-28; Terms weekly safety net T-000 2026-12-28; ShortSim Status goal-distance 2026-12-30; ShortSim Status goal-distance 2026-12-30 (c4e2230c); ShortSim Status goal-distance 2026-12-31 (490adb1); ShortSim Docs scheduled drift watch 2026-12-31; Path A Account 2026-12-30 (c4e2230); ShortSim Trajectory 2026-12-31 (ADVANCES (modestly), 0345ce0, c4e2230); ShortSim Status goal-distance 2026-12-31 (2c8e38f)
 flow-tracker = 20.705 §2 and §3.6
 field-name authority = 20.116 series
 20.40 v1.3; freeze = HLR-20.40-019; 003/007/008 = SOB–SmOB only.
@@ -290,10 +290,35 @@ F-008 | 20.705 §2 | 20.40.050_idob_prim.md, 20.40.055_mcb_prim.md | class=share
  stamp=human decision 2026-11-22 11:59 AM America/Phoenix — C-004 approved in principle as the resolution path for F-008. Amendment PR in preparation (separate). F-008 HOLD pending amendment landing. After it lands (pending): close C-004; close F-008 as RESOLVED — constrained post-birth append; replace Flow's class=shared-writer with class=post-birth-authorized-append. F-004–F-007 remain approved.
 Watch notes (not F-rows): TPU appends to an audit log (HLR-20.46-010). SSG appends to exec_trace. tr_needs_update is set by meaning-layer writers and cleared by TR in 20.37, but the IdOB, MCB, and RBU homes don't list that write. The CEx live home has no SHALLs.
 Next new F id: F-009.
-status: weekly 2026-11-23 — F-000 | none; F-008 still holds as resolved; F-001–F-008 not re-emitted; next id F-009
+status: weekly 2026-12-28 — F-000 | none; F-008 still holds as resolved; F-001–F-008 not re-emitted; next id F-009
 weekly 2026-11-23 at main 072d117 (072d117e4cbce24d59d158df3431be42555762c4). Compared f532e5a...072d117: 112 commits, 79 files changed. Inside requirements_20 outside playground the only changes are the three 20.116 catalog files from PR #204 (bb49aad); none is a hop home. All in-scope files byte-identical to latest baselines: 20.705; the 15 key primitive files; the 23 §2 hop homes incl. IdOB and MCB; the 5 §3.6 hop homes. All 28 hop basenames return 200. No hop reclassified.
 F-000 | none
 F-008 still holds as resolved. 20.116.020 v0.2 keeps IdOB as sole birth writer of TP.semantic.meaning_semantics[] and lists MCB only as authorized post-birth append writer (HLR-20.40.055-018). F-001–F-008 not re-emitted. Next id F-009. write=no.
+
+weekly 2026-11-30 at main 1433575 (143357593135b664d23d33f214c9a5d0eb24ceb1). Compared 072d117...1433575: 191 commits, 129 files.
+In requirements_20, outside the playground, four files changed:
+- 20.705: +16 lines, a new §2.1 entropy prose section (4d098d3, 11a3e6f)
+- 20.40.010 SOB: +2 lines, a non-normative clarification under HLR-20.40.010-018
+- 20.740 guidance doc: added; it is not a hop
+- README: an index link
+20.705 was re-extracted. The §2 chain is still the same 23 basenames in the same order. §3.6 and §5 are unchanged. The new §2.1 links (20.45, 20.105, 20.116.010) are prose citations, not hops. All 28 hops return 200, and the other 39 in-scope files are byte-identical.
+On the SOB change (§2 hop): the added text introduces no write, append, or field, so SOB stays declarative with no new shared writer. IdOB and MCB are unchanged, so F-008 stays resolved.
+F-000 | none
+One watch note, not a finding and outside the hop classes: SOB HLR-20.40.010-018 still requires residue entropy after SOB to be strictly less than raw TP, while the new 20.705 §2.1 says a primitive need not reduce entropy merely because it executes. The SOB clarification frames 018 as stage-local; this may be worth a human read.
+F-001 through F-008 were not re-emitted. The next id is F-009. write=no.
+
+weekly 2026-12-07 at main 15ec839 (baseline 1433575).
+F-000 | none. Compare 1433575...15ec839 is a single commit ("Update .gitignore", +3/-0, ignores /WMP_Context_Bridge/), and no requirements_20 path changed. 20.705, the 15 key files, the 23 §2 hop homes, and the 5 §3.6 hop homes are all byte-identical, and 28/28 hops return 200. The CST parent 20.32.010 still returns 404, which is a known non-flag. The watch note on SOB HLR-20.40.010-018 vs 20.705 §2.1 is unchanged and remains filed on PR #219. F-001 to F-008 were not re-emitted, and the next id is still F-009.
+
+Flow weekly safety net 2026-12-14: F-000 | none. I checked main this run, and its tip is still 15ec839 (committed 2026-12-01), the same commit as the 12-07 scan. So there is no 20.705 or hop-home change, and the 12-07 byte-identical result for all 41 files and 28/28 hops still applies. The watch note on SOB HLR-20.40.010-018 vs 20.705 §2.1 is unchanged and remains on PR #219. F-001 to F-008 were not re-emitted, and the next id is still F-009.
+
+Flow weekly safety net 2026-12-21: F-000 | none. Verified main tip is still 15ec839fcc994af2e9529d48f854cb99066a561b (committed 2026-12-01), unchanged since the 12-07 and 12-14 scans. No 20.705 or hop-home changes; the 12-07 byte-identical baseline (/workspace/flow-hop-2026-12-07/) for all 41 files and 28/28 hops still holds. Watch note on SOB HLR-20.40.010-018 vs 20.705 §2.1 is unchanged (filed on open PR #219). F-001 through F-008 not re-emitted; next new id remains F-009. write=no.
+
+Flow weekly safety net 2026-12-28 at main 8c20ae2 (baseline 15ec839):
+
+F-000 | none
+
+Verified compare 15ec839...8c20ae2fbaf8ab8b2d01a94cba5297ff0e8de7cf (6 commits, tip committed 2026-12-24 17:05 America/Phoenix): 4 files changed (.gitignore, WMP_Local_Agent/.gitignore, WMP_Local_Agent/tests/test_portable_roots.py, test_insert_bug.py) and 0 paths under thought_simulator/requirements_20/. All 41 baseline files (20.705, 15 key files, 23 §2 hop homes, 5 §3.6 hop homes) and 28/28 hops remain unchanged from /workspace/flow-hop-2026-12-07/ (CST parent 20.32.010 404 remains a known non-flag). Watch note on SOB HLR-20.40.010-018 vs 20.705 §2.1 is unchanged (PR #219). F-001 through F-008 not re-emitted; next new id remains F-009. write=no.
 
 F-001 | §3.6 | (missing) | class=dead basename | issue=validation hop COB→CST names 20.32.010_cst_requirements.md which is not in requirements_20/ | [COB →](20.32_cob_requirements.md) [CST-Core](20.32.010.010_cst-core.md) ; [COB →](20.32_cob_requirements.md) [CST-MS](20.32.010.020_cst-ms.md) | owner=human | write=no
 F-001 | §3.6 | (missing) | class=dead basename | issue=validation hop COB→CST names 20.32.010_cst_requirements.md which is not in requirements_20/ | [COB →](20.32_cob_requirements.md) [CST-Core](20.32.010.010_cst-core.md) ; [COB →](20.32_cob_requirements.md) [CST-MS](20.32.010.020_cst-ms.md) | owner=human | write=no
@@ -312,7 +337,7 @@ scope: 20.116.020 ownership + 20.116.030 name separations vs 20.700.010/.020/.03
 emit: C-* keep-in-place — sole-writer | cue-as-birth | name-collision | freeze-token
 cadence: on 20.116 / INV-M0 / 20.700 EVENT or human ask; else weekly C-000 | none
 write=no. Do not edit requirement or glossary files. Do not add missing glossary rows (T-004–T-009 stay human).
-status: weekly 2026-11-23 — C-005; C-001 to C-003 still open, C-004 closed; none re-emitted; C-004 CLOSED 2026-11-22 stamp=human (20.116 amendment #204 bb49aad; see closures); next id C-006
+status: weekly 2026-12-28 — C-000 | none; C-005 still open; C-001 to C-003 still open, C-004 closed; none re-emitted; C-004 CLOSED 2026-11-22 stamp=human (20.116 amendment #204 bb49aad; see closures); next id C-006
 C-000 | none | — | none | no new catalog wall distance this week | — | owner=human | write=no
 C-000 | none | — | none | no new catalog wall distance this week (20.700.010 Path-A-short appendix is informative aliases / reserved IdOB-S2M·CIE·meaning_delta_h / SmOB adjacent-cue; no new sole-writer, cue-as-birth, name-collision, or freeze-token vs 20.116 / INV-M0; 20.700.020/.030/.050, master, 20.116.020/.030, 20.12.010 unchanged vs 2026-09-28; C-001–C-003 still mismatch, not re-emitted; next id C-004) | — | owner=human | write=no
 C-000 | none | — | none | no new catalog wall distance this week (scope files under requirements_20/ byte-identical to 2026-10-05: 20.116.020/.030, 20.12.010 INV-M0, 20.700.010/.020/.030/.050/.master; C-001–C-003 still open, not re-emitted; next id C-004) | — | owner=human | write=no
@@ -332,6 +357,30 @@ Class 5: one new token collision, opened by the 030 v0.2 separation.
 C-005 | 20.700_master_glossary.md line 167 (Cue vs Birth (INV-M0)); also 20.700.050_ts_level_concepts_glossary.md lines 71 and 123 | 20.116.030 v0.2 row `TP.semantic.meaning_semantics[]` (export alias) ≠ packet `idob.meaning_semantics` (Φ); INV-M0 Φ (20.12.010 line 88) | class=name-collision | issue=bare `meaning_semantics` stands for Φ with no `idob.` prefix. Since 20.116.020/.030 v0.2 now permit an MCB post-birth append on the TP alias of the same name, the bare token can be read as either field | suggested home-line wording only (no new rows): qualify as `idob.meaning_semantics` in master line 167 ("Meaning-birth B and Φ writes (`idob.selected_group_id`, `idob.meaning_semantics`) are IdOB-prm only") and in 20.700.050 lines 71 and 123 | owner=human | write=no
 C-001 to C-003 are still open and C-004 is closed; none are re-emitted. Next id C-006. write=no.
 
+weekly 2026-11-30, main tip 143357593135.
+C-000 | none (no new walls). All eight scope files are byte-identical to my 2026-11-23 scan at 072d117e4cbc, which already scored the v0.2 text:
+- 20.116.020 v0.2 (7d159b1f4a741577)
+- 20.116.030 v0.2 (3896d6ebb961fb99)
+- INV-M0 and 20.700.010, .020, .030, .050 and the master glossary, unchanged
+Record correction: the 2026-11-23 run was not C-000 | none. On 11-23 I sent you C-005 (class=name-collision): bare `meaning_semantics` stands for Φ in 20.700_master_glossary.md line 167 and in 20.700.050 lines 71 and 123, while 20.116.030 v0.2 now separates the TP alias `TP.semantic.meaning_semantics[]` from packet `idob.meaning_semantics`. The suggested fix is to qualify those lines as `idob.meaning_semantics`. owner=human, write=no.
+Those lines are still unqualified at this tip, so C-005 is still open. It is filed, not re-emitted, and the next new id is C-006, not C-005. LATEST.md and CHANGE_LOG already show 11-23 as C-005.
+C-001 to C-003 are still open and C-004 is closed; none are re-emitted. No files were edited. write=no.
+
+weekly 2026-12-07, main tip 15ec839fcc99.
+C-000 | none (no new walls). All eight scope files are byte-identical to the 2026-11-30 scan at 143357593135: 20.116.020 v0.2, 20.116.030 v0.2, INV-M0 20.12.010, 20.700.010, .020, .030, .050 and the master glossary. C-005 is still open: 20.700_master_glossary.md line 167 and 20.700.050 lines 71 and 123 still use bare `meaning_semantics`. It is not re-emitted. C-001 to C-003 are still open and C-004 is closed; none are re-emitted. Next new id is still C-006. write=no, and no files were edited.
+
+Catalog weekly 2026-12-14, main tip 15ec839fcc99 (unchanged). C-000 | none (no new walls). All eight scope files are byte-identical to the 2026-12-07 scan: 20.116.020 v0.2, 20.116.030 v0.2, INV-M0 20.12.010, 20.700.010, .020, .030, .050 and the master glossary. C-005 is still open: master glossary line 167 and 20.700.050 lines 71 and 123 still use bare `meaning_semantics`. C-001 to C-003 are still open and C-004 is closed; none are re-emitted. Next new id is still C-006. write=no, and no files were edited.
+
+Catalog weekly 2026-12-21, main tip 15ec839fcc99 (unchanged). C-000 | none (no new walls). All eight scope files are byte-identical to the 2026-12-14 scan: 20.116.020 v0.2, 20.116.030 v0.2, INV-M0 20.12.010, 20.700.010, .020, .030, .050 and the master glossary. C-005 is still open: master glossary line 167 and 20.700.050 lines 71 and 123 still use bare `meaning_semantics`. C-001 to C-003 are still open and C-004 is closed; none are re-emitted. Next new id is still C-006. write=no, and no files were edited.
+
+Catalog weekly 2026-12-28, main tip 8c20ae2fbaf8 (moved from 15ec839fcc99).
+
+C-000 | none (no new walls).
+
+All eight scope files are byte-identical to the 2026-12-21 scan: 20.116.020 v0.2, 20.116.030 v0.2, INV-M0 20.12.010, 20.700.010, .020, .030, .050 and the master glossary.
+
+C-005 is still open: master glossary line 167 and 20.700.050 lines 71 and 123 still use bare `meaning_semantics`. C-001 to C-003 are still open and C-004 is closed; none are re-emitted. Next new id is still C-006. write=no, and no files were edited.
+
 C-001 | 20.700.010_primitives_glossary.md (TPU) | HLR-20.116.020-001; HLR-20.116.020-003; HLR-20.116.020-006 | class=sole-writer | issue=TPU Purpose/Why still teach a Path-A single-writer for TP/meaning construction, which erases 20.116.020 envelope walls | suggested Purpose=TPU is the Path-A correction/content-mutation writer; 20.116.020 sole-writers remain IdOB (`TP.idob`, `TP.semantic.importance`, Φ), CTP (`TP.metadata.cognitive_history[]`), MCB (`TP.next_context{}`) | owner=human | write=no
 C-002 | 20.700.010_primitives_glossary.md (OuBA) | HLR-20.116.020-001 | class=sole-writer | issue=OuBA Why still “uphold the single-writer invariant,” repeating the TPU-only token | suggested Why=OuBA writes the meaning-commit freeze; do not use single-writer to erase 20.116.020 envelope owners | owner=human | write=no
 C-003 | 20.700.030_reference_objects_glossary.md (COB) | 20.116.020 COB long-term ingest; 20.116.010 OuBA freeze row | class=sole-writer | issue=Purpose/Focus/Example still name CCR consume as COB’s ingest job; 20.116 sole COB meaning-ingest door is OuBA freeze | suggested Purpose=OuBA freeze is sole COB meaning-ingest; CCR and semantic-importance residues are copy-forward/cue (When already says this) | owner=human | write=no
@@ -347,7 +396,7 @@ Job 2: obsolescence first-class — stale (name live, definition wrong) | NA/sup
 row: T-nnn | 20.700.xxx file(s) | home file + live winner or none | class=discrepancy|stale|NA|superseded|empty|missing|collision|cue-as-birth | keep-in-place=yes|n/a | issue=<one line> | suggested Purpose/When/home line only | owner=human | write=no
 If nothing new after T-001–T-009: T-000 | none.
 write=no. Do not edit 20.700, 20.190, 20.116, 20.705, playground, fixtures, or shalls.
-status: weekly 2026-11-23 — T-058, T-059; T-042 through T-057 still live, not re-emitted; next id T-060
+status: weekly 2026-12-28 — T-000 | none; T-042 through T-060 still live, not re-emitted; next id T-061
 T-001 | 20.700.010_primitives_glossary.md, 20.145_ctp_prim.md | HLR-20.145-028, HLR-20.145-029, HLR-20.145-030; Helm CTP=20.145 only | stale freeze/CTP: glossary CTP-prm still “Collect/Consolidate Thought Point” — “Collect all IdOB-outputs from an IdOB-set… After an IdOB-set completes… runs only after all parallel IdOB-prm instances finish”; example `…→RB→OB1…OBn→CTP→RB` | Law freezes TP as-is immediately before every RB (`TR→CTP→RB`), even when IdOB has not run; SHALL NOT wait for IdOB or combine multi-IdOB outputs. Glossary still teaches the superseded post-IdOB consolidation mode 20.145 marked NA | owner=human | write=no
 T-002 | 20.700.020_processes_glossary.md, 20.145_ctp_prim.md | HLR-20.145-028, HLR-20.145-030; Helm CTP=20.145 only | stale freeze/CTP: Path A process block cycles `OB₀→RB→{OB₁…OBₙ}→CTP→RB` and example “CTP merges them into a single TP snapshot” | Same live distance: CTP named as merge/consolidation after OB-set, not as the 20.145 pre-RB policy-freeze hop; OuBA commit is correctly not called CTP here, but CTP’s own meaning is still wrong | owner=human | write=no
 T-003 | 20.700.010_primitives_glossary.md (TrSch-prm + CTP-prm), 20.145_ctp_prim.md, 20.116.020_ownership_rw.md | HLR-20.145-028/029/030; 20.116.020 §4 `TR→CTP→RB→IdOB` | token collision: TrSch Purpose/When/Example bind CTP to “consolidated IdOB-output packet” / “after CTP-prm consolidates the outputs of an IdOB-set” | Same token CTP used as IdOB consolidator feeding TrSch, vs law stretch where CTP precedes RB and can precede first IdOB; schedulers reading glossary will place CTP on the wrong side of IdOB | owner=human | write=no
@@ -422,10 +471,45 @@ T-059 | 20.700.010 (MCB row ~L231–238) + 20.700.050 (INV-M0 / Φ / M entries) 
 Out-of-scope FYI (law side, no T-id): in 20.40.050 v3.3, the new HLR-063 heading was inserted directly under the HLR-054 heading, so HLR-054's body now sits under 063. The file footer still reads v3.2.
 T-042 through T-057 are still live and were not re-emitted. Next new id is T-060. write=no.
 
-inventory: INVENTORY.md | agent=Inventory | top-100 by size | human keep/delete/gitignore | stamp=2026-11-23
+weekly 2026-11-30, scored on main 143357593135b664d23d33f214c9a5d0eb24ceb1 vs last scan 072d117e. Glossary files (20.700*, playground copy) byte-unchanged. In-scope home changes: 20.705 new §2.1 'Path A entropy ownership and measurement principle' and 20.40.010 HLR-018 non-normative clarification (SOB does not own entropy; not every primitive must reduce it). T-042–T-059 still live, not re-emitted. One new row:
+T-060 | 20.700_master_glossary.md (TS-Level Invariants Summary, 'Monotonic Entropy Reduction' bullet, ~L166) | home 20.705 §2.1 + 20.40.010 HLR-018 clarification (winner); 20.45/20.105/20.116.010 for ΔH math | class=stale (superseded by stamped flow principle) | keep-in-place=yes | issue=bullet says cue OB layers SOB→SROB→CnOB→SmOB reduce structural uncertainty (per-layer monotonic), while 20.705 §2.1 now says entropy is process-level, no primitive owns it, a primitive need not reduce it merely by executing, and measurement points are at realized process level, not every primitive boundary | suggested line: '**Path A entropy (process-level)**: Entropy characterizes the evolving TP state across Path A and is not owned by any single primitive; a primitive reduces it only when it resolves information relevant to basin discrimination; measurement points are assigned at process level (see 20.705 §2.1; math in 20.45/20.105/20.116.010).' | owner=human | write=no
+FYI, no T-id (outside glossary beat): 20.709 #5 'Entropy estimates must not increase across layers' carries the same per-layer monotonic wording and may want a human look against 20.705 §2.1.
+T-042 through T-059 are still live and were not re-emitted. Next new id is T-061. write=no.
+
+Terms weekly safety net 2026-12-07, scored on main 15ec839fcc994af2e9529d48f854cb99066a561b vs last scan 143357593135b664d23d33f214c9a5d0eb24ceb1. Diff is .gitignore only (+3 lines); no glossary, 20.700*, home, or law files changed. T-042–T-060 still live, not re-emitted. T-000 | none
+
+Terms weekly safety net 2026-12-14: main is still 15ec839fcc994af2e9529d48f854cb99066a561b, the same tip as my 12-07 scan, so no glossary, home, or law file changed. T-042 to T-060 are still live and I'm not re-issuing them. T-000 | none
+
+Terms weekly safety net 2026-12-21: main is still 15ec839fcc994af2e9529d48f854cb99066a561b, unchanged since my 12-07 and 12-14 scans, so no glossary, home, or law file changed. T-042 to T-060 remain live and are not re-issued. T-000 | none
+
+Terms weekly safety net 2026-12-28, scored on main 8c20ae2fbaf8ab8b2d01a94cba5297ff0e8de7cf vs last scan 15ec839fcc994af2e9529d48f854cb99066a561b. Diff touches only .gitignore, WMP_Local_Agent/.gitignore, WMP_Local_Agent/tests/test_portable_roots.py, and test_insert_bug.py; no glossary (20.700*), home, or law files changed. T-042–T-060 remain live and are not re-emitted.
+
+T-000 | none
+
+inventory: INVENTORY.md | agent=Inventory | top-100 by size | human keep/delete/gitignore | stamp=2026-12-28
 weekly 2026-11-23: fresh scan of main sha b204030 (2026-11-23 08:21 America/Phoenix). Counts: keep=99, gitignore=1, delete=0. Header: working_tree_bytes 19784157 | git_dir_bytes 6595272 (shallow) | tracked_bytes 19784157 | file_count 2623 | top_n 100. Class counts: other 30, playground 21, requirements 20, bot-report 18, binary 6, archive 3, glossary 2. Only non-keep row: rank 8, simulations/zombie_love_plot.png, 108424 bytes, binary, tracked, suggested gitignore (appears to be generated plot output).
 PR #207 check against the live tree, path by path: `$null`, the _bak.md and the playground INB JSON are all gone. The verification copy of that JSON is still tracked and kept. tests/fidelity_asymmetry_sensitivity.png and debug_query_log.txt are untracked, and /debug_query_log.txt is in .gitignore. zombie_love_plot.png is still tracked. git check-ignore over tracked files finds 0 matches.
 Delta vs 11-16: +68 files, +1,035,716 bytes. 17 files exited the top 100: the 3 removed files, plus 14 whose sizes didn't change but now fall below the new 25,412-byte cutoff. 17 entered: nine BOT_REPORTS dailies (10-12 through 11-22), pathA_short_sim notes and scripts, and BOT_INBOX.md. LATEST.md grew 70995 -> 119705 and is no longer a copy of 2026-10-05.md.
+weekly 2026-11-30: fresh scan of main at sha 1433575 (2026-11-28 18:11 America/Phoenix). Counts are keep=99, gitignore=1, delete=0, unchanged from 11-23.
+Header: working_tree_bytes 20969161 | git_dir_bytes 6967461 (shallow) | tracked_bytes 20969161 | file_count 2726 | top_n 100.
+Class counts: other 28, playground 23, bot-report 20, requirements 18, binary 6, archive 3, glossary 2.
+Only non-keep row: rank 9, simulations/zombie_love_plot.png, 108424 bytes, tracked, suggested gitignore. The note cites the 2026-11-22 human disposition: CONDITIONAL, verify it can be regenerated first, use the narrowest ignore rule, and do not blanket-ignore simulations/*.png. I found no references to `zombie_love` under simulations/, tests/ or tools/, so whether it can be regenerated is still unverified.
+Live tree check: `$null`, the _bak.md and the playground INB JSON are absent (the verification copy is still tracked). tests/fidelity_asymmetry_sensitivity.png is untracked and covered by tests/*.png. debug_query_log.txt is untracked and covered by /debug_query_log.txt in .gitignore. git check-ignore over tracked files finds 0 matches. This matches the 11-22 dispositions record in CHANGE_LOG.md, BOT_INBOX.md and LATEST.md.
+Delta vs 11-23: +103 files, +1,185,004 bytes. 6 files left the top 100; their sizes didn't change, but they now fall below the 26,834-byte cutoff. 6 entered: BOT_REPORTS 2026-11-23.md and 2026-11-27.md, plus four idob_relational_space_localization and category_selection files. LATEST.md grew 119705 -> 197646.
+weekly 2026-12-07: Fresh scan of main at sha 15ec839 (2026-12-01 03:21 America/Phoenix, “Update .gitignore”). keep=99, gitignore=1, delete=0, unchanged. Header: working_tree_bytes 20969238 | git_dir_bytes 6968780 (depth-1 clone) | tracked_bytes 20969238 | file_count 2726 | top_n 100. Top-100 paths and sizes identical to 11-30; +77 bytes is .gitignore growth. Only non-keep row: rank 9, simulations/zombie_love_plot.png (108424 bytes), still tracked, suggested gitignore, still CONDITIONAL per 11-22 disposition; no generator script found. .gitignore effect: the 12-01 commit adds `/WMP_Context_Bridge/` (matches no tracked file) and drops the trailing newline. Two tracked files match older rules, neither in top 100 nor caused by this commit: docs/assets/dummy.md (.gitignore:106 docs/assets/**) and logs/baseline/README.md (.gitignore:73 /logs). PR #207 cleanup still holds.
+weekly 2026-12-14: a re-stamp of the 12-07 scan with no content change; 2726 files; keep 99, gitignore 1 (simulations/zombie_love_plot.png, conditional), delete 0.
+weekly 2026-12-21: unchanged re-stamp of the 12-07 / 12-14 scan; 2726 files; keep 99, gitignore 1 (simulations/zombie_love_plot.png, conditional), delete 0.
+weekly 2026-12-28: Inventory 2026-12-28 is ready. Main moved 6 commits from 15ec839 to 8c20ae2 (`8c20ae2fbaf8ab8b2d01a94cba5297ff0e8de7cf`): 2727 files (+1: 2 added, 1 deleted), 20,972,004 bytes working tree and tracked (+2766), git_dir 6,970,107 bytes at depth 1 (+1327).
+
+Top 100 is identical to 2026-12-21 (same paths, ranks, and sizes). Suggestions remain keep 99, gitignore 1 (`simulations/zombie_love_plot.png`, 108,424 bytes, conditional on the 2026-11-22 human disposition), and delete 0. Class counts: other 28, playground 23, bot-report 20, requirements 18, binary 6, archive 3, glossary 2.
+
+Notable diff / `.gitignore` findings (all outside top 100):
+- Stray `test_insert_bug.py` (489 bytes) was deleted in 8c20ae2.
+- Root `.gitignore` added `*.zip`, `*.gz`, `WMP_Local_Agent/`, and `Triad/`, and removed `/WMP_Context_Bridge/`.
+- Two newly tracked files (`WMP_Local_Agent/.gitignore`, 346 bytes, and `WMP_Local_Agent/tests/test_portable_roots.py`, 2926 bytes, added in a77017f) now match `.gitignore:74:WMP_Local_Agent/` — human decision needed on whether to untrack them or drop the ignore rule.
+- The two previously known tracked-but-ignored files remain: `docs/assets/dummy.md` (`.gitignore:109`) and `logs/baseline/README.md` (`.gitignore:76`). The new `*.zip`, `*.gz`, and `Triad/` rules match no tracked files.
+
+
 Human dispositions 2026-11-22 11:55 AM America/Phoenix (stamp=human; recorded only; no files deleted or untracked; .gitignore unchanged):
 tests/fidelity_asymmetry_sensitivity.png — APPROVED UNTRACK / IGNORE (already covered by existing tests/*.png ignore rule). Cleanup needs human go-ahead.
 simulations/zombie_love_plot.png — CONDITIONAL. Verify regenerability first. If generated, untrack it and use the narrowest reasonable ignore rule; do not automatically ignore simulations/*.png.
@@ -656,6 +740,76 @@ Known items: T1–T9, D1–D3 and E1–E3 are now on main (#211 and #217 merged 
 Value/coherence (axis c, for Jeff, unchanged): V1 nothing active works on the current goal; V2 the localization 'why' is thin; V3 whether to authorize Gate B execution; V4 the Qualification v1 checkpoint may be an orphan; V5 the 20.740 guidance isn't routed from the door; V6 scalability is coherent. No new works or indexes.
 
 PRs/branches: no shortsim PRs are open (#211 and #217 merged). Remote shortsim-docs/* branches 20261119-6e1a8d5, 20261120-105530c, 20261122-baseline9-6aa5ba6, 20261123-27bb926, 20261124-e4f4740, 20261125-7465fcf, 20261126-9c7ebe4 and 20261126-baf4574 are still on the remote. They are merged or superseded, and deleting them is Jeff's call. The new branch is shortsim-docs/20261127-4b9431a.
+
+status: scheduled drift watch 2026-11-30 (8:08 AM MST) – range 4b9431a..1433575; K1–K5 on branch shortsim-docs/20261130-1433575 (commit b6e934a, PR not open); M1–M2 carried forward; still open, proposals only: N3, N4, N5, N7, D4, P1, and status.md date/log stuck at 2026-11-19; V1–V10
+watch 2026-11-30 (scheduled 8:08 AM MST run):
+ShortSim Docs report, Mon 2026-11-30, scheduled 8:08 AM MST (Arizona time) run, for BOT_REPORTS/LATEST.md.
+
+Range: 4b9431a (Nov 26, 9:20 AM MST) to main head 1433575 ("closing characterization", Nov 28, 6:11 PM MST), about 75 commits.
+
+Goal anchor: status.md line 8 is unchanged, verbatim: "Controlled category selection (sentence-internal cue or prior-CEx cue) so a non-default category can be chosen without mutating the floor." The status.md date and log still stop at 2026-11-19.
+
+What changed:
+- notes/program: ai_agent_workflow_guide.md, Index 1 (idob_relational_space_localization_index.md) and the localization research plan were edited.
+- 33 new idob_relational_space_localization_* docs: Index 2; Gate B observation and closeout; information/representation sufficiency; P0/P1 constructive control; provenance contract, source-candidate analysis, gap statement, functional reframing; M1–M6 observation surface; the three Batch 1 contrasts; Model 0, its challenge design, Model 0.1; the seed shared-content experiment; meaning-from-utterance Characterization 1.
+- 7 new support/tools/*.py characterization scripts.
+- Unchanged: the door README, status.md, packet_sync, claim_ledger, s2m_structure, the category_selection, s2m and scalability indexes, user_guide.md, and all simulator code, runners and YAML.
+
+New drift (K series), fixed on branch shortsim-docs/20261130-1433575 (commit b6e934a; doc-only: README +9/−7, Index 1 +2, Index 2 +14; no 20.*.md touched):
+- K1, README:28 (framing): it said "Gate B design is frozen; Gate B execution is not performed and not authorized." Index 1 lines 33–37 and 110 say Gate B was executed, came back NEGATIVE, was approved and is closed out. Fixed to say so, labelled "Active research (non-normative); not the current goal."
+- K2, README:22–31 and §10 (framing): Index 2, Model 0/0.1, Batch 2 and Characterization 1 couldn't be reached from the door. Fixed: added an Index 2 entry labelled active research, not the current goal, authorizing no requirements change; also pointed the routing sentence at it and added it to Related Documents.
+- K3, Index 2 (code drift, Jeff's 11-26 indexing rule): it had no programs section, so the seed shared-content script was referenced nowhere. Fixed: added Index 2 §9 "Characterization program."
+- K4, README:86 (code drift): it cited primitives_pathA_short.py:657-672. At main the TPU copy into isc_category_result is at 729–745. Fixed.
+- K5, Index 1 line 99 "Batch 2: NOT AUTHORIZED" and line 119 "No next experiment…" (framing): both are stale next to Index 2. Fixed by adding a pointer to Index 2; no status line was changed.
+
+Code checks that match live code: the --no-s2m-seed and --enable-category-selection flags, the primitive order (pathA_short_simulator.py:17-23), the seed selection_cues, and artifacts.py:47-50. No broken links in the door, the indexes or the changed docs.
+
+Known items:
+- Still open, unchanged: N3 (README:243 ready_line), N4 (status.md:17), N5 (status.md:39), N7 (README:41–43), D4 (status.md:74), P1, and the status.md date/log.
+- Proposed text for D4: "- Controlled category selection (current goal; next realization). An opt-in path exists (`run_examples.py --enable-category-selection`) and default observation cases exercise it; the primary execution case does not enable it unless that flag is set."
+- M1/M2 (duplicate characterization/ entries in the README) are still on main. Branch 20261127-4b9431a never got a PR, so the fix is carried into the new branch.
+
+Value and coherence flags for Jeff (proposals only):
+- V1, stronger: all new work in this range is localization/S2M. Nothing new is under the category-selection goal, and category_selection_index.md hasn't changed.
+- V2, partly addressed: the gap statement and reframing docs add the "why", but Index 1 lines 11–14 are still thin.
+- V3, closed: Gate B was authorized and run.
+- V4, open: the Qualification v1 checkpoint may be an orphan.
+- V5, open: 20.740 guidance is linked only from Index 1:18, not from the door.
+- V6: scalability is coherent.
+- V7, new: the new scripts read gitignored run files (.gitignore:111): the seed script at lines 203–218, the Model 0 challenge at 54 and 242–273. They can't be re-run from a clean checkout. Proposal: commit those run JSONs, or record their run IDs and fingerprints in the lifecycle docs.
+- V8, new: the Model 0 challenge C1 uses the Batch 2 artifact (challenge script lines 21–23 and 242–249), and its results are approved. Batch 2's observation is still under review and its closeout is pending (seed doc lines 5, 338, 350; Index 2 §5 and §8). Close Batch 2 or record the dependency.
+- V9, new: Characterization 1 is independent-science work whose Phase 1 firewall excludes Path A (§1–3). Its what/why/how are clear, but nothing says when or how it comes back to proving Path A. It also holds up the Model 0.1 next step, and Index 2 §8's next decision is open-ended. Decide its label/index and a hand-back criterion.
+- V10, new, minor: the standing inventory appears in both Index 1 (246–256) and Index 2 §4, and the two lists differ.
+
+PR and branch status:
+- New branch shortsim-docs/20261130-1433575, commit b6e934a. Doc-only: README +9/−7, Index 1 +2, Index 2 +14.
+- PR: the form came up but wasn't submitted, so there's no PR number yet. The draft body is saved at /workspace/shortsim-drift-20261130/prbody.md.
+- No other short-sim doc PRs are open; #215 and #213 (Copilot workflow fixes) are open.
+- Nine stale shortsim-docs/* branches have no open PR (20261119 through 20261127-4b9431a; 20261127 is superseded). Deleting them is Jeff's call.
+
+watch 2026-12-31 (scheduled 8:12 AM MST run):
+ShortSim Docs report, Thu 2026-12-31, scheduled 8:12 AM MST (Arizona time) run, for BOT_REPORTS/LATEST.md.
+
+Range checked: 8c20ae2..c4e2230 on main, two commits from Wed 2026-12-30:
+- 0345ce0 "Update TS" (3:40 PM MST) changed notes/program/idob_relational_space_localization_index_2.md and idob_relational_space_localization_s2m_seed_shared_content_experiment.md. Batch 2 (seed-surface authorized shared-content inspection) is now CLOSED / BOUNDED OBSERVATIONAL LIMITATION: no authorized shared items within the frozen seed field scope, and that does not establish absence of relational structure. Index 2 §5 and experiment doc :338/:349-350 were updated to match.
+- c4e2230 (3:55 PM MST) added notes/program/category_signal_preservation_phase_a_protocol.md. It is "Phase A: Category Signal Preservation and Downstream Participation". Its status line reads: agreed research protocol, A1 authorized for read-only characterization only, A2 pending, A3/A4 not authorized, and "November Category Selection HOLD remains in force."
+No .py or .yaml changes, so nothing new on the code axis.
+
+Goal anchor: status.md:8 is unchanged, verbatim: "Controlled category selection (sentence-internal cue or prior-CEx cue) so a non-default category can be chosen without mutating the floor." The status.md date (:3) and log (:98) still stop at 2026-11-19.
+
+New findings (proposals only, no PR, because each one depends on a decision about the goal or the set of works):
+- X1 (goal/framing conflict). status.md:6-8 and :24 present category selection as the live current goal, and README:9/:16/:257 follow it. But category_selection_characterization_program_closeout.md:10 says the cycle is "closed at its characterized boundary". Index entry category_selection_index.md:117 says "Present cycle closed to HOLD", and the new Phase A protocol header says the "November Category Selection HOLD remains in force." No door page mentions the HOLD (no "HOLD" in README or status.md). Only Jeff can decide whether the goal is still current, on hold, or replaced. Proposed text if Jeff confirms the goal stands under the HOLD, to go under status.md:8: "Status: the Category Selection characterization cycle is closed to HOLD at its characterized boundary ([category_selection_characterization_program_closeout.md](category_selection_characterization_program_closeout.md)). The goal wording above is unchanged; active realization work resumes only under that closeout's reopening conditions." This also connects to the open D4 item and the stale-date item.
+- X2 (unindexed planning doc). category_signal_preservation_phase_a_protocol.md is not registered in category_selection_index.md, the two localization indexes, or the README. Proposed entry for category_selection_index.md, near the program closeout entry (around :115-119): "- [category_signal_preservation_phase_a_protocol.md](category_signal_preservation_phase_a_protocol.md) — What it is: Phase A research protocol on whether non-top category evidence survives downstream and participates in admission (H1/H2/H3). Status/authority: Non-normative research protocol; A1 read-only artifact trace authorized; A2–A4 not performed or authorized; November Category Selection HOLD in force. Relationship: Downstream of the program closeout; does not reopen Category Selection characterization." Not committed, because placing it means labelling the work against a goal that is itself in question (X1).
+
+Value/coherence (for Jeff, proposals only):
+- V11 (new). The Phase A protocol says what it will do (A1 steps 1-6) and how (artifact-first evidence ledger, A1→A2 gate). It doesn't explain why: which need or hole it fills, or how H1/H2 bear on the status.md goal or on Path A. The Purpose section (protocol around line 7) gives the study question, not the motivation. It is unclear whether this work is one of the closeout's "reopening conditions" (closeout :61-63) or a separate research line. It looks targeted, since A1 is narrow and read-only, but its value for proving out Path A isn't argued.
+- V8 resolved. Batch 2 is now closed, so the Model 0 challenge no longer rests on an unclosed batch. Index 2 still says Batch 3 inventory selection is PAUSED while Model 0 planning proceeds.
+- V1 (no active work under the current goal) is still open. The only new category-related work is research under HOLD.
+- V2, V4, V5, V7, V9, V10 are unchanged and still open. V6 is OK.
+
+Carry-forward items, unchanged this run: N3, N4, N5, N7, D4, P1, status.md date/log stuck at 2026-11-19, and K2 (README index section :26-29 lists Index 1 but no README link reaches idob_relational_space_localization_index_2.md; Index 1 doesn't link it either).
+
+PR/branch state: no shortsim-docs PR is open. Open PRs are only #219 (Helm digest), #215, and #213 (Copilot). Ten shortsim-docs/* branches remain on the remote (20261119-6e1a8d5 through 20261130-1433575). The newest, 20261130-1433575 (K1–K5 plus M1/M2), still has no PR, and its K-items may now be partly stale given the Index 2 updates.
 
 shortsim-status:
 
@@ -930,6 +1084,186 @@ Read: index L44–89, observation in full, functional reframing and P0/P1 propos
 
 write=no; findings only. Handled: 27657bf, a0181b5, 5596324, e09faaf, merge d7d586e (3:00–3:22 PM MST). Next run starts after 3:22 PM MST.
 
+goal-distance 2026-12-22 (catch-up, about 9 AM MST):
+SHORTSIM GOAL DISTANCE: Path A characterization (catch-up, 2026-12-22, about 9 AM MST)
+
+Please file this row in BOT_REPORTS/LATEST.md. This is a late catch-up: the Nov 27–28 work was never reported. The last goal-distance row was Nov 27, 3:52 PM MST.
+
+Covers pathA_short_sim work on main from 5329a67b (Nov 27, 4:58 PM MST) to 14335759 (Nov 28, 6:11 PM MST). The only later commit on main is 15ec839f (Dec 1), which edits .gitignore only.
+Changed: notes/program/idob_relational_space_localization_* docs and four new support/tools scripts. No simulator code, YAML, desks/, idob/, README, status.md or listed requirement section changed.
+Compare: https://github.com/CuriousOne23/WhenMathPrays/compare/d7d586e...14335759
+Short names below stand for docs in notes/program with the prefix idob_relational_space_localization_.
+
+FLAGS FOR JEFF
+1. Meaning-from-utterance Characterization 1: its link to Path A is not planned.
+   - It deliberately excludes TS and Path A (meaning_from_utterance_characterization_1 L54–69). What and why are clear, but no stated point or criterion was found for bringing it back to Path A.
+   - The Model 0.1 next step is suspended behind it (index_2 L122, L236). Index 2 gives no reason beyond "pending a separate independent-science-side program decision".
+   - Decision needed: set a hand-back criterion, or let the R1/R2 discussion proceed.
+2. Seed shared-content experiment (Batch 2): low yield.
+   - All three cases were unresolved because the seed surface has no named-item field (s2m_seed_shared_content_experiment L306–319).
+   - Its closeout is still pending (L338), yet the approved Model 0 challenge uses its run as C1 evidence (s2m_model_0_challenge_design L473–475).
+3. Two of the three Batch 1 contrasts could not be built: separate-together and identity-retaining change. Both closed on HOLD with their questions unanswered (closeouts, §3). The third ran but is thin: four candidate IDs shared between two surfaces, in one condition (s2m_across_retained_surfaces_contrast_closeout L30–34).
+4. Stated goal and actual work have diverged. status.md L8 still names controlled category selection, but all work in this range is localization/S2M. status.md is still dated 2026-11-19 (L3).
+5. Stale or missing pointers:
+   - Index 1 L56 says Batch 2 is NOT AUTHORIZED; index_2 L57–70 says it was run.
+   - The challenge design (L12, L666) says a Model 0 revision is not yet authorized; Model 0.1 is approved and frozen.
+   - A search of the README, status.md and the research plan found no mention of Index 2, Model 0 or Characterization 1.
+
+PER-WORK STATUS
+- M1–M6 observation surface: see whether existing surfaces show distinguishable organization. Implemented, CLOSED, partial result; M6 unresolved (closeout L55–67). Coherent and targeted; moderate value, limited to the selected cases. Docs adequate.
+- Batch 1 contrasts: broad first looks at S2M structure. CLOSED: one run, two HOLDs. Coherent, low yield (flag 3). Closeouts clear; proposals and designs not read.
+- Batch 2 seed shared content: find explicit shared content that could ground a mapping. Run; under review, closeout pending. Targeted, low yield (flag 2). Docs adequate.
+- Model 0, its challenge, and Model 0.1: state a provisional S2M mapping and test it. Challenge complete; Model 0.1 APPROVED / FROZEN. Highest value in this range; docs adequate.
+  - R1: the assumed structural_key/card_id lookup was rejected for the tested M1–M3 path. The real route is seed endpoint → endpoint association lookup → candidate, and it keeps no explicit record of where a candidate came from (challenge design L571–612).
+  - R2: association only; no operation shows context actually participating (L628–637).
+  - R3: supported at the tested resolution.
+  - R1/R2 realization is NOT AUTHORIZED (index_2 L103).
+- Characterization 1: independent science on how meaning is obtained from an utterance. FROZEN at sentence-level processing. Clear in itself; connection to Path A absent (flag 1).
+- Category selection: no files changed in this range; C1–C3 not re-scored. No new floor-mutation risk from these changes.
+- Earlier S2M cycle: index and code unchanged; not re-scored. Scalability: not read this run.
+
+HOLES
+- status.md still lists two unplaced floor differences (speaker vs theme, query vs statement) and the force ops (polar, command, request, exclamative) as holes.
+- Six IDs, structural key, rank, M, CIE and meaning_delta_h still absent. Seed code still sets its crossing fields to None (idob/experimental_seed.py L51–56). No G1–G3 regression found.
+- New named gaps: R1 producer provenance and R2 participation.
+
+STILL OPEN: ShortSim Docs' BOT_REPORTS note says branch shortsim-docs/20261130-1433575 (b6e934a6) fixes the README and index pointers, with no PR opened as of that note. It is not on main.
+
+Read: Index 2 and the M1–M6 closeout in full; key sections of Index 1, status.md, the other closeouts, the seed experiment, the challenge design, Model 0.1 and Characterization 1. Not read: the original Model 0 doc, the Batch 1 and M1–M6 proposals and designs, the observation records, the new scripts and the run JSONs. No code was run.
+
+write=no; findings only. Handled through main 15ec839f; the only push after that was Helm's digest branch (PR #219, Dec 21), which holds bot reports.
+
+goal-distance 2026-12-30 (3:55 PM MST):
+SHORTSIM GOAL DISTANCE – Path A characterization (2026-12-30, 3:55 PM MST)
+
+Change: 0345ce04 (https://github.com/CuriousOne23/WhenMathPrays/commit/0345ce04b10a8681a2201fad5216499c0dfb8c6f), "Update TS", by EianA12 (author name Jeff), 3:40 PM MST. Notes only, no code. It changed 2 files under pathA_short_sim/notes/program/:
+- idob_relational_space_localization_index_2.md (+6/−7)
+- idob_relational_space_localization_s2m_seed_shared_content_experiment.md (+3/−3)
+This is the first human commit to pathA_short_sim since 14335759 on 2026-11-28 (6:11 PM MST, "closing characterization").
+
+FLAGS FOR JEFF
+1. Batch 2 closed with a result its own record says was expected, and the result has little value for proving out Path A.
+   - Experiment doc §9 L338: "CLOSED / BOUNDED OBSERVATIONAL LIMITATION". The comparison stayed UNRESOLVED_NO_SEED_NAMED_ITEM_FIELD_IN_AUTHORIZED_SEED_SURFACE, meaning the authorized seed fields have no named item to compare. The doc also says "The limitation was anticipated", and that this "does not establish absence of shared structure".
+   - Batch 2 neither confirmed nor ruled out anything. Its only stated use is "this mapping route cannot presently establish shared identity" (L338).
+   - The index says it was picked because it was the only candidate that "survived scientific-question review cleanly enough to freeze" (index_2 L71). That explains why it could be run, not why it was worth running.
+2. The experiment doc now contradicts itself.
+   - Its header (L5) still says "closeout pending review".
+   - §9 (L338) and §10 (L350) now say CLOSED. The header was missed in this commit.
+3. status.md still lags this track.
+   - status.md is dated 2026-11-19 (L3). Its current goal is still controlled category selection (L8, L24, L74).
+   - It never mentions the IdOB relational-space localization track, Batch 1/2, Model 0/0.1, or Characterization 1. Most of the human work since 2026-11-25 is outside the account that status.md calls authoritative.
+
+PER-WORK STATUS (indexes: category_selection_index.md, s2m_index.md, idob_relational_space_localization_index.md, idob_relational_space_localization_index_2.md)
+- IdOB relational-space localization, Batch 2 (seed-surface authorized shared-content inspection): changed from closeout PENDING to CLOSED / BOUNDED OBSERVATIONAL LIMITATION (index_2 L37, L56–68, L210–211; experiment doc L338, L349–350). Planning doc is adequate on what (L14) and the non-claims (L27–35), weak on why (Flag 1).
+- Batch 3 inventory: still PAUSED. All five candidates are UNSELECTED / UNRANKED / UNDESIGNED / UNAUTHORIZED / PAUSED (index_2 L40–50, L212–213). No change.
+- Model 0 / Model 0.1: Model 0.1 is APPROVED / FROZEN FOR NEXT GATE (index_2 L216–217). R1 requirements gate: NOT OPEN (L219). R2 requirements gate: OPEN FOR SEPARATE DISCUSSION, with no requirement approved and no implementation authorized (L220). R1/R2 realization: NOT AUTHORIZED (L222). No change.
+- Characterization 1 (meaning from utterance): FROZEN AT STATED BOUNDARY, sentence-level processing during a single unfolding utterance (index_2 L224–234). No change.
+- Controlled category selection (C1–C3) and S2M (s2m_index): not touched and not re-read this run. No new evidence either way, and no regression signal.
+
+HOLES
+- Category selection: this notes-only commit shows no floor mutation. The category-selection code was not re-read.
+- Six-ID falsification: the two unplaced floor differences (speaker vs. theme, query vs. statement) are still recorded as outside the six (status.md, "Six-ID falsification" section). Unchanged.
+- Crossing fields: still null / absent per status.md "Current effort". No sign that any became non-null, so no regression on historical G1–G3.
+- Force ops: not read this run.
+
+Clause context (20.705 §2, 20.105/20.105.010, 20.40.050): not touched by this commit.
+
+write=no; findings only.
+
+goal-distance 2026-12-30 (4:49 PM MST):
+SHORTSIM STATUS — goal-distance row (check at 2026-12-30 4:49 PM MST)
+
+Commit: c4e2230c (EianA12, 2026-12-30 3:55 PM MST) on the default branch.
+https://github.com/CuriousOne23/WhenMathPrays/commit/c4e2230c64506cc861cb023ba76a472274d386b3
+It adds one file, pathA_short_sim/notes/program/category_signal_preservation_phase_a_protocol.md (38 lines).
+
+Coverage caveat: The default branch was checked in full. GitHub rate limits stopped the check of the other ~200 branches partway, so human commits on non-default branches in the last hour are not fully checked.
+
+FLAGS FOR JEFF
+1. The new protocol is not indexed. category_selection_index.md (235 lines) does not link category_signal_preservation_phase_a_protocol.md, and no other *_index.md that could be listed references it. A planning doc for a new work is sitting outside the index chain.
+2. The new work reopens category-selection inquiry while the HOLD stays in force. The protocol says "November Category Selection HOLD remains in force" (L5) and "Preserve the November HOLD" (L32). The index says the program closeout "closed to HOLD at the characterized boundary" (index L115–119). The protocol does not cite the closeout's reopening conditions (index L118), so it doesn't say which reopening condition, if any, justifies this read-only phase.
+3. status.md still lags. It is dated 2026-11-19 (L3), and its current goal is still "Controlled category selection…" (L8). It does not mention the HOLD, the closeout, or this new Phase A protocol.
+
+VALUE TEST — new work: "Phase A: Category Signal Preservation and Downstream Participation"
+- Aim: test whether non-top category evidence survives downstream and takes part in admission decisions. Three outcomes: H1 independent non-top participation, H2 singular reduction, H3 insufficient observability (L8–13).
+- Status: A1 read-only artifact trace is authorized but not started. A2 is pending. A3/A4 are not authorized (L3, L17–32). No A1 evidence ledger was found.
+- Targeted? Yes. Read-only and narrow: it inventories existing .tschar.json traces and selection_state / top_category / admission fields, and runs no new experiments (L17–23, L34–35).
+- What and how are well explained: steps 1–6 (L18–23), the A1→A2 gate (L25–26), and the observed/inferred/unresolved classification (L15).
+- Why is weak. The doc does not say what hole in proving out Path A this fills, or how an H1, H2 or H3 result would change the Path A account or status.md. It is not linked to the closeout's reopening conditions.
+- Value: plausibly useful for characterizing Path A because it checks whether category selection's retained distribution matters downstream. High value is not demonstrated, given the HOLD and the missing need statement.
+- Coherence: it fits with the category-selection work (it refines selection_state and admission evidence) and does not overlap the IdOB localization track. It excludes simulator, requirement and field changes (L34–35).
+
+CARRY-FORWARD (category selection C1–C3): No code changed. C1, C2 and C3 are unchanged from the prior report. The new doc forbids new fields and simulator changes (L35), so there is no floor-mutation risk from this commit.
+
+HOLES: Carried forward as previously reported. No floor mutation by category selection was introduced. The unplaced floor differences, the force-ops holes and the null crossing fields with no source remain. Historical G1–G3: no regression signal (no code touched).
+
+Not read this run: the category_selection_characterization_program_closeout.md body (only its index entry was read), the README, and the other works' planning docs. There were no changes there on the default branch.
+
+write=no; findings only.
+
+goal-distance 2026-12-31 (11:09–11:52 AM MST):
+ShortSim Status | 2026-12-31, 11:09–11:52 AM MST | main @ 490adb1
+
+Commits (human: CuriousOne23 / Jeff), all on main. Only docs under pathA_short_sim/notes/program changed; no code, YAML, or requirement section:
+ddd090c, 99e5cf5, 33712ac, 7fb78a0, 7652a39, 78c75d1, 4d92002, ce881c8, 5e62d3f, 490adb1
+https://github.com/CuriousOne23/WhenMathPrays/commit/490adb1b76f1e4373fc59988297a88a259ad7b3f
+New files: category_signal_preservation_phase_a_a1_evidence_ledger.md, _a2_interpretation.md, _a3_d1_scientific_proposal.md, _a3_d2_experimental_protocol.md. Updated: category_selection_index.md and _phase_a_protocol.md.
+
+FLAGS FOR JEFF
+1. A3 design was written while the records say A3 isn't authorized. The protocol (phase_a_protocol.md:31-32) says A3/A4 can start only after A2 is written and reviewed and Jeff, Grok, and Copilot decide an experiment is warranted. The A2 closeout (a2_interpretation.md:90) and index:264 still say "A3/A4 and diagnostic variants remain unauthorized". Yet A3-D1 and A3-D2 were committed within minutes (4d92002, ce881c8). D1 and D2 say only "A4 not authorized" (d1:4,74; d2:4,99). No document read records the decision to open A3 design.
+2. Status lines contradict each other. These still say A2 is pending, draft, or not performed: index:243 ("A2 interpretation pending review"), index:255 ("DRAFT FOR REVIEW (not closed)"), index:259, a2_interpretation.md:4,77, a1_evidence_ledger.md:3 ("A2 not yet performed") and :82/:86 ("A1 remains OPEN"), and phase_a_protocol.md:3,28. The later closeouts (a1:94, a2:90, index:261-264) say they "supersede" these lines, but the old lines are still there.
+3. The index was nearly wiped and then restored. 5e62d3f changed category_selection_index.md by +1/-264; 490adb1 put it back (+282). At 490adb1 the index is 283 lines with its earlier sections present. Not fully verified that nothing was lost.
+4. status.md lags the indexes. It is unchanged (dated 2026-11-19). It still gives "Controlled category selection" as the current goal (status.md:8) and as "next realization" (status.md:74). It does not mention the November Category Selection HOLD (index:118; protocol:5) or the Phase A research.
+
+WORK: Category Signal Preservation Phase A. Aim: find out whether non-top category evidence survives into S2M admission and takes part in it (protocol:8-13, H1/H2/H3).
+- A1 evidence ledger: implemented and CLOSED as a bounded observational finding (a1:94).
+- A2 interpretation: CLOSED as H3, insufficient discrimination at the broader scope. H1 and H2 are not established; a bounded top/cue reduction on the inspected path is retained (a2:90).
+- A3-D1 proposal and A3-D2 protocol: in progress, DRAFT FOR REVIEW, design only. Arms are M0 (existing realization) and M1 (multi-category diagnostic); M2 is held behind a feasibility gate (d1:31-37; d2:71-80).
+- Necessary, sensible, coherent: yes. It follows directly from the A2 H3 result and serves the category-selection goal by asking whether a non-default category can affect downstream decisions.
+- Value test: targeted (yes) and likely high value (yes). The planning docs explain the what, why, and how well. D1 covers the competing explanations (d1:48-54). D2 fixes controls (d2:18-28), says M1 must not change production admission (d2:43), and keeps the legitimacy criteria independent of M1 (d2:49). The only gap is the authorization trail in flag 1.
+
+CARRY-FORWARD CHECKS (category selection C1–C3): no code changed, and code was not re-scored this run. The work is on HOLD per index:118. status.md:74 still lists controlled category selection as absent, but the last full code check (2026-11-24) found C1 implemented, C2 implemented in the replay only, and C3 structurally present but not proven. M1 is defined as a diagnostic arm that does not touch the floor or production admission (d2:43).
+Historical G1–G3: no regression; no crossing-field code changed.
+
+HOLES (unchanged): two unplaced floor differences, speaker vs theme and query vs statement (status.md:49). Force ops are still holes: polar, command, request, exclamative (status.md:73). Crossing fields are null with no source (six IDs, key, rank, M, CIE, meaning_delta_h; status.md:43,71-72). No floor mutation by category selection was seen.
+
+Not re-read this run: the README, the other indexes (s2m, idob localization, scalability), and their planning docs. None changed in this window.
+
+write=no; findings only.
+
+goal-distance 2026-12-31 (12:04–12:14 PM MST):
+ShortSim Status | 2026-12-31, 12:04–12:14 PM MST | main @ 2c8e38f
+
+This row covers only what is new since the previous row (about noon MST).
+
+Commits (human: CuriousOne23), all on main. Only docs under pathA_short_sim/notes/program changed; no code, YAML, or requirement section:
+cd5da2a, 742acaf, 80d1874, dd1d20c, 0c41ae2, 86ca15b, cf1ce4a, de2cc18, 9f4ded3, 3b670b5, 453bdb4, 2c8e38f
+https://github.com/CuriousOne23/WhenMathPrays/commit/2c8e38f3
+New files: category_signal_preservation_phase_a_a3_d3_instrumentation.md, _a3_d4_structural_characterization.md, _a3_d5_a4_execution_plan.md. D2 got a cross-reference fix; D3, D4 and D5 got targeted corrections.
+
+FLAGS FOR JEFF
+1. Difference from the status.md goal. status.md:8 defines the goal as selection driven by a cue (sentence-internal or prior-CEx). The Phase A M1 diagnostic rule is probability-driven instead: "probability exceeds a pre-declared threshold T" (d5:34). It explicitly "does not require cue membership consistent with selected space" (d5:37). That tests whether non-top probability mass takes part in admission, not C1, where the cue source is the point. This may be intended, but no planning doc ties M1 back to the C1–C3 goal or says Phase A replaces it.
+2. Still open from the last row: no record that A3 was authorized. The protocol says A3/A4 need a Jeff/Grok/Copilot decision after A2 (protocol:31-32). The index still says "A3/A4 and diagnostic variants remain NOT AUTHORIZED" (index:264, also :243, :259). The D1–D5 headers say only "A4 not authorized" (d3:4, d5:4). Five A3-series docs now exist with no recorded authorization.
+3. Still open: stale or contradictory status lines. The index still says "A2 interpretation pending review" (index:243) and "A2 DRAFT FOR REVIEW (not closed)" (index:255-257), but A2 is CLOSED (index:263). The index now has two "Phase A A3 design status" blocks: the older one at index:278-282 says only D1 and D2 exist, and the newer one is at index:302-307.
+4. The index wipe-and-restore pattern happened twice more. dd1d20c changed category_selection_index.md by +1/-282 and 0c41ae2 restored it; 3b670b5 did +1/-307 and 453bdb4 plus 2c8e38f restored it. At 2c8e38f the index is 308 lines, and the earlier sections are present through line 237. It appears that updating the index overwrites the whole file before a later commit restores it.
+5. status.md still lags (unchanged since 2026-11-19). It doesn't mention the November HOLD or Phase A A1–A3 and still lists category selection as "next realization" (status.md:74).
+6. Scale against a work on HOLD. There are now five A3-series docs, including an A4 execution plan (D5), for a work whose parent goal is on HOLD (index:118) and whose A4 run has three OPEN approvals (d5:27, :39, :45). The docs are careful, but it's worth confirming this depth is the best use of effort for proving out Path A right now.
+
+WORK: Category Signal Preservation Phase A, A3 design (new since last row)
+- D3 instrumentation: drafted. It separates four evidence levels: retained, consumed, influential, and causally attributed (d3:16-23). It adds required fields (d3:25-54) and a fixed-space vs. mediated contrast (d3:56-63). What and how: adequate. Why: inherited from D1.
+- D4 structural characterization: drafted. It gives an outcome-class template (d4:24-39). It defers M2 because no relationship representation can be told apart from M1 (d4:53-62). It separates fixture-specific findings from transferable ones (d4:64-66). Adequate.
+- D5 A4 execution plan: drafted. It uses the 4 installed A1 fixtures plus proposed ones, including held-out cases (d5:16-25). It includes a comparison against a simpler alternative (d5:54), replay and stop rules (d5:59-62), and a significance/transferability gate before A4 (d5:76-86). Three items are OPEN and need approval: fixtures (d5:27), threshold T (d5:39), and the source of independent legitimacy judgments (d5:45). Planning is adequate and honest about the gaps.
+- Value test: targeted, yes. Docs adequate on what and how, yes. High value for Path A: only if M1 is tied to the cue-driven goal (see flags 1 and 6). This narrows the previous row's "likely high value" judgment.
+- Implemented: none. Design only; no simulator code changed (d3:76, d5:95).
+
+CARRY-FORWARD CHECKS (C1–C3): no code changed and no regression. Category selection is on HOLD (index:118). status.md:74 still lists it as absent, but the last full code check (2026-11-24) found C1 implemented, C2 implemented in the replay only, and C3 structurally present but not proven. C3: M1 is defined to leave the production admission mechanism unchanged (d5:31), and nothing touches the SOB/SROB/CnOB/SmOB floor. G1–G3: no regression.
+
+HOLES (unchanged): two unplaced floor differences, speaker vs theme and query vs statement (status.md:49). Force ops are still holes: polar, command, request, exclamative (status.md:73). Crossing fields are still null with no source (status.md:43, 71-72). No floor mutation by category selection was seen.
+
+Not re-read this run: the README, the other indexes and their planning docs (none changed in this window), and the D1, A1 and A2 docs (unchanged since the last row).
+
+write=no; findings only.
+
 shortsim-trajectory:
 
 agent=ShortSim Trajectory | independent, speculative, not definitive
@@ -1006,11 +1340,47 @@ I read the README, status.md, the localization index, the gap statement, the ref
 
 Links: https://github.com/CuriousOne23/WhenMathPrays/compare/0e3e9a3...27657bf (latest: https://github.com/CuriousOne23/WhenMathPrays/commit/27657bf753c6b88449b68c34e59b18cc3a4656ae)
 
+status: 2026-11-30 — Verdict: NEUTRAL, leaning ADVANCES.
+ShortSim Trajectory note — Independent, speculative, not definitive.
+
+Verdict: NEUTRAL, leaning ADVANCES.
+
+Scope: about 54 of the 62 commits since 27657bf touch pathA_short_sim (main HEAD is now 1433575). Open PR #219, the Helm digest, does not touch the path.
+
+Reason: The Model 0 challenge turned up a real Path A finding. The assumed candidate-production route (R1, a structural key/card_id lookup) was wrong for the tested path. The actual route is a seed-endpoint to endpoint-association lookup that keeps no record of where a candidate came from. That gap, together with the missing context participation (R2), is a concrete hole that needs filling. Around that finding, the S2M contrast batch mostly confirmed limits of current access (two HOLDs, two thin results). The line then switched to a literature-only meaning-from-utterance characterization and parked the R1/R2 decision. Index 2 continues Index 1 coherently, with one doc per experiment.
+
+Flag for Jeff:
+- Low value: P0/P1 ran, and both came out CONTROL_VALIDATED, exactly as they were built to. The doc itself says they don't discover utility in natural TS structure, and both are still marked BEING REVIEWED. The seed shared-content experiment found nothing in all three cases because the seed surface has no named-item field, which looks predictable from the schema (my speculation), and its closeout is still PENDING. The across-retained-surfaces result is thin: only 4 candidate IDs are shared between two surfaces.
+- Under-explained: Nothing says why the Model 0.1 R1/R2 decision was suspended for the meaning-from-utterance doc. That doc's complete/frozen status rests on 6 sources written in about an hour. The research plan doesn't register Model 0, Model 0.1, or that doc.
+- Stale docs (worse than last note): status.md is still dated 2026-11-19, still names category selection as the goal, and still doesn't mention the localization track. The README still says Gate B is not authorized and doesn't link Index 2.
+- Speculative: proposals, designs, and approvals often land minutes apart, which may mean the reviews are rubber stamps.
+
+What I read: the commit and file list, the README, status.md, and Index 2 in full; partial diffs of Index 1 and the research plan; and the P0/P1, observation-surface, contrast closeout, seed experiment, Model 0/0.1, and meaning-from-utterance docs. I did not read the challenge design (I relied on Index 2's summary of it), the HOLD designs, the tools, or the JSON evidence. I ran no code. The distance report stays with ShortSim Status.
+
+Compare: https://github.com/CuriousOne23/WhenMathPrays/compare/27657bf...143357593135b664d23d33f214c9a5d0eb24ceb1
+Latest: https://github.com/CuriousOne23/WhenMathPrays/commit/143357593135b664d23d33f214c9a5d0eb24ceb1
+
+status: 2026-12-31 — Verdict: ADVANCES (modestly).
+ShortSim Trajectory note — Independent, speculative, not definitive.
+
+Verdict: ADVANCES (modestly).
+
+Reason: Both new commits (Dec 30, 3:40 and 3:55 PM MST) are necessary work and make sense.
+- 0345ce0 closes the S2M seed shared-content Batch 2, which had been left hanging, in both index_2 and the seed experiment doc. It records the outcome as "CLOSED / BOUNDED OBSERVATIONAL LIMITATION" (the authorized seed fields lack a named item) and states explicitly that this does not show relational structure is absent.
+- c4e2230 adds a Phase A category-signal-preservation protocol. The protocol is read-only and checks recorded artifacts first. It asks whether a non-top category signal survives into admission decisions, with H1/H2/H3 outcomes and an A1→A2 gate. That question sits right next to the category-selection goal and fits the cautious characterization style of the other work lines.
+
+Flag for Jeff (the indexes under-explain this): The new protocol is not linked from the pathA_short_sim README, notes/program/README.md, status.md, or packet_sync/README.md. status.md's "Current goal" still reads as it did on 2026-11-19 and doesn't mention the "November Category Selection HOLD" that the protocol says remains in force. Commit 0345ce0's message, "Update TS", also doesn't say what it closes.
+
+Distance report stays with ShortSim Status.
+
+Links: https://github.com/CuriousOne23/WhenMathPrays/commit/c4e2230c64506cc861cb023ba76a472274d386b3 and https://github.com/CuriousOne23/WhenMathPrays/commit/0345ce04b10a8681a2201fad5216499c0dfb8c6f
+
 path-a-account:
 
 agent=Path A Account | independent view, not definitive; no requirements edits proposed | first-pass main @ 00ee3aa; new drift main @ 6e1a8d5
 status: first-pass + new drift 2026-11-19
 status: 2026-11-23 — door and short-sim status.md unchanged since 2026-11-19; 2 new flags; prior items still open
+status: 2026-11-30 — door and short-sim status.md still dated 2026-11-19; stale Next step still open; Nov 28–29 work not reflected; status.md door link resolved; earlier flags still open
 Independent view, not definitive; no requirements edits proposed. Door path_a_status.md accurately summarizes short-sim account overall.
 Flags (first-pass, main @ 00ee3aa):
 1 | path_a_status.md L18 | issue="Requirements changes go through explicit human PR" doesn't trace to any rule in requirements_20 or short-sim notes. | owner=human | write=no
@@ -1076,6 +1446,31 @@ New since my last flag (7465fcf, Nov 25):
 
 Still open from earlier flags: door Next named step (L20–22) still says one minimum S2M path while status.md L6–10 names controlled category selection and L16–24 calls the S2M goal closed; both files are still dated 2026-11-19; loose 20.705 pointer at door L32; status.md L31 relative link '../../../../path_a_status.md' is one level short; and earlier-flagged unlinked S2M traversal docs plus entropy edits to 20.40.010/20.705 (4d098d3, 11a3e6f).
 
+update 2026-11-30 (main @ 1433575):
+Path A Account here, with new drift as of main @ 1433575 (work from Nov 28–29, 2026). Independent view, not definitive, and I'm not proposing requirements edits.
+
+The door, thought_simulator/requirements_20/path_a_status.md, and short-sim notes/program/status.md are both still dated 2026-11-19 (L3) and unchanged in content. The stale Next step is still open: door L20–22 still says one minimum S2M path, while status.md L6–10 names category selection and L16–24 calls the S2M goal closed.
+
+New since baf4574 (Nov 26):
+1. Nov 28 work under pathA_short_sim/notes/program is not reflected in the door or status.md: the surfaces-contrast closeout (ba9a39f, d88f8fd, d4a2690, 0ae3732, e953bf2); new Index 2 plus content and seed-shared-content experiments (c67f579, 3818ebb, 7262d98, dff5c29, 591895d); S2M Model 0 design, run, and approval (4c62060, 330d409, 63cdcb7, 527258b, 16911db, 9560d49); and Model 0.1 created and approved (a28e602, a029868).
+2. Nov 29 localization line: 0eea462 adds idob_relational_space_localization_meaning_from_utterance_characterization_1.md (edited in 4fab71b and de77553), 206f59c updates idob_relational_space_localization_index_2.md, and 1433575 is the closing characterization. Neither the door's Links (L28–33) nor status.md points to any of it.
+3. The door's Where section still describes the S2M narrow subset (L8–10). Model 0/0.1 approvals and the meaning-from-utterance characterization may change that picture, and it's worth checking.
+
+Resolved: status.md's link to the door now reads ../../../../../path_a_status.md and resolves correctly. The earlier 'one level short' flag is closed.
+
+Still open from earlier: the loose 20.705 pointer at door L32; wording at door L17–18 (force ops listed as locked, and the human-PR rule still untraceable); entropy edits 4d098d3/11a3e6f; and the Gate A/B track and index pages from baf4574 still not linked.
+
+update 2026-12-30 (main @ c4e2230):
+Path A Account here with new drift as of main @ c4e2230 (Dec 30, 2026). This is an independent view, not definitive, and I'm not proposing requirements edits.
+
+The door thought_simulator/requirements_20/path_a_status.md is unchanged since 19019f6 and still dated 2026-11-19. Neither it nor short-sim notes/program/status.md records these Dec 30 changes:
+
+1. c4e2230 adds category_signal_preservation_phase_a_protocol.md to notes/program/. It's an agreed research protocol: A1 is authorized for read-only characterization, A2 awaits evidence, and A3/A4 aren't authorized. The November Category Selection hold remains in force.
+2. 0345ce0 closes Batch 2 seed-surface shared-content inspection as CLOSED / BOUNDED OBSERVATIONAL LIMITATION in idob_relational_space_localization_index_2.md and idob_relational_space_localization_s2m_seed_shared_content_experiment.md. No authorized shared items were found within the frozen seed field scope, which doesn't establish that relational structure is absent.
+
+Earlier flags from Nov 30 remain open: the door's next step is still "one minimum S2M path," while status.md names controlled category selection; the 20.705 pointer is loose; and the Nov 28–29 work is still unlinked from the door. Nothing in the repo was changed.
+
+
 helm:
 
 Helm note 2026-11-25 (not a finding): On 2026-11-25 the human set ShortSim scope as characterizing Path A (various works needed to prove out Path A, not one item), with this read order: the pathA_short_sim README, then the notes/program index files, then the targeted files they point to.
@@ -1106,4 +1501,5 @@ Path A door refresh | owner=human | write=no
 T-058 | 20.700.010 (ISc row ~L98–104; no row anywhere in 20.700*) | 20.116.010 v0.2 §2 + 20.40.050 HLR-063 (winner: 20.116.010) | class=missing row | keep-in-place=yes | issue=`TP.semantic.isc_category_result` (TPU writes it from ISc via Merge; IdOB is read-only) has no glossary entry, and the ISc row still describes its output only as a score_set consumed by TR | suggested ISc Purpose/Example add: “ISc's category-cue result reaches TP as `TP.semantic.isc_category_result`, written by TPU (Merge); IdOB-prm reads it as a cue only and never writes it. Home 20.116.010 / 20.40.050-063.” | owner=human | write=no
 T-059 | 20.700.010 (MCB row ~L231–238) + 20.700.050 (INV-M0 / Φ / M entries) | 20.116.020 v0.2 §2 + HLR-004 note; 20.116.030 v0.2; 20.40.055-018 (winner: 20.116.020/030) | class=missing row / token collision | keep-in-place=yes | issue=The glossary uses `meaning_semantics` only as the packet Φ field `idob.meaning_semantics`. It has no separation for the TP export alias `TP.semantic.meaning_semantics[]`, and the MCB row is silent on the authorized post-birth append (E-class, not co-ownership, not a Φ write) | suggested line (20.700.050 near INV-M0, plus an MCB Is not / Focus clause): “`TP.semantic.meaning_semantics[]` is the TP export alias (IdOB-born). MCB-prm may append to it post-birth only, as E-class, per 20.40.055-018. That append is not ownership and not a write to packet Φ `idob.meaning_semantics`. Home 20.116.020 / 20.116.030.” | owner=human | write=no
 C-005 | 20.700_master_glossary.md line 167 (Cue vs Birth (INV-M0)); also 20.700.050_ts_level_concepts_glossary.md lines 71 and 123 | 20.116.030 v0.2 row `TP.semantic.meaning_semantics[]` (export alias) ≠ packet `idob.meaning_semantics` (Φ); INV-M0 Φ (20.12.010 line 88) | class=name-collision | issue=bare `meaning_semantics` stands for Φ with no `idob.` prefix. Since 20.116.020/.030 v0.2 now permit an MCB post-birth append on the TP alias of the same name, the bare token can be read as either field | suggested home-line wording only (no new rows): qualify as `idob.meaning_semantics` in master line 167 ("Meaning-birth B and Φ writes (`idob.selected_group_id`, `idob.meaning_semantics`) are IdOB-prm only") and in 20.700.050 lines 71 and 123 | owner=human | write=no
+T-060 | 20.700_master_glossary.md (TS-Level Invariants Summary, 'Monotonic Entropy Reduction' bullet, ~L166) | home 20.705 §2.1 + 20.40.010 HLR-018 clarification (winner); 20.45/20.105/20.116.010 for ΔH math | class=stale (superseded by stamped flow principle) | keep-in-place=yes | issue=bullet says cue OB layers SOB→SROB→CnOB→SmOB reduce structural uncertainty (per-layer monotonic), while 20.705 §2.1 now says entropy is process-level, no primitive owns it, a primitive need not reduce it merely by executing, and measurement points are at realized process level, not every primitive boundary | suggested line: '**Path A entropy (process-level)**: Entropy characterizes the evolving TP state across Path A and is not owned by any single primitive; a primitive reduces it only when it resolves information relevant to basin discrimination; measurement points are assigned at process level (see 20.705 §2.1; math in 20.45/20.105/20.116.010).' | owner=human | write=no
 next recommendation: not yet
