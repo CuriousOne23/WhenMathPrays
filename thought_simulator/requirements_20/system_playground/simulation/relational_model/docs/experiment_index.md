@@ -10,14 +10,16 @@ Specification: `docs/first_flight_specification.md` (Revision 5) |
 Proposal: `docs/phase2_boundary_characterization_proposal.md`  
 Fixtures: `experiments/phase2/fixture_specification.md`  
 Measurement procedure: `experiments/phase2/measurement_and_classification.md` |
-| Objective-Directed Relational Utility | DESIGN NOTE — proposal and design only | `docs/objective_directed_relational_utility_design.md` |
+| Relational Objective Resolution | DESIGN PROPOSAL — revised for review | `docs/relational_objective_resolution_architecture_proposal.md` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
 
 ## Next Research Direction
 
-**Objective-Directed Relational Utility** (proposal and design only).
+**Relational Objective Resolution** (design proposal, revised for review).
 
-See `docs/objective_directed_relational_utility_design.md` and the Next Research Direction section in the root `README.md`.
+See `docs/relational_objective_resolution_architecture_proposal.md`.
+
+The proposal defines a candidate engineering target with generic machinery only, four-valued evidence states, safeguarded hypothetical promotion, and a causal reuse test. It does not authorize implementation.
 
 Boundaries: Stage 4 optimization not authorized, Path A integration not authorized, A3 paused, A4 unauthorized. No implementation is authorized.
