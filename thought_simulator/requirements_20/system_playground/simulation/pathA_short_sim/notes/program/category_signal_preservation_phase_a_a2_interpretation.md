@@ -33,13 +33,13 @@ No new artifacts were generated for this interpretation.
 ## 3. Assessment against H1, H2, and H3
 
 **H1: Independent non-top category participation.**  
-Not established. The protocol requires independently supported non-top signal, survival into the admission decision, an observed effect, and that the effect cannot be explained by top category alone (plus controls). A1 shows generation and preservation. It does not show direct consumption of non-top probabilities in the inspected admission path, nor an isolated admission effect while holding top_category, cue membership, selected space, licensed tuples, and seed relations fixed. The four traces do not isolate such an effect. Status: unresolved / not observed in the selected evidence.
+Not established. The protocol requires independently supported non-top signal, survival into the admission decision, an observed effect, and that the effect cannot be explained by top category alone (plus controls). A1 shows generation and preservation. It does not show direct consumption of non-top probabilities in the inspected admission path, nor an isolated admission effect. The four traces do not isolate such an effect. Status: unresolved / not observed in the selected evidence.
 
 **H2: Singular reduction within a sufficiently controlled scope.**  
 Not established across the broader Phase A scope. The inspected S2M admission path implements a reduction to top_category / cue-derived space. That is local implementation-boundary evidence. It is not yet sufficient controlled observation excluding independent non-top effects across the complete implementation or across a top-held-constant contrast set. Status: local code-level reduction observed; broader singular-reduction claim not established.
 
 **H3: Insufficient evidence to discriminate H1 from H2.**  
-Supported as the current broader evidence classification. Existing records and the inspected path cannot reliably distinguish independent non-top participation from singular reduction once the listed controls are applied. Missing controlled contrasts, absent margin/entropy, and the possibility of uninspected consumers leave the discrimination unresolved. H3 is a legitimate research outcome under the protocol; it does not establish either H1 or H2.
+Supported as the current broader evidence classification. The existing records lack controlled comparisons that hold top category, cue membership, selected space, licensed tuples, and seed relations fixed. Consequently, they cannot discriminate H1 from H2 at the broader Phase A level. Missing controlled contrasts, absent margin/entropy, and the possibility of uninspected consumers leave the discrimination unresolved. H3 is a legitimate research outcome under the protocol; it does not establish either H1 or H2.
 
 This assessment challenges any reading that would treat the local top/cue reduction as already sufficient for H2 at Phase A scale, or that would treat preserved distributions as already demonstrating H1. Both overreach the closed A1 evidence.
 
