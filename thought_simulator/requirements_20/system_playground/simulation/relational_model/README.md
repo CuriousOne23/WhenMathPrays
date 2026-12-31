@@ -67,17 +67,13 @@ A3 (Category Signal Preservation) remains paused. A4 remains unauthorized. No Pa
 
 **Next proposed investigation: Objective-Directed Relational Utility**
 
-The objective is to determine whether the standalone model can use multiple relationships to investigate and accomplish objectives beyond simple transitivity and symmetry.
+Design note: `docs/objective_directed_relational_utility_design.md` (commit `4787189a03d643e0a496d902a590d45bfad79385`)
 
-The next research step should:
+The objective is to determine whether the standalone model can use multiple relationships to investigate and accomplish objectives beyond simple transitivity and symmetry, while remaining efficient against a large prepared relational space.
 
-- Identify a substantial relational problem requiring several interacting relationships.
-- Determine which capabilities the existing model already provides.
-- Identify the missing capabilities needed to investigate the objective.
-- Design a controlled experiment comparing the current model with a proposed extension.
-- Define measurable utility and failure criteria before implementation.
+The design separates offline preparation of a versioned relational knowledge base from online conversational reasoning that retrieves a bounded working set and maintains isolated conversation-specific state. It proposes a controlled comparison of bounded exhaustive (M0), indexed (M1), and objective-directed (M2) retrieval against the same prepared knowledge.
 
-**Boundaries for the next investigation**
+**Boundaries**
 
 - First Flight: CLOSED.
 - Phase 2 Stages 2–3: COMPLETE.
@@ -85,9 +81,7 @@ The next research step should:
 - Path A integration: Not authorized.
 - A3: Paused.
 - A4: Unauthorized.
-- Next investigation: Proposal and design only.
-
-This is a design-stage direction only. No implementation or new experiments are authorized until a proposal is reviewed and accepted.
+- Next investigation: Proposal and design only. No implementation is authorized by the design note.
 
 ## How to Run
 
