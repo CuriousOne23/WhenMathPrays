@@ -64,13 +64,19 @@ The engine consults this registry. It does not infer properties from relation na
 - Transitive (arity 2): two records, shared participant identity exact, identical `temporal_scope`, both positive polarity, registry property present.
 - Symmetric (arity 1): one record, registry property present.
 
-**Duplicate prevention and non-recursion**
+**Duplicate prevention, circular-support rejection, and symmetry termination**
 
-Before minting a derived record, the evaluator checks whether a record already exists with the same `content_id`, the same `support_ids` (as a set), and the same `composition_property`. If so, no new record is created. A derived record may not appear in its own `support_ids` or in any chain that would make it support itself.
+Before minting any derived record the evaluator performs these checks in order:
+
+1. Circular support: the proposed `support_ids` must not contain the record being created, nor any chain that would make the new record support itself. Reject with `circular_support`.
+2. Exact duplicate: a record already exists with the same `content_id`, the same `support_ids` (as a set), and the same `composition_property`. Reject with `duplicate_derivation`.
+3. Symmetry content already present: for a symmetric derivation, if any record (asserted or derived) already exists with the reverse `content_id`, do not create another record. Record the attempt as a no-op / refusal with reason `symmetry_content_exists`. Independent assertions and their provenance are left unchanged.
+
+A derived record is never allowed to justify its own support.
 
 **Permitted derivation**
 
-- Mint a new record with `origin=derived` only if the duplicate check passes.
+- Mint a new record with `origin=derived` only if all three checks pass.
 - Set `support_ids` to the input record_id(s).
 - Set `composition_property` to the registry property.
 - Set `record_support_status=supported`.
@@ -81,10 +87,12 @@ Before minting a derived record, the evaluator checks whether a record already e
 
 - `missing_property`
 - `identity_mismatch`
-- `temporal_mismatch` (scopes not identical)
+- `temporal_mismatch`
 - `arity_mismatch`
 - `polarity_conflict`
 - `duplicate_derivation`
+- `circular_support`
+- `symmetry_content_exists`
 
 ## 4. Support Lifecycle
 
@@ -123,7 +131,7 @@ Before minting a derived record, the evaluator checks whether a record already e
 **Expected**
 
 - R5: participants=[B, A], relation_type=connected_to, origin=derived, support_ids=[R4], composition_property=symmetric, record_support_status=supported
-- No further record reversing R5 is created (duplicate prevention).
+- Exactly one derived symmetry record exists after the operation.
 
 ### Case C — Refusal
 
@@ -173,23 +181,20 @@ Same registry and engine.
 
 - R10: participants=[cup, tray], relation_type=contained_within, origin=derived, support_ids=[R8, R9], composition_property=transitive, record_support_status=supported
 
-### Case G — Symmetry non-loop
+### Case G — Symmetry non-loop (repeated evaluation)
 
-After Case B, attempt to compose R5 symmetrically.
+After Case B:
 
-**Expected**
-
-- Refusal or no-op with reason `duplicate_derivation`.
-- Exactly one derived symmetry record exists.
+1. Apply symmetry to R5. Expected: no new record; refusal/no-op with reason `symmetry_content_exists` (reverse content already present as R4).
+2. Apply symmetry to R4 again. Expected: no new record; refusal/no-op with reason `symmetry_content_exists` or `duplicate_derivation`.
+3. Record count for the `connected_to` pair remains exactly two (R4 asserted + R5 derived). No unbounded growth.
 
 ### Case H — Dependency chain
 
-Extend Case A: derive R11 from R3 and an additional asserted record R12 (table2 contained_within house, but use a chain that depends on R3).
+After R3 exists, add:
 
-For concreteness:
-
-- After R3 exists, add R12: participants=[kitchen, house], relation_type=contained_within, temporal_scope=current, polarity=positive, origin=asserted, record_support_status=supported
-- Derive R13: participants=[book, house], support_ids=[R3, R12], composition_property=transitive
+- R12: participants=[kitchen, house], relation_type=contained_within, temporal_scope=current, polarity=positive, origin=asserted, record_support_status=supported
+- Derive R13: participants=[book, house], support_ids=[R3, R12], composition_property=transitive, record_support_status=supported
 
 **Action**
 
@@ -197,15 +202,15 @@ For concreteness:
 
 **Expected**
 
-- R3 becomes unsupported (as in Case D).
+- R3 becomes unsupported.
 - R13 becomes unsupported by propagation.
 - All records preserved; no negations asserted; propagation order deterministic.
 
 ## 6. Pass/Fail Criteria
 
-**Pass** if one trace contains successful A, B, F; refusal C; revision D; objective E; non-loop G; and chain propagation H, with history preserved and no negation asserted.
+**Pass** if one trace contains successful A, B, F; refusal C; revision D; objective E; non-loop G (record count bounded after repeated symmetry); and chain propagation H, with history preserved and no negation asserted.
 
-**Fail** if any distinction collapses or if symmetry generates unbounded records or if chain withdrawal fails to propagate.
+**Fail** if any distinction collapses, if symmetry generates unbounded records, or if chain withdrawal fails to propagate.
 
 ## 7. Boundaries
 
