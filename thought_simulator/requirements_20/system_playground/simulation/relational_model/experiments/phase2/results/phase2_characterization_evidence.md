@@ -20,25 +20,37 @@
 
 ## Summary
 
-All 13 fixtures produced three complete passing runs. No incomplete runs, no timeouts, no resource failures, no cleanup failures. Median times remain well under 2 ms.
+All 13 fixtures produced three complete passing runs (39 total). No incomplete runs, no timeouts, no resource failures, no cleanup failures. Median times remain well under 2 ms on the test environment.
 
 **all_functional_pass:** true
 
 ## Utility (F8)
 
-Assertion-only baseline cannot satisfy the objective; the derived record can and is cited. Utility requirement met within the narrow interpretation boundary.
+Assertion-only baseline cannot satisfy the objective; the derived record can and is cited. Utility requirement met within the narrow interpretation boundary (benefit of derivation over direct assertion lookup only; not general objective-directed reasoning).
 
 ## Memory
 
 Process-level `ru_maxrss` cumulative high-water mark. Not per-fixture attributable. No resource failure.
 
-## Claims Supported
+## Demonstrated
 
-Functional results are reproduced under the final measurement harness. Hard-timeout handling distinguishes failure modes. A result is accepted only after confirmed worker death. Worker cleanup is enforced.
+- Registered relational composition (transitivity of `contained_within`, symmetry of `connected_to`).
+- Dependency-sensitive support revision without asserting negation.
+- Independent derivation support persistence (content remains supported when one of two independent derivations is withdrawn).
+- Structural refusals (`missing_property`, `unsupported_premise`, `circular_support`).
+- Narrow objective utility over an assertion-only baseline.
+- Functional correctness across tested dependency structures (linear chains to depth 20, branching, convergence, selective withdrawal).
+- Reliable measurement harness with hard timeout and confirmed worker cleanup.
 
-## Claims Not Supported
+## Not Demonstrated
 
-No theory of meaning or cognition. No capacity limit. No Path A integration. No general objective-directed reasoning. No per-fixture memory attribution. No Stage 4 authorization.
+- General relational understanding.
+- Discovery of new composition properties.
+- Broad objective-directed reasoning.
+- A capacity limit (depth 20 is a characterization point, not an established limit).
+- General cognitive validity.
+- Path A integration.
+- Per-fixture memory attribution.
 
 ## Boundaries Confirmed
 
@@ -48,4 +60,4 @@ No theory of meaning or cognition. No capacity limit. No Path A integration. No 
 - A4 unauthorized: yes
 - No Path A changes: yes
 
-This record completes Stages 2–3. The measurement harness satisfies the reliability requirements for timeout handling and worker cleanup. Further stages require separate authorization.
+This record completes Stages 2–3. The measurement harness satisfies the reliability requirements for timeout handling and worker cleanup. Stage 4 engineering is not authorized by these results. Further stages require separate authorization.
