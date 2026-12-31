@@ -34,15 +34,32 @@ The model is deliberately independent of Thought Simulator Path A. It carries no
 
 Nine deterministic cases passed under inspection. The model demonstrated construction of justified relational conclusions, provenance-preserving revision, objective contribution that tracks support status, structural refusal, symmetry termination, dependency propagation, and rejection of a tested circular configuration.
 
-It did not establish a theory of meaning or cognition, nor any integration with Path A.
-
 **Phase 2 (Boundary Characterization): Stages 2–3 COMPLETE**
 
 - Proposal: `docs/phase2_boundary_characterization_proposal.md`
 - Fixtures and procedure: `experiments/phase2/`
-- Evidence: `experiments/phase2/results/phase2_characterization_evidence.md`
-- All predefined fixtures passed against the unmodified first-flight baseline.
+- Evidence: `experiments/phase2/results/phase2_characterization_evidence.md` (final runner commit `5d0574bae4cfe164264833fc4d65af09aa5fe7e7`; measurement SHA-256 `a84b3f9942b16185feda85dc670cb9f47067a9aac730726331b3dbf58e0540b8`)
+- 13 fixture configurations, 39 complete passing runs, no incomplete runs, no resource failures.
 - Stages 4–5 (engineering proposals and validation) remain unauthorized.
+
+### Demonstrated
+
+- Registered relational composition (transitivity, symmetry).
+- Dependency-sensitive support revision without negation.
+- Independent derivation support persistence.
+- Structural refusals (missing property, unsupported premise, circular support).
+- Narrow objective utility over an assertion-only baseline.
+- Functional correctness across the tested dependency structures (chains to depth 20, branching, convergence).
+- Median execution times under 2 ms per fixture on the test environment.
+
+### Not Demonstrated
+
+- General relational understanding.
+- New composition-property discovery.
+- Broad objective-directed reasoning.
+- A capacity limit (depth 20 is a characterization point, not a limit).
+- General cognitive validity.
+- Path A integration.
 
 A3 (Category Signal Preservation) remains paused. A4 remains unauthorized. No Path A code has been modified. No engine changes were made for Phase 2.
 
