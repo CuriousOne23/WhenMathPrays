@@ -39,9 +39,15 @@ Initial characterization points: depth 2, 5, 10, 20.
 
 ### F2 — Branching graphs
 **F2a:** One premise supporting two independent derivations.  
-**F2b:** Two independent premises supporting one derived content (multiple support paths).
+**F2b:** Two complete, independent derivation paths that produce records with the same content identity.  
 
-**Expected:** Both derivations succeed; withdrawing the shared premise unsupported both dependents in F2a; withdrawing one premise in F2b leaves the derived content supported via the remaining path.
+**F2b construction (clarified):**  
+Path 1: assert A contained_within B and B contained_within C; compose to derive A contained_within C.  
+Path 2: assert A contained_within D and D contained_within C; compose to derive a second record with the identical content identity A contained_within C, supported by the second pair.  
+
+**Expected:**  
+- F2a: both derivations succeed; withdrawing the shared premise marks both dependents unsupported.  
+- F2b: both derivation records are created with the same content identity but distinct support_ids. Withdrawing all supports of one path leaves content-level support true via the remaining path. Withdrawing supports of both paths marks the content unsupported.
 
 ### F3 — Multiple independent derivations of the same content
 Two distinct composition paths produce records with identical content identity but different `support_ids`.
@@ -82,7 +88,9 @@ Repeat a transitive composition and a symmetric composition using participant na
 
 **Expected:** The difference is attributable to the derived record. The evidence record must identify the derived record ID and show that the assertion-only baseline lacks it.
 
-This fixture satisfies the minimum utility requirement of the Phase 2 proposal.
+**Interpretation boundary:** This fixture establishes the benefit of relational derivation over direct assertion lookup for the stated objective. It does not establish general objective-directed reasoning, multi-step planning, or utility beyond the narrow assertion-only baseline.
+
+This fixture satisfies the minimum utility requirement of the Phase 2 proposal within the stated boundary.
 
 ## 4. Expected vs Observed
 
