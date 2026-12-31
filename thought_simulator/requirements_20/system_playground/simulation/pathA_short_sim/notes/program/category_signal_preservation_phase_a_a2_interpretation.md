@@ -1,4 +1,4 @@
-# Phase A A2 Interpretation: Category Signal Preservation and Downstream Participation
+﻿# Phase A A2 Interpretation: Category Signal Preservation and Downstream Participation
 
 **Document:** notes/program/category_signal_preservation_phase_a_a2_interpretation.md  
 **Status:** DRAFT FOR REVIEW. Not closed. A2 interpretation record only.  
@@ -84,3 +84,7 @@ This document is ready for independent Copilot review and CuriousOne23 review. F
 - Is the local-versus-broader distinction on H2 stated with sufficient precision?
 - Are any competing explanations or controls missing that would change the discrimination?
 - Does the existing-versus-diagnostic boundary remain sufficiently explicit for any later A3 proposal?
+
+## 9. Formal A2 closeout (2026-12-31)
+
+**Disposition: CLOSED - H3, INSUFFICIENT DISCRIMINATION AT BROADER PHASE A SCOPE.** This supersedes earlier DRAFT FOR REVIEW status statements without changing historical evidence. Copilot independently reviewed the corrected Section 3 and approved its control-comparison wording. H1 is not established; H2 is not established across broader Phase A. The inspected S2M path has a bounded top/cue reduction finding, while the four traces do not isolate independent non-top influence. H3 is an evidence-limited interpretation, not proof of either H1 or H2. No experiment, code, or normative change occurred. A3/A4 and diagnostic variants remain unauthorized; November HOLD remains unchanged.

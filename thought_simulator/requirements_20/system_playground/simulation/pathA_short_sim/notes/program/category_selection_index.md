@@ -257,3 +257,8 @@ Record each finding in the document that owns that information type. Do not dupl
   **Relationship:** Downstream of the A1 ledger and protocol. Formal closeout pending Copilot and CuriousOne23 review.
 
 - A diagnostic non-top admission variant is not authorized. If later approved, it can characterize a modified realization only, not retrospectively establish existing behavior. November Category Selection HOLD remains unchanged. A3/A4 not authorized.
+
+## Phase A A2 final status (2026-12-31; supersedes earlier DRAFT notes)
+
+- [A2 interpretation and formal closeout](category_signal_preservation_phase_a_a2_interpretation.md), section 9: **CLOSED - H3, INSUFFICIENT DISCRIMINATION AT BROADER PHASE A SCOPE.** H1 not established; broader H2 not established; bounded inspected-path top/cue reduction retained. This is evidence-limited interpretation, not a new experiment.
+- A1 remains CLOSED. A3/A4 and diagnostic variants remain NOT AUTHORIZED; November Category Selection HOLD unchanged.
