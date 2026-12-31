@@ -46,12 +46,40 @@ class RelationalEngine:
         self.trace.append({"event": "asserted", "seq": self._next_seq(), "record": rec.to_dict()})
         return rec
 
-    def _would_be_circular(self, support_ids: List[str], new_content_id: str) -> bool:
-        # Simple cycle check: none of the supports may already depend on a record with this content
-        # For first flight we reject if any support_id is missing or if we detect direct self-ref
+    def _depends_on(self, start_id: str, target_id: str, seen: Optional[Set[str]] = None) -> bool:
+        """Return True if start_id transitively depends on target_id."""
+        if seen is None:
+            seen = set()
+        if start_id in seen:
+            return False
+        seen.add(start_id)
+        rec = self.records.get(start_id)
+        if rec is None:
+            return False
+        if target_id in rec.support_ids:
+            return True
+        for sid in rec.support_ids:
+            if self._depends_on(sid, target_id, seen):
+                return True
+        return False
+
+    def _would_be_circular(self, support_ids: List[str]) -> bool:
+        """Reject if any proposed support already depends on a record we are about to create,
+        or if the support chain would close on itself. For first flight we also reject
+        if any support is missing."""
         for sid in support_ids:
             if sid not in self.records:
                 return True
+        # A new record cannot be supported by something that would depend on it;
+        # since the new record does not yet exist, the only cycle risk is among the supports themselves
+        # or a support that already points at a content we are deriving. We treat any
+        # support chain that reaches back into the proposed support set as circular.
+        for sid in support_ids:
+            if self._depends_on(sid, sid):  # self-loop in existing graph
+                return True
+            for other in support_ids:
+                if sid != other and self._depends_on(sid, other) and self._depends_on(other, sid):
+                    return True
         return False
 
     def try_compose(self, record_ids: List[str]) -> Optional[RelationalRecord]:
@@ -62,7 +90,12 @@ class RelationalEngine:
             self._refuse("missing_record", record_ids)
             return None
 
-        # Determine intended property from first record
+        # Unsupported premises cannot generate supported conclusions
+        for r in recs:
+            if r.record_support_status != "supported":
+                self._refuse("unsupported_premise", record_ids)
+                return None
+
         rtype = recs[0].relation_type
         prop_info = get_property(rtype)
         prop = prop_info["property"]
@@ -75,7 +108,6 @@ class RelationalEngine:
             self._refuse("arity_mismatch", record_ids)
             return None
 
-        # Modality / polarity / temporal checks
         for r in recs:
             if r.modality != "asserted" or r.polarity != "positive":
                 self._refuse("polarity_conflict", record_ids)
@@ -84,9 +116,7 @@ class RelationalEngine:
                 self._refuse("temporal_mismatch", record_ids)
                 return None
 
-        # Build proposed content
         if prop == "transitive" and arity == 2:
-            # A in B, B in C -> A in C
             if recs[0].participants[1] != recs[1].participants[0]:
                 self._refuse("identity_mismatch", record_ids)
                 return None
@@ -103,12 +133,10 @@ class RelationalEngine:
             new_participants, new_rtype, recs[0].temporal_scope, "asserted", "positive"
         )
 
-        # Checks
-        if self._would_be_circular(record_ids, new_content):
+        if self._would_be_circular(record_ids):
             self._refuse("circular_support", record_ids)
             return None
 
-        # Exact duplicate
         for existing in self.records.values():
             if (
                 existing.content_id == new_content
@@ -118,14 +146,12 @@ class RelationalEngine:
                 self._refuse("duplicate_derivation", record_ids)
                 return None
 
-        # Symmetry content already present
         if prop == "symmetric":
             for existing in self.records.values():
                 if existing.content_id == new_content:
                     self._refuse("symmetry_content_exists", record_ids)
                     return None
 
-        # Mint
         rid = self._next_record_id()
         derived = RelationalRecord(
             record_id=rid,
@@ -151,7 +177,7 @@ class RelationalEngine:
         return derived
 
     def _refuse(self, reason: str, record_ids: List[str]):
-        entry = {"event": "refusal", "seq": self._next_seq(), "reason": reason, "inputs": record_ids}
+        entry = {"event": "refusal", "seq": self._next_seq(), "reason": reason, "inputs": list(record_ids)}
         self.refusals.append(entry)
         self.trace.append(entry)
 
@@ -164,8 +190,12 @@ class RelationalEngine:
         self.trace.append({"event": "withdrawn", "seq": self.seq, "record_id": record_id})
         self._propagate(record_id)
 
-    def _propagate(self, withdrawn_id: str):
-        # Deterministic order by record_id
+    def _propagate(self, withdrawn_id: str, seen: Optional[Set[str]] = None):
+        if seen is None:
+            seen = set()
+        if withdrawn_id in seen:
+            return
+        seen.add(withdrawn_id)
         dependents = sorted(
             [r for r in self.records.values() if withdrawn_id in r.support_ids],
             key=lambda r: r.record_id,
@@ -173,11 +203,9 @@ class RelationalEngine:
         for dep in dependents:
             if dep.record_support_status == "unsupported":
                 continue
-            # Re-evaluate: if any support is unsupported, mark unsupported
             still_supported = all(
-                self.records[sid].record_support_status == "supported"
+                sid in self.records and self.records[sid].record_support_status == "supported"
                 for sid in dep.support_ids
-                if sid in self.records
             )
             if not still_supported:
                 dep.record_support_status = "unsupported"
@@ -191,7 +219,7 @@ class RelationalEngine:
                         "record_id": dep.record_id,
                     }
                 )
-                self._propagate(dep.record_id)
+                self._propagate(dep.record_id, seen)
 
     def content_supported(self, content_id: str) -> bool:
         return any(
@@ -200,15 +228,18 @@ class RelationalEngine:
         )
 
     def evaluate_objective(self, content_id: str) -> Dict[str, Any]:
-        supporting = [
-            r.record_id
+        # Cite every record with this content_id, whether currently supported or not.
+        # The supported flag reflects current content-level support.
+        citing = [r.record_id for r in self.records.values() if r.content_id == content_id]
+        supported_now = any(
+            r.record_support_status == "supported"
             for r in self.records.values()
-            if r.content_id == content_id and r.record_support_status == "supported"
-        ]
+            if r.content_id == content_id
+        )
         result = {
             "objective_content": content_id,
-            "supported": bool(supporting),
-            "citing": supporting,
+            "supported": supported_now,
+            "citing": citing,
             "seq": self._next_seq(),
         }
         self.trace.append({"event": "objective", **result})
