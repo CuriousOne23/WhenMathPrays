@@ -5,7 +5,8 @@
 **Collaborators:** CuriousOne23, Copilot, Grok  
 **Predecessor:** First Flight (CLOSED), Phase 2 Stages 2–3 (COMPLETE)  
 **Scope:** Standalone relational model. No Path A changes.  
-**Boundaries:** A3 remains paused. A4 remains unauthorized. Stage 4 optimization is not authorized. Path A integration is not authorized. No implementation or characterization run is authorized by this note.
+**Boundaries:** A3 remains paused. A4 remains unauthorized. Stage 4 optimization is not authorized. Path A integration is not authorized. No implementation or characterization run is authorized by this note.  
+**Successor candidate:** Relational Objective Resolution Architecture Proposal (`docs/relational_objective_resolution_architecture_proposal.md`, revised). This design note remains the retrieval-comparison reference; ROR is the current candidate engineering target. No implementation is authorized by either document.
 
 ## 1. Purpose
 
