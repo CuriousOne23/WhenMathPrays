@@ -61,8 +61,12 @@ The engine consults this registry. It does not infer properties from relation na
 
 **Property-specific preconditions**
 
-- Transitive (arity 2): two records, shared participant identity exact, identical `temporal_scope`, both positive polarity, registry property present.
-- Symmetric (arity 1): one record, registry property present.
+- Transitive (arity 2): two records, shared participant identity exact, identical `temporal_scope`, both positive polarity, both `modality=asserted`, registry property present.
+- Symmetric (arity 1): one record, registry property present, `modality=asserted`, positive polarity.
+
+**First-flight modality rule**
+
+Premises used for derivation must have `polarity=positive` and `modality=asserted`. The derived record preserves that same modality and polarity. `origin` is set to `derived` and is independent of modality. No other modality values are exercised in the first flight.
 
 **Duplicate prevention, circular-support rejection, and symmetry termination**
 
@@ -72,11 +76,14 @@ Before minting any derived record the evaluator performs these checks in order:
 2. Exact duplicate: a record already exists with the same `content_id`, the same `support_ids` (as a set), and the same `composition_property`. Reject with `duplicate_derivation`.
 3. Symmetry content already present: for a symmetric derivation, if any record (asserted or derived) already exists with the reverse `content_id`, do not create another record. Record the attempt as a no-op / refusal with reason `symmetry_content_exists`. Independent assertions and their provenance are left unchanged.
 
+This symmetry termination rule is a bounded first-flight policy to guarantee termination. It is not a general claim that every possible independent justification must be recorded when reverse content already exists. Broader handling of multiple independent justifications for the same content may be considered after the first flight.
+
 A derived record is never allowed to justify its own support.
 
 **Permitted derivation**
 
 - Mint a new record with `origin=derived` only if all three checks pass.
+- Preserve modality and polarity from the premises.
 - Set `support_ids` to the input record_id(s).
 - Set `composition_property` to the registry property.
 - Set `record_support_status=supported`.
@@ -114,31 +121,31 @@ A derived record is never allowed to justify its own support.
 
 **Input**
 
-- R1: participants=[book, table], relation_type=contained_within, temporal_scope=current, polarity=positive, origin=asserted, record_support_status=supported
-- R2: participants=[table, kitchen], relation_type=contained_within, temporal_scope=current, polarity=positive, origin=asserted, record_support_status=supported
+- R1: participants=[book, table], relation_type=contained_within, temporal_scope=current, modality=asserted, polarity=positive, origin=asserted, record_support_status=supported
+- R2: participants=[table, kitchen], relation_type=contained_within, temporal_scope=current, modality=asserted, polarity=positive, origin=asserted, record_support_status=supported
 
 **Expected**
 
-- R3: participants=[book, kitchen], relation_type=contained_within, origin=derived, support_ids=[R1, R2], composition_property=transitive, record_support_status=supported
+- R3: participants=[book, kitchen], relation_type=contained_within, modality=asserted, polarity=positive, origin=derived, support_ids=[R1, R2], composition_property=transitive, record_support_status=supported
 - content_id of R3 differs from R1 and R2.
 
 ### Case B — Symmetry
 
 **Input**
 
-- R4: participants=[A, B], relation_type=connected_to, temporal_scope=current, polarity=positive, origin=asserted, record_support_status=supported
+- R4: participants=[A, B], relation_type=connected_to, temporal_scope=current, modality=asserted, polarity=positive, origin=asserted, record_support_status=supported
 
 **Expected**
 
-- R5: participants=[B, A], relation_type=connected_to, origin=derived, support_ids=[R4], composition_property=symmetric, record_support_status=supported
+- R5: participants=[B, A], relation_type=connected_to, modality=asserted, polarity=positive, origin=derived, support_ids=[R4], composition_property=symmetric, record_support_status=supported
 - Exactly one derived symmetry record exists after the operation.
 
 ### Case C — Refusal
 
 **Input**
 
-- R6: participants=[A, B], relation_type=beside, temporal_scope=current, polarity=positive, origin=asserted
-- R7: participants=[B, C], relation_type=beside, temporal_scope=current, polarity=positive, origin=asserted
+- R6: participants=[A, B], relation_type=beside, temporal_scope=current, modality=asserted, polarity=positive, origin=asserted
+- R7: participants=[B, C], relation_type=beside, temporal_scope=current, modality=asserted, polarity=positive, origin=asserted
 
 **Expected**
 
@@ -174,12 +181,12 @@ Same registry and engine.
 
 **Input**
 
-- R8: participants=[cup, saucer], relation_type=contained_within, temporal_scope=current, polarity=positive, origin=asserted, record_support_status=supported
-- R9: participants=[saucer, tray], relation_type=contained_within, temporal_scope=current, polarity=positive, origin=asserted, record_support_status=supported
+- R8: participants=[cup, saucer], relation_type=contained_within, temporal_scope=current, modality=asserted, polarity=positive, origin=asserted, record_support_status=supported
+- R9: participants=[saucer, tray], relation_type=contained_within, temporal_scope=current, modality=asserted, polarity=positive, origin=asserted, record_support_status=supported
 
 **Expected**
 
-- R10: participants=[cup, tray], relation_type=contained_within, origin=derived, support_ids=[R8, R9], composition_property=transitive, record_support_status=supported
+- R10: participants=[cup, tray], relation_type=contained_within, modality=asserted, polarity=positive, origin=derived, support_ids=[R8, R9], composition_property=transitive, record_support_status=supported
 
 ### Case G — Symmetry non-loop (repeated evaluation)
 
@@ -193,8 +200,8 @@ After Case B:
 
 After R3 exists, add:
 
-- R12: participants=[kitchen, house], relation_type=contained_within, temporal_scope=current, polarity=positive, origin=asserted, record_support_status=supported
-- Derive R13: participants=[book, house], support_ids=[R3, R12], composition_property=transitive, record_support_status=supported
+- R12: participants=[kitchen, house], relation_type=contained_within, temporal_scope=current, modality=asserted, polarity=positive, origin=asserted, record_support_status=supported
+- Derive R13: participants=[book, house], modality=asserted, polarity=positive, origin=derived, support_ids=[R3, R12], composition_property=transitive, record_support_status=supported
 
 **Action**
 
@@ -208,7 +215,7 @@ After R3 exists, add:
 
 ## 6. Pass/Fail Criteria
 
-**Pass** if one trace contains successful A, B, F; refusal C; revision D; objective E; non-loop G (record count bounded after repeated symmetry); and chain propagation H, with history preserved and no negation asserted.
+**Pass** if one trace contains successful A, B, F; refusal C; revision D; objective E; non-loop G (record count bounded after repeated symmetry); and chain propagation H, with history preserved and no negation asserted. Derived records preserve modality=asserted and polarity=positive from their premises.
 
 **Fail** if any distinction collapses, if symmetry generates unbounded records, or if chain withdrawal fails to propagate.
 
