@@ -15,9 +15,10 @@ Sibling of `pathA_short_sim`. Not a subdirectory of it.
 | `README.md` | Purpose, status, relationship to TS, how to run |
 | `STRUCTURE.md` | This file: ownership, boundaries, module map |
 | `docs/` | Authoritative specifications and architectural decisions |
-| `src/relational_model/` | Standalone Python implementation (after approval) |
+| `src/relational_model/` | Standalone Python implementation |
 | `tests/` | Deterministic checks of identity, composition, refusal, revision, objectives |
 | `experiments/first_flight/` | Controlled protocol, fixtures, and results for the first-flight demonstration |
+| `experiments/phase2/` | Phase 2 fixture specification, measurement procedure, runner, and evidence |
 | `examples/` | Human-readable demonstrations |
 
 ## Architectural Boundaries
@@ -31,26 +32,23 @@ The model must not:
 
 Integration with Path A, if ever considered, occurs only after independent characterization of this model.
 
-## Initial Population
-
-Only the following files are required before implementation:
-
-- `README.md`
-- `STRUCTURE.md`
-- `docs/first_flight_specification.md`
-
-Remaining directories may exist as placeholders. Empty module or test files are not created until the specification is approved.
-
-## Module Responsibilities (planned)
+## Implemented Modules
 
 | Module | Responsibility |
 |--------|----------------|
 | `objects.py` | Relational object representation (content identity vs. record identity) |
 | `registry.py` | Explicit composition-property registry |
-| `composition.py` | Generic evaluator that consults the registry |
-| `identity.py` | Rules for minting vs. updating identities |
-| `support.py` | Support status, dependency tracking, revision without negation |
-| `objectives.py` | Objective evaluation that cites derived records |
-| `trace.py` | Inspectable derivation and revision trace |
+| `engine.py` | Generic evaluator, composition, support propagation, objective evaluation |
+| `examples/first_flight_demo.py` | Deterministic first-flight demonstrations A–I |
+| `experiments/phase2/run_characterization.py` | Phase 2 measurement runner (hard timeout, repeated runs, aggregation) |
 
-These modules are not yet implemented.
+## Current Artifacts
+
+- First-flight specification: `docs/first_flight_specification.md` (Revision 5)
+- Phase 2 proposal: `docs/phase2_boundary_characterization_proposal.md`
+- Phase 2 fixtures: `experiments/phase2/fixture_specification.md`
+- Phase 2 measurement procedure: `experiments/phase2/measurement_and_classification.md`
+- Phase 2 evidence: `experiments/phase2/results/phase2_characterization_evidence.md`
+- Phase 2 measurements: `experiments/phase2/results/characterization_measurements.json`
+
+First Flight is CLOSED. Phase 2 Stages 2–3 are COMPLETE. Stage 4 engineering is not authorized.
