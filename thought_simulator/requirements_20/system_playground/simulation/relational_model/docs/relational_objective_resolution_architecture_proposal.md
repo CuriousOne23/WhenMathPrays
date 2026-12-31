@@ -1,13 +1,13 @@
 # Relational Objective Resolution Architecture Proposal
 
-**Status:** DESIGN PROPOSAL — REVISED FOR REVIEW  
+**Status:** DESIGN PROPOSAL — REVISED FOR REVIEW (design questions resolved)  
 **Date:** 2026-12-31  
 **Collaborators:** CuriousOne23, Copilot, Grok  
 **Predecessor:** Objective-Directed Relational Utility design note (`docs/objective_directed_relational_utility_design.md`)  
 **Scope:** Standalone relational model. No Path A changes.  
 **Authorization:** Candidate engineering target only. No implementation, no characterization runs, no Stage 4 work, no Path A integration.  
 **Boundaries:** A3 remains paused. A4 remains unauthorized. First Flight CLOSED. Phase 2 Stages 2–3 COMPLETE.  
-**Revision note:** Incorporates separation of generic primitives from domain knowledge, four-valued evidence semantics, hypothetical promotion safeguards, and a causal reuse test.
+**Revision note:** Incorporates separation of generic primitives from domain knowledge, four-valued evidence semantics, hypothetical promotion safeguards, a causal reuse test, and resolutions of the three open design questions.
 
 ## 1. Purpose
 
@@ -32,7 +32,8 @@ The proposal is judged against six design-review gates. Passing the gates means 
 
 - **Conditional dependency**  
   If relation R holds under condition C, then content D is supported.  
-  Form: `(R | C) → D`
+  Form: `(R | C) → D`  
+  **Eligibility rule:** A supported conditional rule may produce a supported conclusion D only when the antecedent C is itself in the supported evidence state inside the current working layer. A supported rule alone is insufficient. If the antecedent is not supported, the derivation is refused with reason `antecedent_not_supported`. The trace must record both the rule’s support status and the antecedent’s evidence state.
 
 - **Temporal qualification**  
   Relation R holds before / after / during interval T.  
@@ -68,9 +69,14 @@ Absence of evidence is not evidence of absence. The fourth state remains distinc
 - **Unsatisfied condition**: required condition is in the explicitly contradicted state.
 - **Contradictory evidence**: required condition is in the both state.
 
-Objective status (`open`, `satisfied`, `unsatisfied`, `blocked`) is computed from the evidence states of its required conditions. All classifications must be readable from the working-layer trace alone.
+**Objective-status calculation:**
 
-**Note for design review:** A condition in the both state must not silently count as satisfied. Explicit rule required: contradictory evidence blocks satisfaction unless a resolution mechanism (not yet defined) is applied.
+- `satisfied` only when every required condition is in the supported state.
+- `unsatisfied` if any required condition is explicitly contradicted or in the both state.
+- `blocked` if any required condition is in the neither state and no other blocking state is present.
+- A condition in the both state never counts as satisfied. No silent resolution is permitted. Any resolution mechanism must be an explicit, recorded step (not yet defined and not authorized by this proposal).
+
+All classifications must be readable from the working-layer trace alone.
 
 ## 5. Hypothetical Change, Isolation, and Safeguarded Promotion (Gate 3)
 
@@ -84,11 +90,15 @@ Objective status (`open`, `satisfied`, `unsatisfied`, `blocked`) is computed fro
 ## 6. Offline / Online Interface (Gate 4)
 
 - **Offline Builder** constructs, validates, and indexes relational structures (including domain knowledge) and publishes the store. The store is read-only during conversation.
-- **Online Conversational Engine** retrieves a bounded working set (by participant, relation type, temporal scope, or dependency) and applies only the generic machinery listed in §3.
+- **Online Conversational Engine** retrieves a bounded working set exclusively via pre-built indexes (participant, relation type, temporal scope, or direct dependency) supplied by the offline store. It does not scan the prepared store. It applies only the generic machinery listed in §3.
 - Conversation-specific assertions, derivations, support changes, and hypothetical branches live exclusively in an isolated working layer.
 - The engine reports retrieval completeness and reasoning completeness separately. It never reconstructs the global relational space.
 
-**Note for design review:** The mechanism by which the online engine selects the bounded working set without scanning the prepared store, and the exact reporting of incomplete retrieval, remain to be specified in the formal review.
+**Retrieval completeness reporting:**
+
+- `complete` only when the index query returned every eligible record under the declared selection criteria.
+- `incomplete` otherwise, with the selection criteria and the reason (budget, missing index coverage, etc.) recorded in the trace.
+- An incomplete retrieval may never be reported as `UNSUPPORTED_WITHIN_DECLARED_COMPLETE_SCOPE`.
 
 ## 7. Two Structurally Different Scenarios (Gate 5)
 
@@ -145,10 +155,11 @@ Failure classifications:
 
 ## 11. Next Step
 
-Independent review of this revised proposal by CuriousOne23, Copilot, and Grok against the six gates.  
-Remaining items for formal design review (not objections):
-- Precise rule for how the both state affects objective satisfaction.
-- Distinction between a supported conditional rule and evidence that its antecedent holds.
-- Exact bounded-retrieval selection mechanism and incomplete-retrieval reporting.
+The three previously open design questions are now resolved in this document:
 
-If the gates are judged satisfied after these refinements, a subsequent authorization decision may be made. No code changes occur until that decision.
+- Objective-status calculation under contradictory evidence (Section 4).
+- Eligibility of a conditional dependency (Section 3).
+- Bounded retrieval selection and incomplete reporting (Section 6).
+
+The next step is a final six-gate review of this revised proposal by CuriousOne23, Copilot, and Grok.  
+If the gates are judged satisfied, a subsequent authorization decision may be made. No code changes occur until that decision.
