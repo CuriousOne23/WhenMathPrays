@@ -1,4 +1,4 @@
-"""First-flight demonstration: cases A–H.
+"""First-flight demonstration: cases A–I.
 
 Run from the relational_model directory:
     python -m examples.first_flight_demo
@@ -48,11 +48,11 @@ def run():
         "pass": refused is None and bool(c_refusals),
     }
 
-    # Case E (before) — Objective while supported
+    # Case E (before)
     cid = r3.content_id if r3 else ""
     obj_before = eng.evaluate_objective(cid)
 
-    # Case D — Revision (withdraw R2)
+    # Case D — Revision
     eng.withdraw(r2.record_id)
     results["D"] = {
         "r3_status": eng.records[r3.record_id].record_support_status if r3 else None,
@@ -60,7 +60,7 @@ def run():
         "pass": r3 is not None and eng.records[r3.record_id].record_support_status == "unsupported",
     }
 
-    # Case E (after) — Objective after withdrawal; must still cite the record
+    # Case E (after)
     obj_after = eng.evaluate_objective(cid)
     results["E"] = {
         "before": obj_before,
@@ -93,7 +93,7 @@ def run():
         "pass": before == after == 2,
     }
 
-    # Case H — Dependency chain (fresh engine)
+    # Case H — Dependency chain
     eng2 = RelationalEngine()
     a1 = eng2.add_asserted(["book", "table"], "contained_within")
     a2 = eng2.add_asserted(["table", "kitchen"], "contained_within")
@@ -110,13 +110,39 @@ def run():
         ),
     }
 
-    all_pass = all(results[k].get("pass") for k in "ABCDEFGH")
+    # Case I — Circular rejection vs acyclic allowance
+    eng3 = RelationalEngine()
+    # Acyclic chain should succeed
+    p1 = eng3.add_asserted(["p", "q"], "contained_within")
+    p2 = eng3.add_asserted(["q", "r"], "contained_within")
+    p3 = eng3.try_compose([p1.record_id, p2.record_id])
+    acyclic_ok = p3 is not None
+
+    # Force a mutual cycle by manually linking (for the test only)
+    # Create two records that will be made to depend on each other via a third attempt
+    c1 = eng3.add_asserted(["c1", "c2"], "contained_within")
+    c2 = eng3.add_asserted(["c2", "c3"], "contained_within")
+    # Manually set a cycle for the test
+    eng3.records[c1.record_id].support_ids = [c2.record_id]
+    eng3.records[c2.record_id].support_ids = [c1.record_id]
+    circ_attempt = eng3.try_compose([c1.record_id, c2.record_id])
+    circ_refusals = [x for x in eng3.refusals if x.get("reason") in ("circular_support", "content_recurrence")]
+
+    results["I"] = {
+        "acyclic_derived": acyclic_ok,
+        "circular_rejected": circ_attempt is None and bool(circ_refusals),
+        "refusal_reason": circ_refusals[-1]["reason"] if circ_refusals else None,
+        "pass": acyclic_ok and circ_attempt is None and bool(circ_refusals),
+    }
+
+    all_pass = all(results[k].get("pass") for k in "ABCDEFGHI")
     report = {
         "cases": results,
         "all_pass": all_pass,
         "trace": eng.trace,
         "refusals": eng.refusals,
         "chain_trace": eng2.trace,
+        "circular_trace": eng3.trace,
     }
     print(json.dumps(report, indent=2))
     return report
