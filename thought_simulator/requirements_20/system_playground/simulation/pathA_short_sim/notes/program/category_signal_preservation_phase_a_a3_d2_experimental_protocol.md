@@ -46,7 +46,7 @@ M2 is not an executable arm of this protocol. See section 7.
 
 ## 4. Independent legitimacy criteria
 
-Legitimacy and correctness criteria are defined independently of the mechanism under test. They are not derived from M1’s own qualification rule. Candidate coverage, incorrect or unsupported admissions, ability to distinguish competing interpretations, and stability under controlled evidence changes are evaluated against the same pre-declared legitimacy standard for both M0 and M1. A mechanism cannot appear successful solely because its own rules define success.
+Legitimacy and correctness criteria are defined independently of both mechanisms under test. They are not derived from M1’s own qualification rule, and existing M0 baseline legitimacy classifications are historical evidence only; they are not automatically the independent standard, particularly for candidates M0 never admitted. Candidate coverage, incorrect or unsupported admissions, ability to distinguish competing interpretations, and stability under controlled evidence changes are evaluated against the same pre-declared legitimacy standard for both M0 and M1. A mechanism cannot appear successful solely because its own rules define success. The precise source of independent reference judgments is specified in D5 and remains OPEN: REQUIRES APPROVAL.
 
 ## 5. Required measurements
 
@@ -54,7 +54,7 @@ Legitimacy and correctness criteria are defined independently of the mechanism u
 Category identities, evidence weights, category rank, cue provenance, confidence, distribution entropy (calculated diagnostically), top-versus-second margin (calculated diagnostically), and any represented relationships (none expected under M0/M1).
 
 **Downstream participation.**  
-Which category fields each mechanism reads; which candidate interpretations are considered; which candidates are selected, refused, or legitimized; and which category evidence contributed to each decision. Trace completeness is required so that consumption, influence, and causal attribution remain distinguishable.
+Which category fields each mechanism reads; which candidate interpretations are considered; which candidates are selected, refused, or legitimized; and which category evidence contributed to each decision. Trace completeness is required so that consumption, influence, and causal attribution remain distinguishable. Causal attribution requires a controlled intervention or contrast that isolates the mechanism (see D3).
 
 **Practical utility.**  
 Legitimate candidate coverage, incorrect or unsupported admissions, ability to distinguish competing interpretations, stability under controlled evidence changes, reproducibility, and explanatory trace completeness. All evaluated against the independent legitimacy criteria of section 4.
@@ -66,7 +66,7 @@ Participation and utility are recorded separately:
 - Participation is evidenced by a change in candidate decisions or selected space that is attributable to non-top category evidence under the controls of section 2.
 - Utility is evidenced by an improvement (or degradation) in legitimate coverage or discrimination relative to the independent criteria of section 4.
 
-A result may show participation without utility. That classification is retained.
+A result may show participation without utility. That classification is retained. Fixture-specific utility is recorded separately from potentially transferable structural findings (see D4 section 6 and D5 section 8).
 
 ## 7. M2 feasibility requirements (not an executable arm)
 
@@ -97,4 +97,4 @@ For every outcome class the protocol requires: what failed or remained unresolve
 
 **A3-D2 status: DRAFT FOR REVIEW.**  
 No simulator Python code was modified. No experiments were executed. No normative requirements were changed. November Category Selection remains on HOLD. A4 remains unauthorized. Diagnostic implementations must remain distinguishable from the existing realization.  
-This document is ready for independent Copilot review and CuriousOne23 review. Formal progression to A3-D3–D5 or to A4 occurs only after review of the complete A3 deliverable set.
+This document is ready for independent Copilot review and CuriousOne23 review. Formal progression to A3-D3–D5 or to A4 occurs only after review of the complete A3 deliverable set and satisfaction of the significance and transferability gate in D5 section 8.
