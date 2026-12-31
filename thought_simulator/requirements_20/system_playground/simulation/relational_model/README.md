@@ -21,15 +21,20 @@ The model is deliberately independent of Thought Simulator Path A. It carries no
 - Sibling of `pathA_short_sim` under `simulation/`.
 - No imports from Path A code or data.
 - No claim that its relational objects represent cognition.
-- Intended as a first-flight probe: either the machinery produces the required trace or the failure is visible and informative.
+- First-flight probe completed; further use requires new authorization.
 
 ## Current Status
 
-Prototype implemented against Revision 5 of `docs/first_flight_specification.md`.
+**First-flight experiment: CLOSED**
 
-- Core engine: `src/relational_model/`
-- Demonstration: `examples/first_flight_demo.py` (cases A–H)
-- Specification: approved baseline
+- Specification: Revision 5 (`docs/first_flight_specification.md`, commit `bd48b4b12f534e1582a8792a7cfeadae72f3ef7b`)
+- Prototype: `src/relational_model/`
+- Demonstration: `examples/first_flight_demo.py` (cases A–I)
+- Evidence: `experiments/first_flight/results/first_flight_evidence.md`
+
+Nine deterministic cases passed under inspection. The model demonstrated construction of justified relational conclusions, provenance-preserving revision, objective contribution that tracks support status, structural refusal, symmetry termination, dependency propagation, and rejection of a tested circular configuration.
+
+It did not establish a theory of meaning or cognition, nor any integration with Path A.
 
 A3 (Category Signal Preservation) remains paused. A4 remains unauthorized. No Path A code has been modified.
 
@@ -40,4 +45,4 @@ cd thought_simulator/requirements_20/system_playground/simulation/relational_mod
 python -m examples.first_flight_demo
 ```
 
-The script prints a JSON summary of the eight cases and relies on the engine’s internal trace for full inspectability.
+The script prints the full JSON report (cases, traces, refusals). The closed evidence record summarizes the successful run and its limitations.
