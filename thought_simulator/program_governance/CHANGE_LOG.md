@@ -257,3 +257,7 @@
 2026-12-28 | Terms weekly safety net | T-000 | none; main 8c20ae2 vs last scan 15ec839; diff touches only .gitignore, WMP_Local_Agent/.gitignore, WMP_Local_Agent/tests/test_portable_roots.py, test_insert_bug.py; no glossary, home, or law file changed; T-042–T-060 still live, not re-emitted | write=no
 2026-12-30 | ShortSim Status goal-distance | 3:55 PM MST; Path A characterization report filed; covers commit 0345ce04 | write=no
 2026-12-30 | ShortSim Status goal-distance | 4:49 PM MST; goal-distance report filed; covers commit c4e2230c | write=no
+2026-12-31 | ShortSim Status goal-distance | 11:09–11:52 AM MST; report filed; main @ 490adb1; covers commits ddd090c through 490adb1 | write=no
+2026-12-31 | ShortSim Docs scheduled drift watch | 8:12 AM MST run; range 8c20ae2..c4e2230; X1–X2 proposals only, no PR; V11 new; V8 resolved | write=no
+2026-12-31 | Path A Account drift | main @ c4e2230 (2026-12-30); Dec 30 door/status.md drift report filed; earlier flags from Nov 30 remain open | write=no
+2026-12-31 | ShortSim Trajectory | ADVANCES (modestly) note filed (0345ce0, c4e2230) | write=no
