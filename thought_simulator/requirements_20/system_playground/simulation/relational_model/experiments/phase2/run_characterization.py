@@ -12,6 +12,7 @@ import time
 import hashlib
 import statistics
 import multiprocessing as mp
+import queue
 from pathlib import Path
 
 try:
@@ -245,11 +246,9 @@ def _ensure_worker_dead(p, grace=2.0):
 def timed_run(fn, *args, **kwargs):
     """Run fixture under a hard 60-second supervised timeout.
 
-    Uses bounded q.get() rather than q.empty(). Distinguishes:
-    - timeout: worker still alive after deadline
-    - worker_exited_no_result: worker exited without placing a result
-    - missing_result: other failure to obtain a result
-    Guarantees the worker is dead before returning.
+    Uses bounded q.get() rather than q.empty().
+    Accepts a result only if the worker is subsequently confirmed dead.
+    Distinguishes timeout, worker_exited_no_result, and worker_cleanup_failed.
     """
     q = mp.Queue()
     p = mp.Process(target=_worker_entry, args=(fn, args, kwargs, q))
@@ -262,23 +261,22 @@ def timed_run(fn, *args, **kwargs):
             try:
                 result = q.get(timeout=min(0.5, remaining))
                 break
-            except Exception:
-                # queue.Empty or other; check process
+            except queue.Empty:
                 if not p.is_alive():
-                    # worker exited; one last short get
                     try:
                         result = q.get(timeout=0.2)
-                    except Exception:
+                    except queue.Empty:
                         pass
                     break
                 remaining = deadline - time.perf_counter()
     finally:
         dead = _ensure_worker_dead(p)
 
-    if result is not None:
+    # Accept the result only if cleanup succeeded
+    if result is not None and dead:
         return result
 
-    # No result obtained
+    # Otherwise classify as incomplete
     if not dead:
         reason = "worker_cleanup_failed"
     elif time.perf_counter() >= deadline:
@@ -288,7 +286,7 @@ def timed_run(fn, *args, **kwargs):
     return {
         "result": {"pass": False, "error": reason},
         "trace": [],
-        "elapsed_s": min(TIMEOUT_S, time.perf_counter() - (deadline - TIMEOUT_S)),
+        "elapsed_s": min(TIMEOUT_S, max(0.0, time.perf_counter() - (deadline - TIMEOUT_S))),
         "mem_before": None,
         "mem_after": None,
         "mem_method": "unavailable",
@@ -358,7 +356,7 @@ def main():
         "measurement_compliant": True,
         "all_functional_pass": all_functional,
         "results": all_results,
-        "notes": "Hard 60s timeout via supervised Process. Bounded q.get() used. Reasons distinguished: timeout / worker_exited_no_result / worker_cleanup_failed. Worker confirmed dead before return. Memory is process-level ru_maxrss. functional_pass requires >=3 complete passing runs.",
+        "notes": "Hard 60s timeout. Bounded q.get() with queue.Empty only. Result accepted only if worker confirmed dead. Reasons: timeout / worker_exited_no_result / worker_cleanup_failed. Memory is process-level ru_maxrss. functional_pass requires >=3 complete passing runs.",
     }
     out_path = Path(__file__).resolve().parent / "results" / "characterization_measurements.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
