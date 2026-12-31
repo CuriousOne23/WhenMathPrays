@@ -1,40 +1,41 @@
 # Phase 2 Characterization Evidence Record
 
-**Status:** COMPLETE — Stages 2–3 executed against unmodified baseline (functional + measurement-compliant)  
+**Status:** COMPLETE — Stages 2–3 executed against unmodified baseline (functional + measurement-compliant, with hard timeout)  
 **Date:** 2026-12-31  
 **Engine:** unmodified first-flight baseline (commit `e155a659ba608abf1151b6009b932d5ee953abbe`)  
-**Runner (measurement-compliant):** commit `11629ba433ccb46502ea724c05ce6d9756132574`  
+**Runner (final measurement-compliant):** commit `cb34156db357638bde119de881f59f33071ff5d1`  
 **Fixture specification revision:** `ea86fbb17867c1ee21f053bad44616af64588701`  
 **Measurement procedure revision:** `6266558c65b5946639825093813af43a14e05490`  
 **Execution environment:** Python 3 (local clone of main)  
 
 ## Distinction of Runs
 
-- **Original functional characterization** (runner commit `fd10ebc7ff1b14e6bc0719c6bb5cb9d4ead1cfc6`): single-pass functional validation. Trace: `characterization_trace.json`, SHA-256 `c9dd16e4c0060d898e8cf293e5be82367041245c4c0eeb9122a09ea49e1852b9`. All fixtures passed. No per-fixture timing or memory aggregates were recorded.
-- **Measurement-compliant execution** (runner commit `11629ba433ccb46502ea724c05ce6d9756132574`): three independent complete runs per fixture with `time.perf_counter()` timing and process-level `ru_maxrss` sampling. Results: `characterization_measurements.json`, SHA-256 `e5bdd02020e3023447413ac5d2912eb85ee1ddc3af96e6dfff379b4bbe9c86dc`. Functional outcomes reproduced; no incomplete runs.
+- **Original functional characterization** (runner commit `fd10ebc7ff1b14e6bc0719c6bb5cb9d4ead1cfc6`): single-pass functional validation. All fixtures passed.
+- **First measurement run** (runner commit `11629ba433ccb46502ea724c05ce6d9756132574`): three runs with timing; post-hoc timeout check only; `all([])` edge case present.
+- **Corrected measurement run** (runner commit `cb34156db357638bde119de881f59f33071ff5d1`): hard 60-second timeout enforced by supervised `multiprocessing.Process` that is terminated on expiry; `functional_pass` requires at least three complete runs each of which passed. Results: `characterization_measurements.json`, SHA-256 `9f47894c8218ada50d4a7d8b3942c80fdd338c911e38ca57b2df78aaa7980e65`.
 
-The functional findings are preserved. The measurement run supplies the missing protocol-required statistics.
+Functional findings remain unchanged. The final run satisfies the timeout and PASS-logic requirements of the measurement procedure.
 
-## 1. Summary (measurement-compliant run)
+## 1. Summary (corrected measurement-compliant run)
 
 | Fixture | Functional result | Complete runs | Median time (s) | Resource failure | Classification |
 |---------|-------------------|---------------|-----------------|------------------|----------------|
-| F1 depth 2 | PASS | 3 | 0.000031 | no | Expected behavior |
-| F1 depth 5 | PASS | 3 | 0.000080 | no | Expected behavior |
-| F1 depth 10 | PASS | 3 | 0.000256 | no | Expected behavior |
-| F1 depth 20 | PASS | 3 | 0.000979 | no | Expected behavior |
-| F2a | PASS | 3 | 0.000045 | no | Expected behavior |
-| F2b | PASS | 3 | 0.000035 | no | Expected behavior |
-| F3 | PASS | 3 | 0.000059 | no | Expected behavior |
-| F4a | PASS | 3 | 0.000015 | no | Expected refusal |
-| F4b | PASS | 3 | 0.000017 | no | Expected behavior |
-| F5 | PASS | 3 | 0.000009 | no | Expected refusal |
-| F6 | PASS | 3 | 0.000033 | no | Expected behavior |
-| F7 | PASS | 3 | 0.000046 | no | Expected behavior |
-| F8 (utility) | PASS | 3 | 0.000037 | no | Expected behavior |
+| F1 depth 2 | PASS | 3 | ~0.00026 | no | Expected behavior |
+| F1 depth 5 | PASS | 3 | ~0.00034 | no | Expected behavior |
+| F1 depth 10 | PASS | 3 | ~0.00057 | no | Expected behavior |
+| F1 depth 20 | PASS | 3 | ~0.00131 | no | Expected behavior |
+| F2a | PASS | 3 | ~0.00031 | no | Expected behavior |
+| F2b | PASS | 3 | ~0.00029 | no | Expected behavior |
+| F3 | PASS | 3 | ~0.00032 | no | Expected behavior |
+| F4a | PASS | 3 | ~0.00024 | no | Expected refusal |
+| F4b | PASS | 3 | ~0.00022 | no | Expected behavior |
+| F5 | PASS | 3 | ~0.00023 | no | Expected refusal |
+| F6 | PASS | 3 | ~0.00033 | no | Expected behavior |
+| F7 | PASS | 3 | ~0.00042 | no | Expected behavior |
+| F8 (utility) | PASS | 3 | ~0.00069 | no | Expected behavior |
 
 **all_functional_pass:** true  
-No incomplete runs. All medians far below the 30-second resource-failure threshold.
+No incomplete runs. All medians far below the 30-second resource-failure threshold. Hard timeout mechanism is present and was not triggered.
 
 ## 2. Utility Result (F8)
 
@@ -47,19 +48,18 @@ No incomplete runs. All medians far below the 30-second resource-failure thresho
 ## 3. Memory Measurement
 
 - Method: `resource.getrusage(resource.RUSAGE_SELF).ru_maxrss` (process-level cumulative high-water mark).
-- Units: platform-dependent (KB on Linux).
-- Important limitation: the high-water mark is process-cumulative and is not reliably attributable to an individual fixture. Per-fixture memory deltas were not established. Proxy object counts were not substituted for measured memory.
+- Units: platform-dependent.
+- Limitation retained: the high-water mark is process-cumulative and is not reliably attributable to an individual fixture. Per-fixture memory deltas were not established.
 - No resource failure observed.
 
 ## 4. Trace and Artifact References
 
-- Functional trace: `characterization_trace.json`, SHA-256 `c9dd16e4c0060d898e8cf293e5be82367041245c4c0eeb9122a09ea49e1852b9`
-- Measurement results: `characterization_measurements.json`, SHA-256 `e5bdd02020e3023447413ac5d2912eb85ee1ddc3af96e6dfff379b4bbe9c86dc`
-- Representative traces are embedded in the measurement JSON. All expected events for each fixture are present in the functional sense.
+- Final measurement results: `characterization_measurements.json`, SHA-256 `9f47894c8218ada50d4a7d8b3942c80fdd338c911e38ca57b2df78aaa7980e65`
+- Representative traces are embedded in the measurement JSON.
 
 ## 5. Deviations and Classifications
 
-No functional deviations from the fixture specification. All outcomes matched expected behavior or expected refusal. No implementation failures. No resource failures.
+No functional deviations. All outcomes matched expected behavior or expected refusal. No implementation failures. No resource failures. No timeouts.
 
 ## 6. Limitations Observed
 
@@ -70,11 +70,12 @@ No functional deviations from the fixture specification. All outcomes matched ex
 
 ## 7. Claims Supported
 
-The unmodified first-flight baseline, under measurement-compliant execution:
+The unmodified first-flight baseline, under the corrected measurement-compliant execution:
 
-- Reproduces the functional results of the original characterization (all fixtures pass).
-- Completes every fixture in three independent runs with median wall-clock times well under 1 ms on the test environment.
-- Produces no incomplete runs and no resource failures under the approved 30-second median rule.
+- Reproduces all functional results (all fixtures pass with three complete runs).
+- Completes every fixture with median wall-clock times well under 2 ms on the test environment.
+- Enforces a hard 60-second per-run timeout via a supervised worker that can be terminated.
+- Reports functional PASS only when at least three complete runs each passed.
 - Satisfies the minimum utility requirement for the narrow assertion-only baseline (F8).
 
 ## 8. Claims Not Supported
@@ -88,7 +89,7 @@ The unmodified first-flight baseline, under measurement-compliant execution:
 
 ## 9. Engineering-Readiness Recommendation
 
-No measured resource limitation or implementation defect was observed on these fixtures. Stage 4 engineering proposals are not justified by the present evidence. Further work requires separate authorization.
+No measured resource limitation or implementation defect was observed. Stage 4 engineering proposals are not justified by the present evidence. Further work requires separate authorization.
 
 ## 10. Boundaries Confirmed
 
@@ -98,4 +99,4 @@ No measured resource limitation or implementation defect was observed on these f
 - A4 remains unauthorized: yes
 - No Path A changes: yes
 
-This record completes Stages 2–3 with both functional and measurement-compliant evidence. Further stages require separate authorization.
+This record completes Stages 2–3 with functional results and measurement procedure compliance (including hard timeout and correct PASS logic). Further stages require separate authorization.
