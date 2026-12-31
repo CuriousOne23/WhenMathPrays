@@ -1,4 +1,4 @@
-# Category Selection Document Family Index
+﻿# Category Selection Document Family Index
 
 **Document:** notes/program/category_selection_index.md  
 **Status:** Navigation/governance index (non-normative).  
@@ -308,3 +308,8 @@ Milestone-1 library used by `run_examples.py --characterize`. The dispatcher reg
 ## Extensibility
 
 This family is extensible. Register new category-selection/characterization documents here. Traversal research is registered under the S2M index.
+
+## Phase A navigation update (2026-12-31)
+- [Category Signal Preservation Phase A protocol](category_signal_preservation_phase_a_protocol.md): governing non-normative protocol; A1 verification open, A2 pending, A3/A4 unauthorized.
+- [A1 evidence ledger](category_signal_preservation_phase_a_a1_evidence_ledger.md): existing four-trace evidence and supplementary IdOB/S2M code-path verification; A1 OPEN pending provenance review and formal closeout, not an H1/H2 verdict.
+- A diagnostic non-top admission variant is not authorized. If later approved, it can characterize a modified realization only, not retrospectively establish existing behavior. November Category Selection HOLD remains unchanged.

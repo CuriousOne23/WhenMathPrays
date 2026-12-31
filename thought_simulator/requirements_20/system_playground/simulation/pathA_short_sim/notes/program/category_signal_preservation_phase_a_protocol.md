@@ -1,4 +1,4 @@
-# Phase A: Category Signal Preservation and Downstream Participation
+﻿# Phase A: Category Signal Preservation and Downstream Participation
 
 **Status:** Agreed research protocol; A1 authorized for read-only characterization. A2 interpretation pending evidence. A3/A4 experimental progression not authorized by this document.
 **Scope:** Existing TS Path A realization and recorded characterization artifacts. Non-normative research record.
@@ -36,3 +36,6 @@ No simulator or normative-requirement changes; no new fields or encodings; no en
 
 ## Trace output
 Create a separate A1 evidence ledger with: artifact/run provenance; field-by-field stage trace; contract/code distinction; H1 criterion evidence matrix; observability gaps; and questions for A2. Record both positive and negative results, without premature closeout.
+
+## Existing-versus-diagnostic realization boundary (clarification, 2026-12-31)
+A1 must verify the existing instrument using recorded artifacts and inspected source, distinguishing retention, direct consumption, decision effect, and causal attribution. A diagnostic variant that changes admission based on non-top probability would show only feasibility or utility of the modified realization, not that the existing short simulator already uses non-top mass. Such a contrast requires its own reviewed proposal, controlled protocol, and authorization after A2; it is not authorized by this clarification. Controls should include top category, cue membership/provenance, selected space, licensed inventory, seed relations, and candidate availability. A1 remains open until ledger provenance and path findings are reviewed; A2 alone classifies H1/H2/H3. November HOLD remains unchanged.
