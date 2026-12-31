@@ -46,41 +46,60 @@ class RelationalEngine:
         self.trace.append({"event": "asserted", "seq": self._next_seq(), "record": rec.to_dict()})
         return rec
 
-    def _depends_on(self, start_id: str, target_id: str, seen: Optional[Set[str]] = None) -> bool:
-        """Return True if start_id transitively depends on target_id."""
+    def _support_closure(self, start_id: str, seen: Optional[Set[str]] = None) -> Set[str]:
+        """Transitive set of record_ids that start_id depends on."""
         if seen is None:
             seen = set()
-        if start_id in seen:
+        if start_id in seen or start_id not in self.records:
+            return seen
+        seen.add(start_id)
+        for sid in self.records[start_id].support_ids:
+            self._support_closure(sid, seen)
+        return seen
+
+    def _content_in_closure(self, start_id: str, content_id: str, seen: Optional[Set[str]] = None) -> bool:
+        """True if any record in the support closure of start_id has the given content_id."""
+        if seen is None:
+            seen = set()
+        if start_id in seen or start_id not in self.records:
             return False
         seen.add(start_id)
-        rec = self.records.get(start_id)
-        if rec is None:
-            return False
-        if target_id in rec.support_ids:
+        rec = self.records[start_id]
+        if rec.content_id == content_id:
             return True
         for sid in rec.support_ids:
-            if self._depends_on(sid, target_id, seen):
+            if self._content_in_closure(sid, content_id, seen):
                 return True
         return False
 
-    def _would_be_circular(self, support_ids: List[str]) -> bool:
-        """Reject if any proposed support already depends on a record we are about to create,
-        or if the support chain would close on itself. For first flight we also reject
-        if any support is missing."""
+    def _has_mutual_cycle(self, support_ids: List[str]) -> bool:
+        """True if any two distinct supports transitively depend on each other."""
+        for i, a in enumerate(support_ids):
+            closure_a = self._support_closure(a)
+            for b in support_ids[i + 1 :]:
+                if b in closure_a:
+                    closure_b = self._support_closure(b)
+                    if a in closure_b:
+                        return True
+        return False
+
+    def _would_be_circular(self, support_ids: List[str], proposed_content_id: str) -> Optional[str]:
+        """Return a refusal reason or None.
+
+        - missing support record -> missing_record (handled earlier)
+        - mutual transitive dependency among supports -> circular_support
+        - proposed content_id appears in any support's closure -> content_recurrence
+        Ordinary one-way acyclic dependence is allowed.
+        """
         for sid in support_ids:
             if sid not in self.records:
-                return True
-        # A new record cannot be supported by something that would depend on it;
-        # since the new record does not yet exist, the only cycle risk is among the supports themselves
-        # or a support that already points at a content we are deriving. We treat any
-        # support chain that reaches back into the proposed support set as circular.
+                return "missing_record"
+        if self._has_mutual_cycle(support_ids):
+            return "circular_support"
         for sid in support_ids:
-            if self._depends_on(sid, sid):  # self-loop in existing graph
-                return True
-            for other in support_ids:
-                if sid != other and self._depends_on(sid, other) and self._depends_on(other, sid):
-                    return True
-        return False
+            if self._content_in_closure(sid, proposed_content_id):
+                return "content_recurrence"
+        return None
 
     def try_compose(self, record_ids: List[str]) -> Optional[RelationalRecord]:
         if not record_ids:
@@ -90,7 +109,6 @@ class RelationalEngine:
             self._refuse("missing_record", record_ids)
             return None
 
-        # Unsupported premises cannot generate supported conclusions
         for r in recs:
             if r.record_support_status != "supported":
                 self._refuse("unsupported_premise", record_ids)
@@ -133,8 +151,9 @@ class RelationalEngine:
             new_participants, new_rtype, recs[0].temporal_scope, "asserted", "positive"
         )
 
-        if self._would_be_circular(record_ids):
-            self._refuse("circular_support", record_ids)
+        circ = self._would_be_circular(record_ids, new_content)
+        if circ:
+            self._refuse(circ, record_ids)
             return None
 
         for existing in self.records.values():
@@ -228,8 +247,6 @@ class RelationalEngine:
         )
 
     def evaluate_objective(self, content_id: str) -> Dict[str, Any]:
-        # Cite every record with this content_id, whether currently supported or not.
-        # The supported flag reflects current content-level support.
         citing = [r.record_id for r in self.records.values() if r.content_id == content_id]
         supported_now = any(
             r.record_support_status == "supported"
