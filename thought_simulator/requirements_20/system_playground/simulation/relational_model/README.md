@@ -36,6 +36,12 @@ Nine deterministic cases passed under inspection. The model demonstrated constru
 
 It did not establish a theory of meaning or cognition, nor any integration with Path A.
 
+**Phase 2 (Boundary Characterization and Engineering Readiness): PROPOSED — NOT AUTHORIZED**
+
+- Proposal: `docs/phase2_boundary_characterization_proposal.md`
+- Characterization must precede any engineering changes.
+- No fixtures have been created and no characterization runs have been authorized.
+
 A3 (Category Signal Preservation) remains paused. A4 remains unauthorized. No Path A code has been modified.
 
 ## How to Run
