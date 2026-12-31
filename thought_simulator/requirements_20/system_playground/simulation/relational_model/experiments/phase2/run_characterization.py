@@ -231,45 +231,70 @@ def _worker_entry(fn, args, kwargs, q):
         })
 
 
+def _ensure_worker_dead(p, grace=2.0):
+    """Terminate and wait until the worker is confirmed dead."""
+    if p.is_alive():
+        p.terminate()
+        p.join(grace)
+    if p.is_alive():
+        p.kill()
+        p.join(grace)
+    return not p.is_alive()
+
+
 def timed_run(fn, *args, **kwargs):
     """Run fixture under a hard 60-second supervised timeout.
 
-    Parent polls the queue while the worker runs so a large result
-    cannot deadlock the join. A genuinely stalled worker is terminated.
+    Uses bounded q.get() rather than q.empty(). Distinguishes:
+    - timeout: worker still alive after deadline
+    - worker_exited_no_result: worker exited without placing a result
+    - missing_result: other failure to obtain a result
+    Guarantees the worker is dead before returning.
     """
     q = mp.Queue()
     p = mp.Process(target=_worker_entry, args=(fn, args, kwargs, q))
     p.start()
     deadline = time.perf_counter() + TIMEOUT_S
     result = None
-    while time.perf_counter() < deadline:
-        if not q.empty():
-            result = q.get()
-            break
-        if not p.is_alive():
-            # Process exited; give a brief moment for the final put
-            time.sleep(0.05)
-            if not q.empty():
-                result = q.get()
-            break
-        time.sleep(0.01)
-    if result is None:
-        if p.is_alive():
-            p.terminate()
-            p.join(1.0)
-        return {
-            "result": {"pass": False, "error": "timeout"},
-            "trace": [],
-            "elapsed_s": TIMEOUT_S,
-            "mem_before": None,
-            "mem_after": None,
-            "mem_method": "unavailable",
-            "complete": False,
-            "reason": "timeout",
-        }
-    if p.is_alive():
-        p.join(1.0)
-    return result
+    try:
+        remaining = deadline - time.perf_counter()
+        while remaining > 0:
+            try:
+                result = q.get(timeout=min(0.5, remaining))
+                break
+            except Exception:
+                # queue.Empty or other; check process
+                if not p.is_alive():
+                    # worker exited; one last short get
+                    try:
+                        result = q.get(timeout=0.2)
+                    except Exception:
+                        pass
+                    break
+                remaining = deadline - time.perf_counter()
+    finally:
+        dead = _ensure_worker_dead(p)
+
+    if result is not None:
+        return result
+
+    # No result obtained
+    if not dead:
+        reason = "worker_cleanup_failed"
+    elif time.perf_counter() >= deadline:
+        reason = "timeout"
+    else:
+        reason = "worker_exited_no_result"
+    return {
+        "result": {"pass": False, "error": reason},
+        "trace": [],
+        "elapsed_s": min(TIMEOUT_S, time.perf_counter() - (deadline - TIMEOUT_S)),
+        "mem_before": None,
+        "mem_after": None,
+        "mem_method": "unavailable",
+        "complete": False,
+        "reason": reason,
+    }
 
 
 def aggregate(runs):
@@ -333,7 +358,7 @@ def main():
         "measurement_compliant": True,
         "all_functional_pass": all_functional,
         "results": all_results,
-        "notes": "Hard 60s timeout via supervised Process with concurrent queue polling (no join-before-get deadlock). Memory is process-level ru_maxrss (cumulative high-water); not per-fixture attributable. functional_pass requires >=3 complete passing runs.",
+        "notes": "Hard 60s timeout via supervised Process. Bounded q.get() used. Reasons distinguished: timeout / worker_exited_no_result / worker_cleanup_failed. Worker confirmed dead before return. Memory is process-level ru_maxrss. functional_pass requires >=3 complete passing runs.",
     }
     out_path = Path(__file__).resolve().parent / "results" / "characterization_measurements.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
