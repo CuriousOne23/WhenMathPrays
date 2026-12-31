@@ -1,6 +1,6 @@
 # S2M First-Flight Specification
 
-**Status:** DRAFT FOR REVIEW — not approved for implementation  
+**Status:** APPROVED BASELINE — First Flight CLOSED  
 **Location:** `relational_model/docs/first_flight_specification.md`  
 **Scope:** Standalone relational model only. No Path A code or data.
 
@@ -224,6 +224,6 @@ After R3 exists, add:
 - No imports from pathA_short_sim.
 - No TS category labels, cue membership, or licensed tuples.
 - No cognition claims.
-- Implementation not authorized until reviewed and approved.
+- First Flight is CLOSED. This specification is the approved baseline.
 
 A3 remains paused. A4 remains unauthorized.
