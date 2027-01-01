@@ -14,8 +14,8 @@ class RelationalEngine:
         self.trace: List[Dict[str, Any]] = []
         self.refusals: List[Dict[str, Any]] = []
         self.branches: Dict[str, Dict[str, Any]] = {}
-        self.prepared_indexes: Dict[str, Dict[str, List[str]]] = {}
-        self.conditional_rules: Dict[str, Dict[str, Any]] = {}  # rule_id -> rule definition
+        self.prepared_indexes: Dict[str, Dict[str, Any]] = {}
+        self.conditional_rules: Dict[str, Dict[str, Any]] = {}
 
     def _next_record_id(self) -> str:
         rid = f"R{self.next_id}"
@@ -260,7 +260,7 @@ class RelationalEngine:
         self.trace.append({"event": "objective", **result})
         return result
 
-    # --- ROR extensions (critical defects corrected) ---
+    # --- ROR extensions ---
 
     def content_evidence_state(self, content_id: str) -> str:
         return compute_content_evidence_state(list(self.records.values()), content_id)
@@ -271,47 +271,71 @@ class RelationalEngine:
         antecedent_pattern: Dict[str, Any],
         conclusion_pattern: Dict[str, Any],
     ):
-        """Register a prepared conditional rule. Conclusion is derived from the rule, not supplied arbitrarily."""
         self.conditional_rules[rule_id] = {
             "antecedent": antecedent_pattern,
             "conclusion": conclusion_pattern,
         }
 
+    def _match_pattern(self, pattern: Dict[str, Any], rec: RelationalRecord) -> Optional[Dict[str, str]]:
+        """Match a pattern against a record. Returns bindings or None."""
+        if pattern.get("relation") and pattern["relation"] != rec.relation_type:
+            return None
+        pats = pattern.get("participants", [])
+        if len(pats) != len(rec.participants):
+            return None
+        bindings: Dict[str, str] = {}
+        for p, actual in zip(pats, rec.participants):
+            if p.startswith("?"):
+                var = p[1:]
+                if var in bindings and bindings[var] != actual:
+                    return None
+                bindings[var] = actual
+            elif p != actual:
+                return None
+        return bindings
+
     def apply_conditional(
         self,
         rule_id: str,
         antecedent_record_ids: List[str],
-        bindings: Dict[str, str],
     ) -> Optional[RelationalRecord]:
-        """Apply a registered conditional rule. Validates rule, antecedents, and bindings.
-
-        Conclusion participants and relation are taken from the registered rule + bindings.
-        Support_ids include the antecedent records so withdrawal propagates.
-        """
+        """Apply a registered conditional rule. Matches antecedents against the pattern, establishes bindings, rejects unbound variables."""
         if rule_id not in self.conditional_rules:
             self._refuse("missing_rule", [rule_id])
             return None
 
         rule = self.conditional_rules[rule_id]
+        pattern = rule["antecedent"]
         if not antecedent_record_ids:
             self._refuse("missing_antecedent", [])
             return None
 
-        for rid in antecedent_record_ids:
-            if rid not in self.records:
-                self._refuse("missing_record", antecedent_record_ids)
-                return None
-            if self.records[rid].record_support_status != "supported":
-                self._refuse("antecedent_not_supported", antecedent_record_ids)
-                return None
-            cid = self.records[rid].content_id
-            if self.content_evidence_state(cid) != "supported":
-                self._refuse("antecedent_not_supported", antecedent_record_ids)
+        # Match the first antecedent against the pattern (simplified single-antecedent matching)
+        rid0 = antecedent_record_ids[0]
+        if rid0 not in self.records:
+            self._refuse("missing_record", antecedent_record_ids)
+            return None
+        rec0 = self.records[rid0]
+        if rec0.record_support_status != "supported":
+            self._refuse("antecedent_not_supported", antecedent_record_ids)
+            return None
+        if self.content_evidence_state(rec0.content_id) != "supported":
+            self._refuse("antecedent_not_supported", antecedent_record_ids)
+            return None
+
+        bindings = self._match_pattern(pattern, rec0)
+        if bindings is None:
+            self._refuse("pattern_mismatch", antecedent_record_ids)
+            return None
+
+        # Ensure all conclusion variables are bound
+        conc = rule["conclusion"]
+        for p in conc.get("participants", []):
+            if p.startswith("?") and p[1:] not in bindings:
+                self._refuse("unbound_variable", antecedent_record_ids)
                 return None
 
-        # Derive conclusion from rule pattern + bindings (no arbitrary caller conclusion)
-        conc = rule["conclusion"]
-        participants = [bindings.get(p, p) for p in conc.get("participants", [])]
+        participants = [bindings.get(p[1:], p) if p.startswith("?") else p for p in conc.get("participants", [])]
         relation = conc.get("relation", "unknown")
         temporal = conc.get("temporal_scope", "current")
 
@@ -341,7 +365,7 @@ class RelationalEngine:
         )
         return derived
 
-    def register_index(self, index_name: str, key_fn, declared_population: Optional[List[str]] = None):
+    def register_index(self, index_name: str, key_fn, declared_population: Optional[List[str]] = None, coverage_evidence: Optional[str] = None):
         index: Dict[str, List[str]] = {}
         for rid, rec in self.records.items():
             key = key_fn(rec)
@@ -349,6 +373,7 @@ class RelationalEngine:
         self.prepared_indexes[index_name] = {
             "index": index,
             "declared_population": declared_population or [],
+            "coverage_evidence": coverage_evidence or "unverified",
         }
 
     def retrieve(
@@ -366,22 +391,28 @@ class RelationalEngine:
         records = [self.records[rid].to_dict() for rid in record_ids if rid in self.records]
         declared = set(idx["declared_population"])
         covers = objective_population is not None and set(record_ids) >= set(objective_population)
+        completeness = "complete_under_selection" if idx["coverage_evidence"] == "verified" and record_ids else "incomplete_under_selection"
         result = {
             "index": index_name,
             "selection_key": selection_key,
             "records": records,
-            "completeness_under_selection": "complete_under_selection" if record_ids else "incomplete_under_selection",
+            "completeness_under_selection": completeness,
             "covers_objective_population": covers,
             "declared_population": list(declared),
+            "coverage_evidence": idx["coverage_evidence"],
             "population_identity": objective_population,
         }
         self.trace.append({"event": "retrieval", "seq": self._next_seq(), **result})
         return result
 
-    def apply_temporal(self, record_id: str, interval: str) -> Optional[RelationalRecord]:
-        """Temporal qualification. Creates a new record with the interval as temporal_scope."""
-        if record_id not in self.records:
-            self._refuse("missing_record", [record_id])
+    def apply_temporal(self, record_id: str, interval: str, temporal_evidence_id: str) -> Optional[RelationalRecord]:
+        """Temporal qualification. Requires a supported temporal evidence record."""
+        if record_id not in self.records or temporal_evidence_id not in self.records:
+            self._refuse("missing_record", [record_id, temporal_evidence_id])
+            return None
+        evidence = self.records[temporal_evidence_id]
+        if evidence.record_support_status != "supported" or evidence.temporal_scope != interval:
+            self._refuse("temporal_evidence_insufficient", [temporal_evidence_id])
             return None
         base = self.records[record_id]
         rid = self._next_record_id()
@@ -393,7 +424,7 @@ class RelationalEngine:
             modality=base.modality,
             polarity=base.polarity,
             origin="derived",
-            support_ids=[record_id],
+            support_ids=[record_id, temporal_evidence_id],
             composition_property="temporal",
             provenance=f"temporal:{interval}",
         )
@@ -402,7 +433,6 @@ class RelationalEngine:
         return temporal
 
     def open_branch(self, name: str, assumptions: List[str]) -> str:
-        """Open an isolated branch with a deep copy of records (no shared mutable state)."""
         snapshot = deepcopy(self.records)
         self.branches[name] = {
             "assumptions": assumptions,
@@ -412,8 +442,25 @@ class RelationalEngine:
         self.trace.append({"event": "branch_opened", "seq": self._next_seq(), "name": name, "assumptions": assumptions})
         return name
 
+    def _propagate_in_snapshot(self, snapshot: Dict[str, RelationalRecord], withdrawn_id: str, seen: Optional[Set[str]] = None):
+        if seen is None:
+            seen = set()
+        if withdrawn_id in seen:
+            return
+        seen.add(withdrawn_id)
+        dependents = [r for r in snapshot.values() if withdrawn_id in r.support_ids]
+        for dep in dependents:
+            if dep.record_support_status == "unsupported":
+                continue
+            still_supported = all(
+                sid in snapshot and snapshot[sid].record_support_status == "supported"
+                for sid in dep.support_ids
+            )
+            if not still_supported:
+                dep.record_support_status = "unsupported"
+                self._propagate_in_snapshot(snapshot, dep.record_id, seen)
+
     def branch_withdraw(self, name: str, record_id: str):
-        """Withdraw a record inside the branch snapshot only. Base state is unaffected."""
         if name not in self.branches:
             self._refuse("missing_branch", [name])
             return
@@ -421,6 +468,7 @@ class RelationalEngine:
         if record_id not in snap:
             return
         snap[record_id].record_support_status = "unsupported"
+        self._propagate_in_snapshot(snap, record_id)
         self.trace.append({"event": "branch_withdrawn", "seq": self._next_seq(), "branch": name, "record_id": record_id})
 
     def evaluate_in_branch(self, name: str, required_content_ids: List[str]) -> Dict[str, Any]:
@@ -450,6 +498,13 @@ class RelationalEngine:
         if not acceptance_record:
             self._refuse("missing_acceptance", [name])
             return
+        # Transfer derived records from the branch snapshot that were created after the branch opened
+        # (simplified: copy any records present in snapshot but not in base)
+        snap = self.branches[name]["snapshot"]
+        for rid, rec in snap.items():
+            if rid not in self.records and rec.origin == "derived":
+                self.records[rid] = deepcopy(rec)
+                self.records[rid].provenance = f"promoted:{name}:{rec.provenance}"
         self.branches[name]["promoted"] = True
         self.trace.append(
             {
