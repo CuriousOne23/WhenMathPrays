@@ -1,13 +1,13 @@
 # ROR Implementation and Experimental Plan
 
-**Status:** PLAN — CONDITIONALLY ACCEPTED (refinements incorporated; implementation not authorized)  
+**Status:** PLAN — BOUNDED IMPLEMENTATION AUTHORIZED (experimental execution not authorized)  
 **Date:** 2026-12-31  
 **Collaborators:** CuriousOne23, Copilot, Grok  
 **Baseline:** Relational Objective Resolution Architecture Proposal (`docs/relational_objective_resolution_architecture_proposal.md`) — accepted as design baseline (six gates PASS at architectural level)  
 **Scope:** Standalone relational model. No Path A changes.  
-**Authorization:** This plan does not authorize implementation, characterization runs, Stage 4 work, or Path A integration. A separate authorization decision is required before any code or experimental execution.  
+**Authorization:** Bounded implementation of the minimum reusable ROR machinery is authorized. Experimental execution is not authorized. Stage 4 optimization, Path A integration, A3, and A4 remain unauthorized.  
 **Boundaries:** A3 remains paused. A4 remains unauthorized. First Flight CLOSED. Phase 2 Stages 2–3 COMPLETE.  
-**Revision note:** Incorporates the four refinements from the implementation-plan review (component responsibilities, exact fixtures, observable retrieval boundaries, and remedy evidence requirements).
+**Revision note:** Incorporates the four refinements from the implementation-plan review. Bounded implementation authorized by CuriousOne23 on 2026-12-31.
 
 ## 1. Purpose
 
@@ -18,9 +18,9 @@ The plan separates:
 - How it will be validated.
 - What remains unauthorized until a later decision.
 
-## 2. Implementation Scope (not yet authorized)
+## 2. Implementation Scope (bounded implementation authorized)
 
-The following extensions to the existing `RelationalEngine` would be required. All remain design descriptions only.
+The following extensions to the existing `RelationalEngine` are authorized for implementation. Experimental execution remains unauthorized.
 
 ### 2.1 Generic machinery additions
 - Conditional dependency with antecedent-eligibility check (`antecedent_not_supported` refusal).
@@ -52,7 +52,7 @@ The following extensions to the existing `RelationalEngine` would be required. A
 
 No domain-specific rules (books, cars, meetings, etc.) may appear in any component.
 
-## 3. Experimental Design (not yet authorized)
+## 3. Experimental Design (experimental execution not authorized)
 
 Two structurally different scenarios, executed against the same machinery.
 
@@ -131,15 +131,15 @@ A remedy that omits any of these elements is incomplete.
 
 ## 5. What This Plan Does Not Authorize
 
-- Any modification to `src/relational_model/`.
-- Any new experiment runner or characterization script.
+- Experimental execution.
 - Stage 4 optimization.
 - Path A integration.
 - Claims of generality, cognitive validity, or minimality without demonstrated completeness.
 
 ## 6. Next Step
 
-The four refinements have been incorporated. The plan is now the planning baseline.  
-A separate authorization decision is required before any implementation or experimental execution begins.
+Bounded implementation of the minimum reusable ROR machinery is authorized.  
+The next concrete step is to prepare the implementation specification (component interfaces and fixture contracts) under this authorization.  
+Experimental execution remains unauthorized until a separate decision.
 
-No code changes occur until that decision.
+No experimental runs occur until that decision.
