@@ -52,12 +52,14 @@ For the current experiments, their objectives, authorization status, results, li
 ## How to Run
 
 First-flight demonstration:
+
 ```bash
 cd thought_simulator/requirements_20/system_playground/simulation/relational_model
 python -m examples.first_flight_demo
 ```
 
 Phase 2 characterization (reproduces the Stages 2–3 evidence):
+
 ```bash
 python -m experiments.phase2.run_characterization
 ```
