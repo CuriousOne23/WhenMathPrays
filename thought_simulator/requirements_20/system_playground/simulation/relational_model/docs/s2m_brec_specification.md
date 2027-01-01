@@ -232,13 +232,13 @@ Redistribution is a pure function of residual quotas and the static tables below
 
 The continuity/recovery reserve is never a donor. It may only be used by its own class or by explicit recovery operations. All other classes may borrow from any donor class that currently holds unused capacity, in the fixed donor order above.
 
-**Redistribution rule** (applied once per decision when residual global capacity exists):
+**Redistribution rule** (applied once per decision):
 
 - If the requesting component has residual quota ≥ requested quantity, grant from its own quota.
-- Else if global residual capacity ≥ shortfall, grant the shortfall by drawing from donors in the fixed donor order until the shortfall is covered or no eligible unused capacity remains.
-- Else refuse or defer according to the component’s priority class.
+- Else borrowing is permitted only when the sum of eligible donor residual quotas, excluding the requesting class and the protected continuity/recovery reserve, is sufficient to cover the shortfall. In that case grant the shortfall by drawing from eligible donors in the fixed donor order until the shortfall is covered.
+- Otherwise refuse or defer according to the component’s priority class.
 
-The mapping is fixed at five classes. No iteration beyond the constant number of classes is permitted. Exact residual counters are updated atomically with the grant. Highest-priority classes (including inference) may receive unused capacity from lower-priority donors; the reserve is protected from ordinary borrowing.
+Global residual capacity is not the grant condition; only eligible donor residual (excluding self and the protected reserve) is. All donor deductions and the recipient grant must be atomic. The mapping is fixed at five classes. No iteration beyond the constant number of classes is permitted. Exact residual counters are updated atomically with the grant. Highest-priority classes (including inference) may receive unused capacity from lower-priority donors; the reserve is protected from ordinary borrowing.
 
 ## Appendix B — Diagnostic-event budget interface
 
