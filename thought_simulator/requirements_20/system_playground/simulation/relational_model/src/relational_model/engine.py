@@ -268,13 +268,87 @@ class RelationalEngine:
     def register_conditional_rule(
         self,
         rule_id: str,
-        antecedent_pattern: Dict[str, Any],
+        antecedent_pattern,
         conclusion_pattern: Dict[str, Any],
     ):
+        """Register a conditional rule.
+
+        antecedent_pattern is one pattern dict, or a list of distinct premise patterns.
+        A list is a multi-premise rule: each pattern must match a distinct antecedent.
+        """
+        if isinstance(antecedent_pattern, dict):
+            patterns = [antecedent_pattern]
+        else:
+            patterns = list(antecedent_pattern)
         self.conditional_rules[rule_id] = {
-            "antecedent": antecedent_pattern,
+            "antecedent": patterns[0] if len(patterns) == 1 else None,
+            "antecedents": patterns,
             "conclusion": conclusion_pattern,
         }
+
+    def _antecedent_patterns(self, rule: Dict[str, Any]) -> List[Dict[str, Any]]:
+        if rule.get("antecedents"):
+            return list(rule["antecedents"])
+        return [rule["antecedent"]]
+
+    def _match_antecedents(
+        self,
+        patterns: List[Dict[str, Any]],
+        records: List[RelationalRecord],
+    ) -> Optional[Dict[str, str]]:
+        """Match each pattern to a distinct record. Bindings must unify across premises."""
+        if len(records) < len(patterns):
+            return None
+        used: Set[int] = set()
+        bindings: Dict[str, str] = {}
+
+        def search(i: int) -> Optional[Dict[str, str]]:
+            if i == len(patterns):
+                return dict(bindings)
+            pattern = patterns[i]
+            for idx, rec in enumerate(records):
+                if idx in used:
+                    continue
+                got = self._match_pattern(pattern, rec)
+                if got is None:
+                    continue
+                if any(var in bindings and bindings[var] != val for var, val in got.items()):
+                    continue
+                used.add(idx)
+                added = []
+                for var, val in got.items():
+                    if var not in bindings:
+                        bindings[var] = val
+                        added.append(var)
+                found = search(i + 1)
+                if found is not None:
+                    return found
+                for var in added:
+                    del bindings[var]
+                used.remove(idx)
+            return None
+
+        return search(0)
+
+    def _instantiate_conclusion(
+        self,
+        pattern: Dict[str, Any],
+        bindings: Dict[str, str],
+    ) -> Optional[Tuple[List[str], str, str]]:
+        participants = []
+        for part in pattern.get("participants", []):
+            if isinstance(part, str) and part.startswith("?"):
+                if part[1:] not in bindings:
+                    return None
+                participants.append(bindings[part[1:]])
+            else:
+                participants.append(part)
+        temporal = pattern.get("temporal_scope", "current")
+        if isinstance(temporal, str) and temporal.startswith("?"):
+            if temporal[1:] not in bindings:
+                return None
+            temporal = bindings[temporal[1:]]
+        return participants, pattern.get("relation", "unknown"), temporal
 
     def _match_pattern(self, pattern: Dict[str, Any], rec: RelationalRecord) -> Optional[Dict[str, str]]:
         if pattern.get("relation") and pattern["relation"] != rec.relation_type:
@@ -298,21 +372,24 @@ class RelationalEngine:
         rule_id: str,
         antecedent_record_ids: List[str],
     ) -> Optional[RelationalRecord]:
-        """Apply a registered conditional rule with multi-antecedent matching and binding consistency."""
+        """Apply a registered conditional rule.
+
+        Single-pattern rules keep the prior contract.
+        Multi-premise rules match each distinct pattern to a distinct record and unify bindings.
+        """
         if rule_id not in self.conditional_rules:
             self._refuse("missing_rule", [rule_id])
             return None
 
         rule = self.conditional_rules[rule_id]
-        pattern = rule["antecedent"]
-        min_antecedents = pattern.get("min_antecedents", 1)
+        patterns = self._antecedent_patterns(rule)
+        min_antecedents = max(len(patterns), patterns[0].get("min_antecedents", 1) if patterns else 1)
 
         if not antecedent_record_ids or len(antecedent_record_ids) < min_antecedents:
             self._refuse("missing_antecedent", antecedent_record_ids)
             return None
 
-        # Validate all antecedents and collect consistent bindings
-        combined_bindings: Dict[str, str] = {}
+        records = []
         for rid in antecedent_record_ids:
             if rid not in self.records:
                 self._refuse("missing_record", antecedent_record_ids)
@@ -324,29 +401,32 @@ class RelationalEngine:
             if self.content_evidence_state(rec.content_id) != "supported":
                 self._refuse("antecedent_not_supported", antecedent_record_ids)
                 return None
+            records.append(rec)
 
-            bindings = self._match_pattern(pattern, rec)
-            if bindings is None:
+        if len(patterns) == 1 and len(records) > 1:
+            # A reused single pattern must match every supplied record and unify bindings.
+            combined_bindings = {}
+            for rec in records:
+                got = self._match_pattern(patterns[0], rec)
+                if got is None:
+                    self._refuse("pattern_mismatch", antecedent_record_ids)
+                    return None
+                for var, val in got.items():
+                    if var in combined_bindings and combined_bindings[var] != val:
+                        self._refuse("inconsistent_binding", antecedent_record_ids)
+                        return None
+                    combined_bindings[var] = val
+        else:
+            combined_bindings = self._match_antecedents(patterns, records)
+            if combined_bindings is None:
                 self._refuse("pattern_mismatch", antecedent_record_ids)
                 return None
 
-            # Enforce consistency across antecedents
-            for var, val in bindings.items():
-                if var in combined_bindings and combined_bindings[var] != val:
-                    self._refuse("inconsistent_binding", antecedent_record_ids)
-                    return None
-                combined_bindings[var] = val
-
-        # Ensure all conclusion variables are bound
-        conc = rule["conclusion"]
-        for p in conc.get("participants", []):
-            if p.startswith("?") and p[1:] not in combined_bindings:
-                self._refuse("unbound_variable", antecedent_record_ids)
-                return None
-
-        participants = [combined_bindings.get(p[1:], p) if p.startswith("?") else p for p in conc.get("participants", [])]
-        relation = conc.get("relation", "unknown")
-        temporal = conc.get("temporal_scope", "current")
+        instantiated = self._instantiate_conclusion(rule["conclusion"], combined_bindings)
+        if instantiated is None:
+            self._refuse("unbound_variable", antecedent_record_ids)
+            return None
+        participants, relation, temporal = instantiated
 
         rid = self._next_record_id()
         derived = RelationalRecord(
@@ -399,8 +479,17 @@ class RelationalEngine:
         record_ids = idx["index"].get(selection_key, [])
         records = [self.records[rid].to_dict() for rid in record_ids if rid in self.records]
         declared = set(idx["declared_population"])
-        covers = objective_population is not None and set(record_ids) >= set(objective_population)
+        covers = (
+            objective_population is not None
+            and bool(objective_population)
+            and set(record_ids) >= set(objective_population)
+            and idx["coverage_evidence"] == "verified"
+        )
         completeness = "complete_under_selection" if idx["coverage_evidence"] == "verified" and record_ids else "incomplete_under_selection"
+        # The complete-scope claim is emitted only when population coverage is evidenced.
+        scope_claim = None
+        if covers:
+            scope_claim = "UNSUPPORTED_WITHIN_DECLARED_COMPLETE_SCOPE"
         result = {
             "index": index_name,
             "selection_key": selection_key,
@@ -410,6 +499,7 @@ class RelationalEngine:
             "declared_population": list(declared),
             "coverage_evidence": idx["coverage_evidence"],
             "population_identity": objective_population,
+            "scope_claim": scope_claim,
         }
         self.trace.append({"event": "retrieval", "seq": self._next_seq(), **result})
         return result
@@ -417,6 +507,10 @@ class RelationalEngine:
     def apply_temporal(self, record_id: str, interval: str, temporal_evidence_id: str) -> Optional[RelationalRecord]:
         if record_id not in self.records or temporal_evidence_id not in self.records:
             self._refuse("missing_record", [record_id, temporal_evidence_id])
+            return None
+        form = interval.split()[0] if interval else ""
+        if form not in ("before", "after", "during"):
+            self._refuse("temporal_form_invalid", [interval])
             return None
         evidence = self.records[temporal_evidence_id]
         if evidence.record_support_status != "supported" or evidence.temporal_scope != interval:
@@ -516,14 +610,14 @@ class RelationalEngine:
             return None
 
         rule = self.conditional_rules[rule_id]
-        pattern = rule["antecedent"]
-        min_antecedents = pattern.get("min_antecedents", 1)
+        patterns = self._antecedent_patterns(rule)
+        min_antecedents = max(len(patterns), patterns[0].get("min_antecedents", 1) if patterns else 1)
         if not antecedent_record_ids or len(antecedent_record_ids) < min_antecedents:
             self._refuse("missing_antecedent", antecedent_record_ids)
             return None
 
-        combined_bindings: Dict[str, str] = {}
         snap_records = list(snap.values())
+        records = []
         for rid in antecedent_record_ids:
             if rid not in snap:
                 self._refuse("missing_record", antecedent_record_ids)
@@ -535,32 +629,24 @@ class RelationalEngine:
             if compute_content_evidence_state(snap_records, rec.content_id) != "supported":
                 self._refuse("antecedent_not_supported", antecedent_record_ids)
                 return None
-            bindings = self._match_pattern(pattern, rec)
-            if bindings is None:
-                self._refuse("pattern_mismatch", antecedent_record_ids)
-                return None
-            for var, val in bindings.items():
-                if var in combined_bindings and combined_bindings[var] != val:
-                    self._refuse("inconsistent_binding", antecedent_record_ids)
-                    return None
-                combined_bindings[var] = val
+            records.append(rec)
 
-        conc = rule["conclusion"]
-        for part in conc.get("participants", []):
-            if part.startswith("?") and part[1:] not in combined_bindings:
-                self._refuse("unbound_variable", antecedent_record_ids)
-                return None
+        combined_bindings = self._match_antecedents(patterns, records)
+        if combined_bindings is None:
+            self._refuse("pattern_mismatch", antecedent_record_ids)
+            return None
+        instantiated = self._instantiate_conclusion(rule["conclusion"], combined_bindings)
+        if instantiated is None:
+            self._refuse("unbound_variable", antecedent_record_ids)
+            return None
+        participants, relation, temporal = instantiated
 
-        participants = [
-            combined_bindings.get(part[1:], part) if part.startswith("?") else part
-            for part in conc.get("participants", [])
-        ]
         rid = self._next_record_id()
         derived = RelationalRecord(
             record_id=rid,
             participants=participants,
-            relation_type=conc.get("relation", "unknown"),
-            temporal_scope=conc.get("temporal_scope", "current"),
+            relation_type=relation,
+            temporal_scope=temporal,
             modality="asserted",
             polarity="positive",
             origin="derived",
@@ -630,6 +716,48 @@ class RelationalEngine:
                 "transferred": list(new_ids),
             }
         )
+
+    def discard_branch(self, name: str):
+        """Discard a hypothetical. The base working layer is not modified."""
+        if name not in self.branches:
+            self._refuse("missing_branch", [name])
+            return
+        base_ids = set(self.records)
+        del self.branches[name]
+        if set(self.records) != base_ids:
+            raise RuntimeError("discard mutated base records")
+        self.trace.append({"event": "branch_discarded", "seq": self._next_seq(), "name": name})
+
+    def propose_remedy(
+        self,
+        required_content_ids: List[str],
+        condition_to_restore: str,
+        dependency_ids: List[str],
+        assumptions: List[str],
+    ) -> Dict[str, Any]:
+        """Propose a justified candidate remedy. Does not claim minimality.
+
+        Reports the four required evidence elements:
+        condition, dependency, assumptions, and whether the objective would be satisfied.
+        """
+        states = {cid: self.content_evidence_state(cid) for cid in required_content_ids}
+        hypothetical = dict(states)
+        hypothetical[condition_to_restore] = "supported"
+        if any(hypothetical.get(cid) in ("explicitly_contradicted", "both") for cid in required_content_ids):
+            would_satisfy = False
+        elif all(hypothetical.get(cid) == "supported" for cid in required_content_ids):
+            would_satisfy = True
+        else:
+            would_satisfy = False
+        result = {
+            "condition": condition_to_restore,
+            "dependency": list(dependency_ids),
+            "assumptions": list(assumptions),
+            "would_satisfy": would_satisfy,
+            "minimality_claimed": False,
+        }
+        self.trace.append({"event": "remedy_proposed", "seq": self._next_seq(), **result})
+        return result
 
     def evaluate_ror_objective(
         self,

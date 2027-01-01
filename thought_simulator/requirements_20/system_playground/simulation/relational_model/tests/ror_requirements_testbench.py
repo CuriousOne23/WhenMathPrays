@@ -215,6 +215,93 @@ class RORRequirementsTestbench(unittest.TestCase):
         result = self.engine.try_compose([r1.record_id, r2.record_id])
         self.assertTrue(result is None or isinstance(result, RelationalRecord))
 
+    def test_ror21_multi_premise_unifies_distinct_patterns(self):
+        c1 = self.engine.add_asserted(["book", "bag"], "containment")
+        c2 = self.engine.add_asserted(["bag", "car"], "containment")
+        self.engine.register_conditional_rule(
+            "trans",
+            [
+                {"relation": "containment", "participants": ["?X", "?Y"]},
+                {"relation": "containment", "participants": ["?Y", "?Z"]},
+            ],
+            {"relation": "containment", "participants": ["?X", "?Z"]},
+        )
+        derived = self.engine.apply_conditional("trans", [c2.record_id, c1.record_id])
+        self.assertIsNotNone(derived)
+        self.assertEqual(derived.participants, ["book", "car"])
+        self.assertEqual(set(derived.support_ids), {c1.record_id, c2.record_id})
+
+    def test_ror22_multi_premise_refuses_unmatched_pattern(self):
+        c1 = self.engine.add_asserted(["book", "bag"], "containment")
+        loc = self.engine.add_asserted(["home"], "location")
+        self.engine.register_conditional_rule(
+            "locrule",
+            [
+                {"relation": "containment", "participants": ["?X", "?Y"]},
+                {"relation": "location", "participants": ["?Y", "?L"]},
+            ],
+            {"relation": "location", "participants": ["?X", "?L"]},
+        )
+        result = self.engine.apply_conditional("locrule", [c1.record_id, loc.record_id])
+        self.assertIsNone(result)
+
+    def test_ror23_conclusion_temporal_from_binding(self):
+        present = self.engine.add_asserted(["book", "car"], "present_in")
+        event = self.engine.add_asserted(["meeting", "office", "15:00"], "event")
+        self.engine.register_conditional_rule(
+            "arrive",
+            [
+                {"relation": "present_in", "participants": ["?item", "?vehicle"]},
+                {"relation": "event", "participants": ["?event_id", "?destination", "?required_time"]},
+            ],
+            {"relation": "location", "participants": ["?item", "?destination"], "temporal_scope": "?required_time"},
+        )
+        derived = self.engine.apply_conditional("arrive", [present.record_id, event.record_id])
+        self.assertIsNotNone(derived)
+        self.assertEqual(derived.participants, ["book", "office"])
+        self.assertEqual(derived.temporal_scope, "15:00")
+
+    def test_ror24_temporal_form_required(self):
+        base = self.engine.add_asserted(["item"], "loc")
+        evidence = self.engine.add_asserted(["item"], "loc", temporal_scope="at 15:00")
+        result = self.engine.apply_temporal(base.record_id, "at 15:00", evidence.record_id)
+        self.assertIsNone(result)
+
+    def test_ror25_discard_leaves_base_unchanged(self):
+        rec = self.engine.add_asserted(["a", "b"], "rel")
+        self.engine.open_branch("gone", [])
+        self.engine.branch_withdraw("gone", rec.record_id)
+        base_status = self.engine.records[rec.record_id].record_support_status
+        self.engine.discard_branch("gone")
+        self.assertNotIn("gone", self.engine.branches)
+        self.assertEqual(self.engine.records[rec.record_id].record_support_status, base_status)
+        self.assertTrue(any(e.get("event") == "branch_discarded" for e in self.engine.trace))
+
+    def test_ror26_remedy_reports_four_elements_without_minimality(self):
+        missing = self.engine.add_asserted(["task", "agent"], "assigned", evidence_polarity="contradictory")
+        self.engine.withdraw(missing.record_id)
+        result = self.engine.propose_remedy(
+            [missing.content_id],
+            missing.content_id,
+            [missing.record_id],
+            ["restore assignment"],
+        )
+        self.assertEqual(result["condition"], missing.content_id)
+        self.assertEqual(result["dependency"], [missing.record_id])
+        self.assertEqual(result["assumptions"], ["restore assignment"])
+        self.assertIn("would_satisfy", result)
+        self.assertFalse(result["minimality_claimed"])
+        self.assertTrue(any(e.get("event") == "remedy_proposed" for e in self.engine.trace))
+
+    def test_ror27_scope_claim_requires_population_coverage(self):
+        self.engine.add_asserted(["a", "b"], "rel")
+        self.engine.register_index("by_type4", lambda r: r.relation_type, coverage_evidence="verified")
+        incomplete = self.engine.retrieve("by_type4", "rel", objective_population=["not-present"])
+        self.assertFalse(incomplete["covers_objective_population"])
+        self.assertIsNone(incomplete.get("scope_claim"))
+        covered = self.engine.retrieve("by_type4", "rel", objective_population=[])
+        self.assertFalse(covered["covers_objective_population"])
+
 
 class FaultInjectionTests(unittest.TestCase):
     """Mandatory Stage A checks. These must fail against the current single-antecedent engine."""
