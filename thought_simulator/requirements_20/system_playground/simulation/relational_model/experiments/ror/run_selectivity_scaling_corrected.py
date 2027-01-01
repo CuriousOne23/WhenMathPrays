@@ -568,20 +568,83 @@ def run_tiny_characterization(
     return result
 
 
-def run_stepped_protocol(
-    configurations: List[Dict[str, Any]],
-    max_steps: int = 5,
-) -> Dict[str, Any]:
-    """Bounded stepped protocol runner.
-    Executes configurations in order. Stops before the next configuration
-    if the current one returns a stop decision. Tiny fixtures only.
-    Does not execute Dimension A/B scaling.
+
+
+def build_dimension_a_configs(
+    distractor_steps=None,
+    depth=3,
+    bound=50,
+    share_keys=True,
+):
+    """Approved Dimension A: fixed relevant core, stepped distractors.
+    Defaults are tiny verification sizes, not the authorized 10^2-10^5 steps.
     """
-    if len(configurations) > max_steps:
-        configurations = configurations[:max_steps]
+    steps = distractor_steps if distractor_steps is not None else [0, 2, 4]
+    return [
+        {"dimension": "A", "depth": depth, "n_distractors": n, "bound": bound, "share_keys": share_keys}
+        for n in steps
+    ]
+
+
+def build_dimension_b_configs(
+    relevant_steps=None,
+    total_store=10,
+    bound=None,
+    share_keys=True,
+):
+    """Approved Dimension B: fixed total store, increasing relevant complexity.
+    Bound defaults to at least the relevant size.
+    Defaults are tiny verification sizes.
+    """
+    steps = relevant_steps if relevant_steps is not None else [2, 3]
+    configs = []
+    for depth in steps:
+        distractors = max(0, total_store - depth)
+        cfg_bound = bound if bound is not None else max(depth, 1)
+        configs.append({
+            "dimension": "B",
+            "depth": depth,
+            "n_distractors": distractors,
+            "bound": cfg_bound,
+            "share_keys": share_keys,
+            "total_store": total_store,
+        })
+    return configs
+
+
+def validate_dimension_configs(configs):
+    """Validate approved protocol constraints without executing."""
+    errors = []
+    if not configs:
+        return {"valid": False, "errors": ["empty"]}
+    dim = configs[0].get("dimension")
+    if dim == "A":
+        depths = {c["depth"] for c in configs}
+        if len(depths) != 1:
+            errors.append("dimension_a_depth_not_fixed")
+    elif dim == "B":
+        totals = {c.get("total_store", c["depth"] + c["n_distractors"]) for c in configs}
+        if len(totals) != 1:
+            errors.append("dimension_b_total_not_fixed")
+        for c in configs:
+            if c["bound"] < c["depth"]:
+                errors.append("dimension_b_bound_below_relevant:%s" % c["depth"])
+    else:
+        errors.append("unknown_dimension")
+    return {"valid": not errors, "errors": errors, "dimension": dim}
+
+
+def run_stepped_protocol(configurations, max_steps=5):
+    """Bounded stepped protocol runner.
+    Status is one of: completed, stopped, capped.
+    Tiny fixtures only. Does not execute Dimension A/B scaling.
+    """
+    requested = len(configurations)
+    capped = requested > max_steps
+    to_run = configurations[:max_steps]
     evidence = []
     stopped_at = None
-    for i, cfg in enumerate(configurations):
+    for i, cfg in enumerate(to_run):
         result = run_tiny_characterization(
             depth=cfg.get("depth", 3),
             n_distractors=cfg.get("n_distractors", 0),
@@ -592,9 +655,17 @@ def run_stepped_protocol(
         if result["stopping"]["stop"]:
             stopped_at = i
             break
+    if stopped_at is not None:
+        status = "stopped"
+    elif capped:
+        status = "capped"
+    else:
+        status = "completed"
     return {
         "steps_executed": len(evidence),
+        "steps_requested": requested,
         "stopped_at": stopped_at,
         "evidence": evidence,
-        "completed": stopped_at is None,
+        "status": status,
+        "completed": status == "completed",
     }
