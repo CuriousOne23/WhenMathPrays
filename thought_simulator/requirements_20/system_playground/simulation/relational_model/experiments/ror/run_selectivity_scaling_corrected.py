@@ -388,9 +388,35 @@ def assertion_only_control(fixture: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def store_is_mutated(before_ids: Set[str], after_ids: Set[str]) -> bool:
-    """Actual integrity check: prepared-store record set must be unchanged."""
-    return before_ids != after_ids
+def store_snapshot(store: PreparedStore) -> Dict[str, Any]:
+    """Capture record ids, content signatures, and index state for immutability checks."""
+    content = {}
+    for rid, rec in store._records.items():
+        content[rid] = (tuple(rec.participants), rec.relation_type, tuple(rec.support_ids))
+    indexes = {}
+    for name, payload in getattr(store, "_indexes", {}).items():
+        # PreparedStore stores {"index": {key: [ids]}, ...}
+        inner = payload.get("index", payload) if isinstance(payload, dict) else payload
+        snap = {}
+        if isinstance(inner, dict):
+            for k, v in inner.items():
+                if isinstance(v, list):
+                    snap[k] = tuple(v)
+                else:
+                    snap[k] = (str(v),)
+        indexes[name] = snap
+    return {"ids": set(content.keys()), "content": content, "indexes": indexes}
+
+
+def store_is_mutated(before: Dict[str, Any], after: Dict[str, Any]) -> bool:
+    """Detect additions, removals, content changes, and index changes."""
+    if before["ids"] != after["ids"]:
+        return True
+    if before["content"] != after["content"]:
+        return True
+    if before["indexes"] != after["indexes"]:
+        return True
+    return False
 
 
 def evaluate_stopping_conditions(
@@ -415,11 +441,20 @@ def evaluate_stopping_conditions(
 
 
 def record_evidence(config: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, Any]:
-    """Structured evidence record. Does not write to disk in verification mode."""
+    """Structured evidence record. Does not write to disk in verification mode.
+    Support counting: per-hop records_used is hop-local unique supports introduced
+    in that hop; aggregate records_used is the global unique set across all hops.
+    Per-hop values are not necessarily additive.
+    """
     return {
         "config": config,
         "counts": result.get("counts"),
         "per_hop": result.get("per_hop"),
+        "support_counting": {
+            "per_hop": "hop-local unique supports introduced in that hop",
+            "aggregate": "global unique supports across all hops",
+            "additive": False,
+        },
         "truncated": result.get("truncated"),
         "hops": result.get("hops"),
         "oracle_passed": result.get("oracle", {}).get("oracle_passed"),
@@ -444,28 +479,15 @@ def run_tiny_characterization(
     store.build_index("by_participant", lambda r: r.participants[0] if r.participants else "")
     offline_s = time.perf_counter() - t_offline
 
-    before_ids = set(store._records.keys())
+    before = store_snapshot(store)
     walk = selective_walk_with_derivation(
         fix["engine"], store,
         fix["objective_participants"], fix["objective_relation"],
         retrieval_bound=bound,
     )
-    after_ids = set(store._records.keys())
-    store_mutated = store_is_mutated(before_ids, after_ids)
+    after = store_snapshot(store)
+    store_mutated = store_is_mutated(before, after)
     oracle_result = check_oracle(fix["engine"], fix["oracle"], walk)
-
-    # Isolated non-selective
-    fix_ns = build_chain_fixture(depth=depth, n_distractors=n_distractors, share_keys=share_keys)
-    store_ns = PreparedStore()
-    store_ns.publish(list(fix_ns["engine"].records.values()))
-    ns = nonselective_control(
-        fix_ns["engine"], store_ns,
-        fix_ns["objective_participants"], fix_ns["objective_relation"],
-    )
-    ao = assertion_only_control(fix)
-
-    current, peak = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
 
     stopping = evaluate_stopping_conditions(
         store_size=len(store._records),
@@ -475,7 +497,7 @@ def run_tiny_characterization(
         oracle_passed=oracle_result["oracle_passed"],
         store_mutated=store_mutated,
     )
-    # Enforce: if stop is set, do not proceed to controls (protocol path)
+    # Enforce: decide stop BEFORE any control execution
     if stopping["stop"]:
         current, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
@@ -489,6 +511,7 @@ def run_tiny_characterization(
             "oracle": oracle_result,
             "nonselective_control": None,
             "assertion_only_control": None,
+            "controls_invoked": False,
             "timings": {
                 "offline_s": offline_s,
                 "retrieval_s": walk["timings"]["retrieval_s"],
@@ -505,6 +528,18 @@ def run_tiny_characterization(
             result,
         )
         return result
+
+    # Controls run only if stop was not triggered
+    fix_ns = build_chain_fixture(depth=depth, n_distractors=n_distractors, share_keys=share_keys)
+    store_ns = PreparedStore()
+    store_ns.publish(list(fix_ns["engine"].records.values()))
+    ns = nonselective_control(
+        fix_ns["engine"], store_ns,
+        fix_ns["objective_participants"], fix_ns["objective_relation"],
+    )
+    ao = assertion_only_control(fix)
+    current, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
     result = {
         "counts": walk["counts"],
         "per_hop": walk["per_hop"],
@@ -515,6 +550,7 @@ def run_tiny_characterization(
         "oracle": oracle_result,
         "nonselective_control": ns,
         "assertion_only_control": ao,
+        "controls_invoked": True,
         "timings": {
             "offline_s": offline_s,
             "retrieval_s": walk["timings"]["retrieval_s"],
