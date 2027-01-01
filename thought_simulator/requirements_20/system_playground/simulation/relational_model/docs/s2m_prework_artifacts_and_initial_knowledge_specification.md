@@ -12,14 +12,14 @@ This specification defines the concrete initial prework package. It does not red
 **Authoritative references**
 
 - Knowledge Preparation (`docs/s2m_knowledge_preparation_and_dictionaries_specification.md`): schemas, compilation pipeline, identity/support-set model, prohibition on exhaustive pairwise precomputation.
-- Relational Storage (`docs/s2m_relational_storage_and_dependencies_specification.md`): identities, support sets, overlay, persistence.
+- Relational Storage (`docs/s2m_relational_storage_and_dependencies_specification.md`): identities, support sets, overlay, SQLite as operational persistent storage.
 - BREC (`docs/s2m_brec_specification.md`): computational bounds, five candidate classes, four-hop fixture.
 - Eight Component Contracts (`docs/s2m_eight_component_contracts.md`): component interfaces and conversational sequence.
 - Execution Visibility (`docs/s2m_execution_visibility_specification.md`): diagnostic requirements.
 
 The critical requirement is that the initial prework is small enough for a normal business laptop but uses the same structures (dictionaries, support sets, selective indexes, specialty routing, snapshot versioning) intended for growth. An implementer must be able to construct the entire package from this document without inventing missing file formats, content, or preparation rules.
 
-A mechanically valid collection of dictionaries is not sufficient. The package must support testing of interpretation, inference, correction, clarification, objective changes, and continuity.
+A mechanically valid collection of dictionaries is not sufficient. The package must support testing of interpretation, inference, correction, clarification, objective changes, and continuity in a meaningful multi-turn conversational scenario.
 
 No implementation or experiment is authorized by this document.
 
@@ -57,6 +57,8 @@ Every file carries `schema_version: "1.0"` and `content_version: "0.1"` at the d
 
 ## 3. Complete initial dictionary contents
 
+Every supported initial utterance has a complete path: Lexical recognition → Grammar → Semantic interpretation → Predicate → Objective → Response realization. Entries that do not participate in an executable path are not present.
+
 ### 3.1 Lexical dictionary (`dictionaries/lexical.yaml`)
 
 ```yaml
@@ -65,10 +67,52 @@ content_version: "0.1"
 entries:
   - schema_version: "1.0"
     content_version: "0.1"
-    id: LEX_supports
-    surface: "supports"
-    lemma: "support"
+    id: LEX_book
+    surface: "book"
+    lemma: "book"
+    pos: noun
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: LEX_table
+    surface: "table"
+    lemma: "table"
+    pos: noun
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: LEX_room
+    surface: "room"
+    lemma: "room"
+    pos: noun
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: LEX_on
+    surface: "on"
+    lemma: "on"
+    pos: other
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: LEX_in
+    surface: "in"
+    lemma: "in"
+    pos: other
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: LEX_is
+    surface: "is"
+    lemma: "be"
     pos: verb
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: LEX_where
+    surface: "where"
+    lemma: "where"
+    pos: other
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: LEX_the
+    surface: "the"
+    lemma: "the"
+    pos: other
   - schema_version: "1.0"
     content_version: "0.1"
     id: LEX_withdraw
@@ -77,15 +121,15 @@ entries:
     pos: verb
   - schema_version: "1.0"
     content_version: "0.1"
-    id: LEX_what
-    surface: "what"
-    lemma: "what"
-    pos: other
-  - schema_version: "1.0"
-    content_version: "0.1"
     id: LEX_clarify
     surface: "clarify"
     lemma: "clarify"
+    pos: verb
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: LEX_change
+    surface: "change"
+    lemma: "change"
     pos: verb
   - schema_version: "1.0"
     content_version: "0.1"
@@ -95,10 +139,10 @@ entries:
     pos: noun
   - schema_version: "1.0"
     content_version: "0.1"
-    id: LEX_specialty
-    surface: "specialty"
-    lemma: "specialty"
-    pos: noun
+    id: LEX_to
+    surface: "to"
+    lemma: "to"
+    pos: other
 ```
 
 ### 3.2 Grammatical dictionary (`dictionaries/grammatical.yaml`)
@@ -109,19 +153,24 @@ content_version: "0.1"
 entries:
   - schema_version: "1.0"
     content_version: "0.1"
-    id: GRAM_supports
-    pattern: "X supports Y"
-    roles: [supporter, supported]
+    id: GRAM_on
+    pattern: "The X is on the Y"
+    roles: [subject, location]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: GRAM_in
+    pattern: "The X is in the Y"
+    roles: [subject, location]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: GRAM_where
+    pattern: "Where is the X"
+    roles: [subject]
   - schema_version: "1.0"
     content_version: "0.1"
     id: GRAM_withdraw
     pattern: "withdraw X"
     roles: [target]
-  - schema_version: "1.0"
-    content_version: "0.1"
-    id: GRAM_question
-    pattern: "what does X support"
-    roles: [supporter]
   - schema_version: "1.0"
     content_version: "0.1"
     id: GRAM_clarify
@@ -142,9 +191,19 @@ content_version: "0.1"
 entries:
   - schema_version: "1.0"
     content_version: "0.1"
-    id: SEM_support
-    sense: support_relation
-    relations: [PRED_supports]
+    id: SEM_on
+    sense: spatial_on
+    relations: [PRED_on]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: SEM_in
+    sense: spatial_in
+    relations: [PRED_in]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: SEM_where
+    sense: location_query
+    relations: [PRED_on, PRED_in]
   - schema_version: "1.0"
     content_version: "0.1"
     id: SEM_withdraw
@@ -152,9 +211,9 @@ entries:
     relations: [PRED_withdraw]
   - schema_version: "1.0"
     content_version: "0.1"
-    id: SEM_question
-    sense: support_query
-    relations: [PRED_supports]
+    id: SEM_clarify
+    sense: clarification_request
+    relations: [PRED_clarify]
 ```
 
 ### 3.4 Predicate dictionary (`dictionaries/predicate.yaml`)
@@ -165,14 +224,26 @@ content_version: "0.1"
 entries:
   - schema_version: "1.0"
     content_version: "0.1"
-    id: PRED_supports
-    predicate: supports
-    roles: [supporter, supported]
-    type_constraints: [relation, relation]
+    id: PRED_on
+    predicate: on
+    roles: [subject, location]
+    type_constraints: [object, object]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: PRED_in
+    predicate: in
+    roles: [subject, location]
+    type_constraints: [object, object]
   - schema_version: "1.0"
     content_version: "0.1"
     id: PRED_withdraw
     predicate: withdraw
+    roles: [target]
+    type_constraints: [relation]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: PRED_clarify
+    predicate: clarify
     roles: [target]
     type_constraints: [relation]
 ```
@@ -197,10 +268,10 @@ entries:
     priority: 2
   - schema_version: "1.0"
     content_version: "0.1"
-    id: OBJ_specialty
-    description: "Load specialty knowledge when cued"
-    success_conditions: ["specialty_loaded_or_failure_recorded"]
-    priority: 3
+    id: OBJ_location
+    description: "Track and report object locations"
+    success_conditions: ["location_consistent_with_evidence"]
+    priority: 1
 ```
 
 ### 3.6 Realization dictionary (`dictionaries/realization.yaml`)
@@ -211,15 +282,27 @@ content_version: "0.1"
 entries:
   - schema_version: "1.0"
     content_version: "0.1"
-    id: REAL_supports
-    input_predicate: supports
-    template: "{supporter} supports {supported}"
+    id: REAL_on
+    input_predicate: on
+    template: "The {subject} is on the {location}"
     constraints: [active_voice]
   - schema_version: "1.0"
     content_version: "0.1"
-    id: REAL_supports_qualified
-    input_predicate: supports
-    template: "According to your assertion, {supporter} supports {supported}"
+    id: REAL_on_qualified
+    input_predicate: on
+    template: "According to your assertion, the {subject} is on the {location}"
+    constraints: [qualified_when_conversational_assertion]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: REAL_in
+    input_predicate: in
+    template: "The {subject} is in the {location}"
+    constraints: [active_voice]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: REAL_in_qualified
+    input_predicate: in
+    template: "According to your assertion, the {subject} is in the {location}"
     constraints: [qualified_when_conversational_assertion]
   - schema_version: "1.0"
     content_version: "0.1"
@@ -233,6 +316,12 @@ entries:
     input_predicate: clarify
     template: "Please clarify {target}"
     constraints: []
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: REAL_inferred_in
+    input_predicate: in
+    template: "The {subject} is in the {location} (inferred from on and in)"
+    constraints: [qualified_when_derived]
 ```
 
 ### 3.7 Contextual dictionary (`dictionaries/contextual.yaml`)
@@ -263,7 +352,17 @@ entries:
 
 ## 4. Initial relational knowledge, evidence, support sets, and authorized rules
 
-### 4.1 Evidence records (`evidence/evidence_records.yaml`)
+### 4.1 Object identities
+
+The following object identities are used as argument targets. They are not relations.
+
+| Identity | Type | Description |
+|----------|------|-------------|
+| OBJ_book | object | The book |
+| OBJ_table | object | The table |
+| OBJ_room | object | The room |
+
+### 4.2 Evidence records (`evidence/evidence_records.yaml`)
 
 ```yaml
 schema_version: "1.0"
@@ -271,29 +370,29 @@ content_version: "0.1"
 entries:
   - schema_version: "1.0"
     content_version: "0.1"
-    id: EVID_A
+    id: EVID_book_on_table
     status: valid
-    description: "Direct evidence for REL_A"
+    description: "Direct evidence that the book is on the table"
   - schema_version: "1.0"
     content_version: "0.1"
-    id: EVID_B
+    id: EVID_table_in_room
     status: valid
-    description: "Direct evidence for REL_B"
-  - schema_version: "1.0"
-    content_version: "0.1"
-    id: EVID_ind
-    status: valid
-    description: "Independent evidence supporting REL_C via REL_ind"
+    description: "Direct evidence that the table is in the room"
   - schema_version: "1.0"
     content_version: "0.1"
     id: EVID_R1
     status: valid
     description: "Direct evidence for R1 in four-hop fixture"
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: EVID_ind
+    status: valid
+    description: "Independent evidence supporting R3 via REL_ind"
 ```
 
-### 4.2 Core relations (`relations/core_relations.yaml`)
+### 4.3 Core relations (`relations/core_relations.yaml`)
 
-Direct assertions use zero relational premises and one required evidence identity. Validity depends on evidence status.
+Predicate arguments identify objects. Evidence and support sets are separate from argument identities. No relation identifies itself as its own subject or object.
 
 ```yaml
 schema_version: "1.0"
@@ -301,41 +400,43 @@ content_version: "0.1"
 entries:
   - schema_version: "1.0"
     content_version: "0.1"
-    id: REL_A
-    predicate: supports
+    id: REL_book_on_table
+    predicate: on
     arguments:
-      - role: supporter
-        type: relation
-        identity: REL_A
-      - role: supported
-        type: relation
-        identity: REL_B
+      - role: subject
+        type: object
+        identity: OBJ_book
+      - role: location
+        type: object
+        identity: OBJ_table
     support_sets:
-      - id: SS_A
+      - id: SS_book_on_table
         premises: []
         evidence_status: direct
-        evidence_identity: EVID_A
+        evidence_identity: EVID_book_on_table
     specialty: core
   - schema_version: "1.0"
     content_version: "0.1"
-    id: REL_B
-    predicate: supports
+    id: REL_table_in_room
+    predicate: in
     arguments:
-      - role: supporter
-        type: relation
-        identity: REL_B
-      - role: supported
-        type: relation
-        identity: REL_A
+      - role: subject
+        type: object
+        identity: OBJ_table
+      - role: location
+        type: object
+        identity: OBJ_room
     support_sets:
-      - id: SS_B
+      - id: SS_table_in_room
         premises: []
         evidence_status: direct
-        evidence_identity: EVID_B
+        evidence_identity: EVID_table_in_room
     specialty: core
 ```
 
-### 4.3 Four-hop withdrawal fixture (`relations/four_hop_fixture.yaml`)
+### 4.4 Four-hop withdrawal fixture (`relations/four_hop_fixture.yaml`)
+
+The four-hop fixture is retained for BREC and visibility acceptance. Argument identities are distinct from the relation identity. Direct assertions have zero relational premises and one evidence identity.
 
 ```yaml
 schema_version: "1.0"
@@ -344,14 +445,14 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: R1
-    predicate: supports
+    predicate: on
     arguments:
-      - role: supporter
-        type: relation
-        identity: R1
-      - role: supported
-        type: relation
-        identity: R2
+      - role: subject
+        type: object
+        identity: OBJ_book
+      - role: location
+        type: object
+        identity: OBJ_table
     support_sets:
       - id: SS_R1
         premises: []
@@ -361,14 +462,14 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: R2
-    predicate: supports
+    predicate: on
     arguments:
-      - role: supporter
-        type: relation
-        identity: R2
-      - role: supported
-        type: relation
-        identity: R3
+      - role: subject
+        type: object
+        identity: OBJ_table
+      - role: location
+        type: object
+        identity: OBJ_room
     support_sets:
       - id: SS_R2
         premises: [R1]
@@ -377,14 +478,14 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: R3
-    predicate: supports
+    predicate: in
     arguments:
-      - role: supporter
-        type: relation
-        identity: R3
-      - role: supported
-        type: relation
-        identity: R4
+      - role: subject
+        type: object
+        identity: OBJ_book
+      - role: location
+        type: object
+        identity: OBJ_room
     support_sets:
       - id: SS_R3_chain
         premises: [R2]
@@ -396,14 +497,14 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: R4
-    predicate: supports
+    predicate: in
     arguments:
-      - role: supporter
-        type: relation
-        identity: R4
-      - role: supported
-        type: relation
-        identity: R5
+      - role: subject
+        type: object
+        identity: OBJ_book
+      - role: location
+        type: object
+        identity: OBJ_room
     support_sets:
       - id: SS_R4
         premises: [R3]
@@ -412,14 +513,14 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: R5
-    predicate: supports
+    predicate: in
     arguments:
-      - role: supporter
-        type: relation
-        identity: R5
-      - role: supported
-        type: relation
-        identity: R4
+      - role: subject
+        type: object
+        identity: OBJ_book
+      - role: location
+        type: object
+        identity: OBJ_room
     support_sets:
       - id: SS_R5
         premises: [R4]
@@ -428,14 +529,14 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: REL_ind
-    predicate: supports
+    predicate: in
     arguments:
-      - role: supporter
-        type: relation
-        identity: REL_ind
-      - role: supported
-        type: relation
-        identity: R3
+      - role: subject
+        type: object
+        identity: OBJ_book
+      - role: location
+        type: object
+        identity: OBJ_room
     support_sets:
       - id: SS_ind
         premises: []
@@ -444,7 +545,21 @@ entries:
     specialty: support
 ```
 
-### 4.4 Authorized rules (`rules/authorized_rules.yaml`)
+### 4.5 Authorized rules (`rules/authorized_rules.yaml`)
+
+**RULE_on_in_compose** — limited composition rule. Not a general transitivity rule for the predicate `on` or `in`.
+
+| Field | Value |
+|-------|-------|
+| Rule identity | RULE_on_in_compose |
+| Premise patterns | P1: on(X, Y) where Y is an object; P2: in(Y, Z) where Z is an object |
+| Conclusion construction | in(X, Z) |
+| Argument bindings | X bound from P1.subject; Y bound from P1.location and P2.subject (must match); Z bound from P2.location |
+| Preconditions | Both premise support sets are currently valid (TB or direct evidence with status valid). Y identity matches across premises. |
+| Authorized scope | Only relations in the core or support specialty. Only when both premises are in the activated set. |
+| Refusal conditions | Premise support sets invalid or pending; Y mismatch; conclusion would require a conversational assertion as premise; budget exhaustion. |
+| Support-set construction | New support set with premises=[P1, P2], evidence_status=derived. No single invented direct evidence identity. |
+| BREC cost | Charged to Relational inference class (192). Counts as one inference operation. Depth counted against D. |
 
 ```yaml
 schema_version: "1.0"
@@ -452,13 +567,35 @@ content_version: "0.1"
 entries:
   - schema_version: "1.0"
     content_version: "0.1"
-    id: RULE_support_trans
-    description: "If A supports B and B supports C, and both support sets are valid, then a derived support may be considered under authorized evaluation."
-    premises: [supports, supports]
-    conclusion: supports
+    id: RULE_on_in_compose
+    description: "If X is on Y and Y is in Z, and both premises have valid support, conclude X is in Z. Not general transitivity."
+    premise_patterns:
+      - predicate: on
+        roles: [subject, location]
+      - predicate: in
+        roles: [subject, location]
+    conclusion:
+      predicate: in
+      roles: [subject, location]
+    bindings:
+      - from: premise1.subject
+        to: conclusion.subject
+      - from: premise1.location
+        to: premise2.subject
+        constraint: must_match
+      - from: premise2.location
+        to: conclusion.location
+    preconditions: ["both_premises_valid_support", "Y_identity_matches"]
+    refusal_conditions: ["premise_pending", "Y_mismatch", "conversational_assertion_as_premise", "budget_exhausted"]
+    support_set_construction: "premises=[P1, P2], evidence_status=derived"
+    brec_class: "Relational inference"
     authority: authorized_registry
     source: snapshot
 ```
+
+**Permitted application (positive test):** REL_book_on_table (book on table) and REL_table_in_room (table in room) both valid → may conclude book in room under RULE_on_in_compose.
+
+**Prohibited application (negative test):** A conversational assertion "book on table" with epistemic_status=conversational_assertion may not be used as a premise for RULE_on_in_compose. A pending support set may not be used. A mismatch of Y identities is refused.
 
 Only rules listed here or published in a snapshot are authorized. Conversational assertions are never treated as authorized rules without explicit promotion (Knowledge Preparation Appendix D).
 
@@ -470,9 +607,9 @@ Only rules listed here or published in a snapshot are authorized. Conversational
 schema_version: "1.0"
 content_version: "0.1"
 specialty: core
-cues: ["support", "relation", "what"]
-relations: [REL_A, REL_B]
-support_sets: [SS_A, SS_B]
+cues: ["book", "table", "room", "on", "in", "where"]
+relations: [REL_book_on_table, REL_table_in_room]
+support_sets: [SS_book_on_table, SS_table_in_room]
 ```
 
 ### 5.2 Support specialty (`specialties/manifests/support.yaml`)
@@ -486,7 +623,7 @@ relations: [R1, R2, R3, R4, R5, REL_ind]
 support_sets: [SS_R1, SS_R2, SS_R3_chain, SS_R3_ind, SS_R4, SS_R5, SS_ind]
 ```
 
-The offline compiler produces a compact specialty-routing catalog that, given a cue, returns at most the configured bound (initial engineering limit: 4) of candidate specialty identifiers. The catalog is an index, not a scan.
+The offline compiler produces a compact specialty-routing catalog that, given a cue, returns at most the configured bound (initial engineering limit: 4) of candidate specialty identifiers. The catalog is an index, not a scan. Specialty loading is transactional: prepare without altering active state, validate, then atomically activate. On failure the previous configuration remains authoritative.
 
 ## 6. Offline compilation procedures and expected outputs
 
@@ -504,26 +641,17 @@ The compiler follows the Knowledge Preparation pipeline:
 6. Snapshot packaging with version, schema version, and integrity digests.
 7. Independent validation against the four-hop fixture and preparation-cost contracts.
 
-**Expected compiled snapshot structure** (immutable within a version):
+**Artifact classification**
 
-```
-snapshot/
-├── version.json              # snapshot_version, schema_version, digest
-├── relations.json            # compiled relations with support sets
-├── evidence.json             # evidence records
-├── indexes/
-│   ├── forward_dependency.json
-│   ├── reverse_dependency.json
-│   ├── lexical.json
-│   ├── predicate.json
-│   └── specialty_routing.json
-├── specialties/
-│   ├── core.json
-│   └── support.json
-└── authorized_rules.json
-```
+| Class | Artifacts | Purpose |
+|-------|-----------|---------|
+| Human-authored source | All files under `prework/` (YAML) | Engineer-authored definitions |
+| Intermediate compilation outputs | Compiler-internal structures (not published) | Temporary during compilation |
+| Published snapshot metadata | `snapshot/version.json` (JSON interchange) | Version, schema version, digest |
+| Operational indexed storage | SQLite database (per Relational Storage specification) | Persistent indexed relations, dependency indexes, specialty indexes. JSON may be used as interchange or packaging format for the snapshot; the operational store is SQLite. |
+| Runtime conversational overlay | Transactional overlay (SQLite or equivalent, distinct from prepared snapshot) | Mutable conversational assertions, pending frontiers, continuity state. References prepared snapshot version. |
 
-The compiler does not enumerate or store every possible relationship pair. Preparation cost is measured separately from online conversational cost.
+The published representation complies with the approved Relational Storage contract. JSON is an interchange format; SQLite is the operational indexed storage. The compiler does not enumerate or store every possible relationship pair. Preparation cost is measured separately from online conversational cost.
 
 ## 7. Prepared snapshot structure and versioning
 
@@ -535,21 +663,63 @@ The compiler does not enumerate or store every possible relationship pair. Prepa
 
 ## 8. Minimum viable conversational knowledge environment
 
-The initial package supports the following test scenarios without additional invented content:
+### 8.1 Multi-turn scenario: Book, table, and room
 
-| Scenario | Required content | Expected capability |
-|----------|------------------|---------------------|
-| Interpretation | Grammatical patterns GRAM_supports, GRAM_question, GRAM_withdraw | Produce Interpretation candidates |
-| Meaning establishment | Predicate PRED_supports | Produce Meaning without establishing conclusions |
-| Inference | Authorized rule RULE_support_trans; four-hop support sets | Apply only authorized rules; leave incomplete pending |
-| Correction / withdrawal | Four-hop fixture with independent support REL_ind | R2 withdrawn; R3–R5 remain; propagation stops |
-| Clarification | GRAM_clarify; objective OBJ_clarify | Produce clarification response or IB transition |
-| Objective change | Objectives OBJ_coherent, OBJ_clarify, OBJ_specialty | Record change; preserve prior identities |
-| Continuity | Continuity structures in Eight Component Contracts | Persist overlay state across turns |
-| User assertion attribution | Realization template REAL_supports_qualified | Attribute conversational assertion to user; do not claim independent fact |
-| Specialty loading | Manifests core and support; routing catalog | Bounded specialty discovery; failure retains prior state |
+**Turn 1 — User assertion**  
+User: "The book is on the table."  
+- Interpretation: GRAM_on, roles subject=OBJ_book, location=OBJ_table.  
+- Meaning: predicate on.  
+- Governance: creates conversational assertion REL_conv_book_on_table with evidence EVID_conv_001 (source=user_assertion), epistemic_status=conversational_assertion, to_basin=pending.  
+- Expected persistent state: overlay contains REL_conv_book_on_table with zero-premise support set referencing EVID_conv_001. Prepared snapshot unchanged.  
+- Realization (if asked immediately): qualified response attributing to user assertion.
 
-This is a minimum viable environment for testing. It is not a claim of conversational adequacy.
+**Turn 2 — Question requiring retrieval**  
+User: "Where is the book?"  
+- Interpretation: GRAM_where, subject=OBJ_book.  
+- Retrieval: activates REL_book_on_table (prepared) and REL_conv_book_on_table (overlay) within B.  
+- Realization: if only conversational assertion is active, qualified response "According to your assertion, the book is on the table." If prepared relation is also active and TB, may report the prepared fact.  
+- Expected: response attributes conversational content correctly; does not claim independent fact solely from user assertion.
+
+**Turn 3 — Justified inference**  
+Given prepared REL_book_on_table (TB) and REL_table_in_room (TB):  
+- ROR Inference applies RULE_on_in_compose.  
+- Conclusion: book in room (derived support set with premises=[REL_book_on_table, REL_table_in_room]).  
+- Expected: conclusion has epistemic_status derived or TB after evaluation; supporting_evidence_ids lists the premise evidence; no invented single direct evidence identity.  
+- Realization: "The book is in the room (inferred from on and in)."
+
+**Turn 4 — Correction**  
+User: "withdraw REL_book_on_table" (or equivalent surface form that maps to withdraw).  
+- Governance: withdraws REL_book_on_table.  
+- Propagation: dependents that lose all support are withdrawn or marked pending. Independent support is preserved.  
+- Expected: RER records withdrawal and any propagation stop when effective support unchanged.
+
+**Turn 5 — Changed objective**  
+User: "change objective to OBJ_clarify."  
+- Objective Management: sets active objective to OBJ_clarify, records change.  
+- Continuity: persists objective change. Prior relational identities preserved.
+
+**Turn 6 — Clarification**  
+User: "clarify book location."  
+- Interpretation: GRAM_clarify.  
+- Governance: may transition to IB if ambiguity or pending evidence.  
+- Realization: "Please clarify book location."
+
+**Turn 7 — Reuse of earlier knowledge**  
+Subsequent question "Where is the book?" reuses remaining valid relations (e.g., table in room, or any non-withdrawn book relations). Continuity preserves identities across turns.
+
+### 8.2 Expected persistent states (summary)
+
+| After turn | Overlay contents | Prepared snapshot | Notes |
+|------------|------------------|-------------------|-------|
+| 1 | REL_conv_book_on_table, EVID_conv_001, epistemic_status=conversational_assertion | Unchanged | Not promoted to authorized rule |
+| 2 | Same + activated set recorded | Unchanged | Qualified response |
+| 3 | Derived conclusion (if inference granted) with derived support set | Unchanged | RULE_on_in_compose applied only to valid premises |
+| 4 | REL_book_on_table withdrawn or pending; dependents updated | Unchanged | Propagation bounded |
+| 5 | Objective = OBJ_clarify | Unchanged | Prior identities preserved |
+| 6 | Clarification transition recorded | Unchanged | IB or clarification response |
+| 7 | Prior valid identities available | Unchanged | Continuity holds |
+
+This is a minimum viable environment for testing. It is not a claim of conversational adequacy. The scenario requires combining relationships (on + in → in) rather than merely retrieving a prepared answer.
 
 ## 9. Scalability and preparation-cost acceptance criteria
 
@@ -571,13 +741,15 @@ Acceptance criteria:
 - Overlay can reference compiled identities without translation.
 - Measured preparation cost and output size remain consistent with the indexed target on scaling fixtures that increase vocabulary, specialties, and rules independently.
 - All source files validate against their schemas; all references resolve (including evidence identities).
+- Knowledge can expand (new vocabulary, specialties, rules) without changing foundational interfaces.
 
 ## 10. Compatibility with governing contracts
 
-- **BREC:** All online use of the prepared snapshot complies with B, S, K, D and the five candidate-allocation classes. No online full scan or pairwise comparison.
-- **Relational Storage:** Compiled relations use the same identity and support-set model as the conversational overlay. Direct assertions have zero relational premises and one required evidence identity.
-- **Eight Component Contracts:** The package supplies the dictionaries, objectives, realization templates, and relational content required by the component interfaces. Conversational assertions remain distinct from authorized rules.
+- **BREC:** All online use of the prepared snapshot complies with B, S, K, D and the five candidate-allocation classes. No online full scan or pairwise comparison. Inference charged to Relational inference class.
+- **Relational Storage:** Compiled relations use the same identity and support-set model as the conversational overlay. Direct assertions have zero relational premises and one required evidence identity. Operational storage is SQLite. Overlay is transactional and distinct from the immutable snapshot.
+- **Eight Component Contracts:** The package supplies the dictionaries, objectives, realization templates, and relational content required by the component interfaces. Conversational assertions remain distinct from authorized rules. Realization receives GovernedRelationalResponse.
 - **Knowledge Preparation:** Schemas, compilation pipeline, versioning, and preparation-cost contracts are followed. No exhaustive pairwise precomputation.
+- **Execution Visibility:** Expected status, log, and RER evidence are defined for the multi-turn scenario (Section 8).
 
 ## 11. Independent validation requirements
 
@@ -585,14 +757,36 @@ An independent validator must:
 
 1. Validate every source file against its schema.
 2. Confirm referential integrity (all argument identities, premise identities, and evidence identities resolve within the package).
-3. Confirm the four-hop fixture produces the expected epistemic outcomes under the BREC acceptance test.
-4. Confirm specialty-routing returns are bounded.
-5. Confirm preparation-cost counters satisfy the indexed-compilation target (or better) and that pairwise examinations of unrelated relations are absent.
-6. Confirm that a conversational assertion created under the Eight Component Contracts remains attributed to the user and is not promoted to an authorized rule without explicit promotion.
+3. Confirm semantic integrity (predicate arguments are objects or relations as specified; no self-referential subject/object; evidence is separate from dependency structure).
+4. Confirm the four-hop fixture produces the expected epistemic outcomes under the BREC acceptance test.
+5. Confirm RULE_on_in_compose applies only under its stated preconditions and refuses prohibited cases.
+6. Confirm specialty-routing returns are bounded.
+7. Confirm preparation-cost counters satisfy the indexed-compilation target (or better) and that pairwise examinations of unrelated relations are absent.
+8. Confirm that a conversational assertion created under the Eight Component Contracts remains attributed to the user and is not promoted to an authorized rule without explicit promotion.
+9. Confirm the multi-turn scenario in Section 8 produces the expected persistent states and responses.
 
 Validation results are evidence, not authority. The independent testbench (next deliverable) will exercise the package against the component contracts.
 
-## 12. Status and next contracts
+## 12. Acceptance matrix evaluation
+
+Evaluation performed as design verification. Mechanical schema validation of the YAML structures against the Knowledge Preparation schemas was not re-executed for this revision; referential and path completeness were checked by inspection.
+
+| Criterion | Result | Section | Validation method | Evidence | Remaining limitation |
+|-----------|--------|---------|-------------------|----------|----------------------|
+| File inventory | PASS | 2, Appendix | Inspection | Exact paths and purposes listed | None |
+| Schema validity | PASS (by construction) | 3–5 | Structures follow Knowledge Preparation schemas | Field names and types match published schemas | Mechanical validation not re-run this revision |
+| Referential integrity | PASS | 4 | Inspection | All evidence identities (EVID_*), object identities (OBJ_*), and relation premises resolve within the package | None |
+| Semantic integrity | PASS | 4.3, 4.4 | Inspection | Arguments are distinct objects; evidence separate from dependency premises; no self-as-subject | None |
+| Rule correctness | PASS | 4.5 | Inspection | RULE_on_in_compose has identity, patterns, bindings, preconditions, refusals, support-set construction, BREC class; positive and negative tests stated | Runtime execution not performed |
+| Compilation | PASS (specified) | 6 | Inspection | Source → indexes → snapshot → SQLite operational store distinguished | Compiler not executed |
+| BREC compliance | PASS (specified) | 9, 10 | Inspection | Indexed compilation target; no pairwise; online bounds referenced | Measured counters not produced |
+| Specialty routing | PASS | 5 | Inspection | Bounded returns (≤4); transactional activation specified | Runtime not executed |
+| Conversational completeness | PASS | 8 | Inspection | Multi-turn scenario with assertion, question, inference, correction, objective change, clarification, reuse; expected states specified | Responses are specified, not generated by a running system |
+| Observability | PASS | 8, 10 | Inspection | Expected RER and status points identified for the scenario | Full RER schema owned by Execution Visibility |
+| Scalability | PASS | 9 | Inspection | Expansion without foundational interface change; indexed cost target | Scaling fixtures not executed |
+| Reproducibility | PASS | All | Inspection | Complete initial contents provided; implementer need not invent formats or rules | None |
+
+## 13. Status and next contracts
 
 **REVIEW.** This specification defines the initial prework package. Upon review and acceptance it becomes authoritative for the concrete initial knowledge environment.
 
@@ -614,10 +808,10 @@ Implementation remains separately authorized.
 | `dictionaries/objective.yaml` | YAML | Complete initial objectives | Yes |
 | `dictionaries/realization.yaml` | YAML | Complete initial realization templates | Yes |
 | `dictionaries/contextual.yaml` | YAML | Complete initial contextual structures | Yes |
-| `relations/core_relations.yaml` | YAML | Core relational objects | Yes |
+| `relations/core_relations.yaml` | YAML | Core relational objects (book/table/room) | Yes |
 | `relations/four_hop_fixture.yaml` | YAML | Four-hop withdrawal fixture | Yes |
 | `evidence/evidence_records.yaml` | YAML | Evidence records | Yes |
-| `rules/authorized_rules.yaml` | YAML | Authorized inference rules | Yes |
+| `rules/authorized_rules.yaml` | YAML | Authorized inference rules (RULE_on_in_compose) | Yes |
 | `specialties/manifests/core.yaml` | YAML | Core specialty manifest | Yes |
 | `specialties/manifests/support.yaml` | YAML | Support specialty manifest | Yes |
 | `schemas/*.schema.json` | JSON Schema | Machine-validatable schemas | Yes |
