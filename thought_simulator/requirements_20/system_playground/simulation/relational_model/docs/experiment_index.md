@@ -30,6 +30,7 @@ Preliminary diagnostic (preserved): `experiments/ror/results/ror_selectivity_sca
 | S2M Knowledge Preparation and Dictionaries | REVIEW (design only; no implementation authorized) | Specification: `docs/s2m_knowledge_preparation_and_dictionaries_specification.md` |
 | S2M Eight Component Contracts | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_eight_component_contracts.md` |
 | S2M Prework Artifacts and Initial Knowledge | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_prework_artifacts_and_initial_knowledge_specification.md` |
+| S2M Independent Testbench | REVIEW (design only; no implementation authorized) | Specification: `docs/s2m_independent_testbench_specification.md` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
 
@@ -72,3 +73,7 @@ See [S2M Eight Component Contracts](s2m_eight_component_contracts.md). Status: A
 ### S2M Prework Artifacts and Initial Knowledge
 
 See [S2M Prework Artifacts and Initial Knowledge Specification](s2m_prework_artifacts_and_initial_knowledge_specification.md). Status: APPROVED. Design contract accepted; no implementation authorized. Defines the exact initial prework package. PRED_synth registered as fixture-only with ordinary use prohibited. Overlay-level withdrawal of prepared knowledge defined with explicit authority (user dispute does not silently invalidate prepared knowledge; snapshot remains immutable). Deterministic epistemic outcomes for complete, budget-limited, and failed propagation; derivation provenance separated from epistemic classification. Complete mechanical validation of all initial YAML artifacts and cross-file references PASS (62 entries). Compatible with governing contracts.
+
+### S2M Independent Testbench
+
+See [S2M Independent Testbench Specification](s2m_independent_testbench_specification.md). Status: REVIEW. Design only; no implementation authorized. Defines independent tests for knowledge compilation and referential integrity, seven-turn conversational behavior with deterministic expected states, evidence authority and withdrawal permissions, multi-premise inference and alternative support, BREC computational limits and retrieval coverage, crash recovery and persistent-state integrity, live status/logs/RER accuracy, and scalability without architectural replacement. Requires that user disputes do not automatically become authorized withdrawals and that inference triggers are recorded (no silent insertion). Oracle comparison against actual state and counters is required; internal flags are not sufficient.
