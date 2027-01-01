@@ -1,6 +1,6 @@
 # S2M Independent Testbench Specification
 
-**Status:** REVIEW — design only; no implementation authorized  
+**Status:** APPROVED — design contract accepted; no implementation authorized  
 **Date:** 2027-01-01  
 **Location:** `docs/s2m_independent_testbench_specification.md`  
 **Scope:** Independent testbench that determines whether the first-order S2M machine and its initial knowledge environment actually work. Tests compilation, conversational behavior, evidence authority, inference, BREC compliance, recovery, observability, and scalability. Does not authorize implementation or experimental execution.
@@ -325,7 +325,7 @@ These execution tests are required. They do not reopen the prework architecture.
 
 ## 11. Status and next contracts
 
-**REVIEW.** This specification defines the independent testbench. Upon review and acceptance it becomes authoritative for how S2M is evaluated.
+**APPROVED.** This specification is accepted as a design contract for the independent testbench. It is authoritative for how S2M is evaluated. Implementation and experimental execution remain separately authorized.
 
 Next (not authorized by this document):
 
