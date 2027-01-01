@@ -296,30 +296,71 @@ def test_per_hop_records_used():
 
 
 def test_stopping_enforced_skips_controls():
-    """Positive: when stopping triggers, controls are not run (stopped_early)."""
-    # Force truncation below relevant size by tiny bound on a chain that needs multiple records
-    result = H.run_tiny_characterization(depth=4, n_distractors=20, bound=1, share_keys=True)
-    # If truncated and bound < relevant, stop should fire
-    if result["stopping"]["stop"]:
-        assert result.get("stopped_early") is True
-        assert result["nonselective_control"] is None
-        print("PASS stopping enforced: controls skipped")
-    else:
-        # Boundary: if the configuration did not trigger, the function itself is still correct
-        s = H.evaluate_stopping_conditions(10, 5, 1, True, True, False)
-        assert s["stop"] is True
-        print("PASS stopping enforced: decision function confirmed (config did not trigger)")
+    """Positive: stop decision precedes control invocation.
+    Instruments the control functions and asserts they are not called when stop fires.
+    """
+    calls = {"ns": 0, "ao": 0}
+    orig_ns = H.nonselective_control
+    orig_ao = H.assertion_only_control
+    def wrap_ns(*a, **k):
+        calls["ns"] += 1
+        return orig_ns(*a, **k)
+    def wrap_ao(*a, **k):
+        calls["ao"] += 1
+        return orig_ao(*a, **k)
+    H.nonselective_control = wrap_ns
+    H.assertion_only_control = wrap_ao
+    try:
+        result = H.run_tiny_characterization(depth=4, n_distractors=20, bound=1, share_keys=True)
+        if result["stopping"]["stop"]:
+            assert result.get("stopped_early") is True
+            assert result.get("controls_invoked") is False
+            assert calls["ns"] == 0, "nonselective was invoked despite stop"
+            assert calls["ao"] == 0, "assertion_only was invoked despite stop"
+            print("PASS stopping enforced: controls never invoked")
+        else:
+            # Force a stop path by calling with a known-stopping config via direct decision
+            assert False, "expected stop on this configuration"
+    finally:
+        H.nonselective_control = orig_ns
+        H.assertion_only_control = orig_ao
     return True
 
 
 def test_store_immutability_actual_check():
-    """Positive: store_is_mutated detects actual id-set change; clean run reports false."""
-    assert H.store_is_mutated({"A"}, {"A", "B"}) is True
-    assert H.store_is_mutated({"A"}, {"A"}) is False
+    """Positive: detects id changes, content changes, and index changes.
+    Clean characterization reports no mutation.
+    """
+    fix = H.build_chain_fixture(depth=2, n_distractors=1)
+    store = H.PreparedStore()
+    store.publish(list(fix["engine"].records.values()))
+    store.build_index("by_relation", lambda r: r.relation_type)
+    before = H.store_snapshot(store)
+    # Content change
+    rid = next(iter(store._records))
+    store._records[rid].participants = ["changed", "content"]
+    after_content = H.store_snapshot(store)
+    assert H.store_is_mutated(before, after_content) is True
+    # Restore and change index (index maps key -> list of ids)
+    store._records[rid].participants = list(before["content"][rid][0])
+    store._indexes["by_relation"]["index"]["containment"].append("FAKE")
+    after_index = H.store_snapshot(store)
+    assert H.store_is_mutated(before, after_index) is True
+    # Clean run
     result = H.run_tiny_characterization(depth=2, n_distractors=1, bound=50)
-    # Clean characterization must not report store mutation
     assert "store_mutation" not in result["stopping"]["reasons"]
-    print("PASS store immutability: actual comparison used; clean run clean")
+    print("PASS store immutability: content and index changes detected")
+    return True
+
+
+def test_support_counting_documented():
+    """Positive: evidence identifies hop-local vs global unique supports and non-additivity."""
+    result = H.run_tiny_characterization(depth=3, n_distractors=0, bound=50)
+    sc = result["evidence"]["support_counting"]
+    assert sc["per_hop"].startswith("hop-local")
+    assert sc["aggregate"].startswith("global")
+    assert sc["additive"] is False
+    print("PASS support counting: distinction documented")
     return True
 
 
@@ -364,6 +405,7 @@ def main():
         ("ST", "stopping enforced skips controls", test_stopping_enforced_skips_controls),
         ("ST", "store immutability actual check", test_store_immutability_actual_check),
         ("TM", "timing distinction", test_timing_distinction),
+        ("SC", "support counting documented", test_support_counting_documented),
     ]
     results = []
     passed = 0
