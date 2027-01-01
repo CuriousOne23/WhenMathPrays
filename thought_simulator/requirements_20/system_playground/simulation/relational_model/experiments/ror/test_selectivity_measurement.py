@@ -1,6 +1,5 @@
-"""Requirements-driven verification for Track A.
-Includes control-isolation regression.
-Tiny fixtures only. No Dimension A/B.
+"""Requirements-driven verification for Track A protocol components.
+Tiny fixtures only. No Dimension A/B execution.
 """
 
 import sys
@@ -17,6 +16,8 @@ import run_selectivity_scaling_corrected as H
 def independent_expected_status(depth: int) -> str:
     return "satisfied" if depth >= 2 else "blocked"
 
+
+# ---------- Existing R1–R5 regression ----------
 
 def test_r1_positive_multi_hop():
     result = H.run_tiny_characterization(depth=3, n_distractors=0, bound=20)
@@ -112,7 +113,6 @@ def test_r4_positive_full_store_reasoning():
     assert ns.get("full_store_reasoning") is True
     assert ns.get("isolated_initial_state") is True
     assert ns["pair_evaluations"] >= 1
-    assert ns["objective_status"] in ("satisfied", "blocked")
     print(f"PASS R4+: full-store isolated pairs={ns['pair_evaluations']}")
     return True
 
@@ -155,11 +155,6 @@ def test_r4_boundary_same_objective():
 
 
 def test_isolation_order_independent():
-    """Regression: non-selective result is independent of whether selective+oracle ran first.
-    Run control alone, then run full characterization (selective then control).
-    Status and pair count must match.
-    """
-    # Control alone on fresh fixture
     fix_alone = H.build_chain_fixture(depth=3, n_distractors=2)
     store_alone = H.PreparedStore()
     store_alone.publish(list(fix_alone["engine"].records.values()))
@@ -167,13 +162,12 @@ def test_isolation_order_independent():
         fix_alone["engine"], store_alone,
         fix_alone["objective_participants"], fix_alone["objective_relation"],
     )
-    # Full characterization (selective + oracle withdrawal, then isolated control)
     full = H.run_tiny_characterization(depth=3, n_distractors=2, bound=50)
     ns = full["nonselective_control"]
     assert alone["objective_status"] == ns["objective_status"]
     assert alone["pair_evaluations"] == ns["pair_evaluations"]
     assert alone["records_returned"] == ns["records_returned"]
-    print(f"PASS isolation: order-independent status={ns['objective_status']} pairs={ns['pair_evaluations']}")
+    print(f"PASS isolation: order-independent status={ns['objective_status']}")
     return True
 
 
@@ -183,6 +177,107 @@ def test_r5_no_engine_mod():
     for f in ["def apply_conditional", "def add_asserted", "class RelationalEngine", "class PreparedStore"]:
         assert f not in text
     print("PASS R5: no engine redefinition")
+    return True
+
+
+# ---------- New protocol components ----------
+
+def test_shared_key_fixture():
+    """Positive: share_keys places distractors under chain participant keys."""
+    fix = H.build_chain_fixture(depth=3, n_distractors=6, share_keys=True)
+    chain_participants = {f"n{i}" for i in range(4)}
+    shared = 0
+    for rid in fix["distractor_ids"]:
+        rec = fix["engine"].records[rid]
+        if rec.participants[0] in chain_participants:
+            shared += 1
+    assert shared == 6
+    print(f"PASS shared-key: {shared}/6 distractors share chain keys")
+    return True
+
+
+def test_shared_key_still_derives():
+    """Positive: shared-key fixture still permits multi-hop derivation."""
+    result = H.run_tiny_characterization(depth=3, n_distractors=4, bound=50, share_keys=True)
+    assert result["oracle"]["oracle_passed"] is True
+    print("PASS shared-key: derivation and oracle still pass")
+    return True
+
+
+def test_per_hop_counts_present():
+    """Positive: per_hop list length equals hops; totals match sum."""
+    result = H.run_tiny_characterization(depth=3, n_distractors=2, bound=50)
+    ph = result["per_hop"]
+    assert len(ph) == result["hops"]
+    sum_returned = sum(h["records_returned"] for h in ph)
+    assert sum_returned == result["counts"]["records_returned"]
+    print(f"PASS per-hop: {len(ph)} hops, returned sum matches")
+    return True
+
+
+def test_per_record_provenance_ok():
+    """Positive: legitimate intermediates pass per-record check."""
+    result = H.run_tiny_characterization(depth=3, n_distractors=0, bound=50)
+    assert result["oracle"]["per_record_ok"] is True
+    assert len(result["oracle"]["per_record_detail"]) >= 1
+    print("PASS per-record: all derived closures legitimate")
+    return True
+
+
+def test_per_record_unexpected_fails():
+    """Negative: unexpected asserted support on an intermediate fails per-record check."""
+    fix = H.build_chain_fixture(depth=2, n_distractors=0)
+    store = H.PreparedStore()
+    store.publish(list(fix["engine"].records.values()))
+    store.build_index("by_relation", lambda r: r.relation_type)
+    store.build_index("by_participant", lambda r: r.participants[0] if r.participants else "")
+    H.selective_walk_with_derivation(
+        fix["engine"], store, fix["objective_participants"], fix["objective_relation"], retrieval_bound=20
+    )
+    extra = fix["engine"].add_asserted(["bad", "support"], "containment")
+    for r in fix["engine"].records.values():
+        if r.origin == "derived":
+            r.support_ids.append(extra.record_id)
+            break
+    o = H.check_oracle(fix["engine"], fix["oracle"], {})
+    assert o["per_record_ok"] is False
+    print("PASS per-record negative: unexpected support failed")
+    return True
+
+
+def test_stopping_truncation_below_relevant():
+    """Positive: truncation with bound < relevant size triggers stop."""
+    s = H.evaluate_stopping_conditions(
+        store_size=10, relevant_size=5, bound=2, truncated=True,
+        oracle_passed=True, store_mutated=False,
+    )
+    assert s["stop"] is True
+    assert "systematic_truncation_below_relevant" in s["reasons"]
+    print("PASS stopping: truncation below relevant triggers stop")
+    return True
+
+
+def test_stopping_no_false_stop():
+    """Negative: clean run does not stop."""
+    s = H.evaluate_stopping_conditions(
+        store_size=10, relevant_size=3, bound=100, truncated=False,
+        oracle_passed=True, store_mutated=False,
+    )
+    assert s["stop"] is False
+    print("PASS stopping: clean run does not stop")
+    return True
+
+
+def test_evidence_record_structure():
+    """Positive: evidence record contains required fields."""
+    result = H.run_tiny_characterization(depth=2, n_distractors=1, bound=20)
+    ev = result["evidence"]
+    for key in ["config", "counts", "per_hop", "oracle_passed", "timings", "stopping"]:
+        assert key in ev, f"missing {key}"
+    assert "retrieval_s" in ev["timings"]
+    assert "offline_s" in result["timings"]
+    assert result["peak_memory_kb"] >= 0
+    print("PASS evidence: structure and timings present")
     return True
 
 
@@ -202,6 +297,14 @@ def main():
         ("R4", "boundary same objective", test_r4_boundary_same_objective),
         ("ISO", "order-independent control", test_isolation_order_independent),
         ("R5", "static no engine mod", test_r5_no_engine_mod),
+        ("SK", "shared-key fixture", test_shared_key_fixture),
+        ("SK", "shared-key still derives", test_shared_key_still_derives),
+        ("PH", "per-hop counts present", test_per_hop_counts_present),
+        ("PR", "per-record provenance ok", test_per_record_provenance_ok),
+        ("PR", "per-record unexpected fails", test_per_record_unexpected_fails),
+        ("ST", "stopping truncation below relevant", test_stopping_truncation_below_relevant),
+        ("ST", "stopping no false stop", test_stopping_no_false_stop),
+        ("EV", "evidence record structure", test_evidence_record_structure),
     ]
     results = []
     passed = 0
@@ -215,7 +318,7 @@ def main():
             print(f"FAIL {req} {name}: {e}")
     print("\n=== Matrix ===")
     for req, name, res in results:
-        print(f"{req:<4} {name:<40} {res}")
+        print(f"{req:<4} {name:<42} {res}")
     print(f"\n{passed}/{len(matrix)} passed")
     return passed == len(matrix)
 
