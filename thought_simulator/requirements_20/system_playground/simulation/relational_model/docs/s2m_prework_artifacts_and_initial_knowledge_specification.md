@@ -259,7 +259,17 @@ entries:
     predicate: change_objective
     roles: [objective]
     type_constraints: [objective]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: PRED_synth
+    predicate: "synth"
+    roles: [subject, location]
+    type_constraints: [object, object]
+    fixture_only: true
+    ordinary_use_prohibited: true
 ```
+
+`PRED_synth` is a fixture-only predicate. It is registered so the synthetic four-hop fixture passes predicate-reference validation. It has explicit argument roles. Ordinary conversational use is prohibited: interpretation and realization paths must not produce or consume `synth` in response to user utterances. `RULE_on_in_compose` refuses premises whose predicate is `synth`.
 
 ### 3.5 Objective dictionary (`dictionaries/objective.yaml`)
 
@@ -750,18 +760,22 @@ User: "Where is the book?"
   - REL_conv_book_on_table: conversational_assertion.  
 - Realization: "The book is in the room (inferred from on and in)."
 
-**Turn 4 — Correction (withdraw prepared relation)**  
+**Turn 4 — Overlay-level dispute of prepared knowledge**  
 User: "withdraw REL_book_on_table."  
 - Interpretation path: LEX_withdraw → GRAM_withdraw → SEM_withdraw → PRED_withdraw → REAL_withdrawn.  
-- Governance withdraws prepared REL_book_on_table.  
-- Propagation: REL_book_in_room loses its support from REL_book_on_table. If no other support, it becomes withdrawn or pending. REL_table_in_room remains TB.  
+- **Authority distinction:**  
+  - A user disputing prepared knowledge does not automatically invalidate independently established prepared knowledge.  
+  - A permitted overlay-level withdrawal records an overlay override that suppresses the prepared relation for conversational purposes without modifying the immutable snapshot.  
+  - An authorized change to the prepared knowledge itself requires explicit promotion or a new snapshot (Knowledge Preparation Appendix D); ordinary conversation cannot perform it.  
+- Governance records an overlay override: REL_book_on_table is marked withdrawn in the overlay (effective status for conversation). The prepared snapshot remains immutable and still contains the original TB support.  
+- Propagation (complete, within budget): REL_book_in_room loses all valid support from REL_book_on_table and has no other support → epistemic_status = withdrawn. REL_table_in_room remains TB.  
 - REL_conv_book_on_table (user assertion) remains conversational_assertion and is not automatically withdrawn.  
-- **Epistemic state after turn:**  
-  - REL_book_on_table: withdrawn.  
-  - REL_book_in_room: withdrawn or pending (support lost).  
+- **Epistemic state after turn (complete propagation):**  
+  - REL_book_on_table: withdrawn (overlay override; snapshot unchanged).  
+  - REL_book_in_room: withdrawn (all support lost).  
   - REL_table_in_room: TB.  
-  - REL_conv_book_on_table: conversational_assertion (still active).  
-- Subsequent questions must still distinguish the remaining user assertion from the withdrawn prepared knowledge.
+  - REL_conv_book_on_table: conversational_assertion.  
+- Subsequent questions must distinguish the remaining user assertion from the overlay-withdrawn prepared relation.
 
 **Turn 5 — Changed objective**  
 User: "change objective to OBJ_clarify."  
@@ -783,13 +797,22 @@ Subsequent question "Where is the book?" reuses remaining valid relations (REL_t
 
 | After turn | REL_book_on_table | REL_conv_book_on_table | REL_table_in_room | REL_book_in_room | Objective |
 |------------|-------------------|------------------------|-------------------|------------------|-----------|
-| 1 | TB (prepared) | conversational_assertion | TB | — | OBJ_location or prior |
-| 2 | TB | conversational_assertion | TB | — | unchanged |
-| 3 | TB | conversational_assertion | TB | derived | unchanged |
-| 4 | withdrawn | conversational_assertion | TB | withdrawn/pending | unchanged |
-| 5 | withdrawn | conversational_assertion | TB | withdrawn/pending | OBJ_clarify |
-| 6 | withdrawn | conversational_assertion | TB | withdrawn/pending | OBJ_clarify |
-| 7 | withdrawn | conversational_assertion | TB | withdrawn/pending | OBJ_clarify |
+| 1 | TB (prepared) | conversational_assertion | TB | — | OBJ_location |
+| 2 | TB | conversational_assertion | TB | — | OBJ_location |
+| 3 | TB | conversational_assertion | TB | TB (provenance: derived) | OBJ_location |
+| 4 (complete) | withdrawn (overlay override) | conversational_assertion | TB | withdrawn | OBJ_location |
+| 4 (budget-limited) | withdrawn (overlay override) | conversational_assertion | TB | pending (frontier preserved) | OBJ_location |
+| 4 (failed) | TB (no override committed) | conversational_assertion | TB | TB (provenance: derived) | OBJ_location |
+| 5 | withdrawn (overlay override) | conversational_assertion | TB | withdrawn | OBJ_clarify |
+| 6 | withdrawn (overlay override) | conversational_assertion | TB | withdrawn | OBJ_clarify |
+| 7 | withdrawn (overlay override) | conversational_assertion | TB | withdrawn | OBJ_clarify |
+
+**Deterministic expectations by execution outcome (Turn 4):**  
+- Complete propagation: REL_book_in_room epistemic_status = withdrawn (all valid support lost).  
+- Budget-limited propagation: REL_book_in_room epistemic_status = pending; durable frontier identity recorded; no false claim of withdrawal or support.  
+- Failed propagation: no overlay override committed; REL_book_on_table remains TB; last durable state preserved; failure recorded.  
+
+Derivation provenance (`evidence_status: derived`, `supporting_evidence_ids`) is distinct from epistemic classification (TB, withdrawn, pending, conversational_assertion). A derived conclusion may have epistemic_status TB after successful evaluation, or withdrawn/pending after support loss. They are not interchangeable.
 
 An independent oracle can determine which conclusions remain supported (TB), withdrawn, pending, derived, or merely asserted after every turn.
 
@@ -846,8 +869,8 @@ Mechanical validation of object, evidence, and core relation schemas plus refere
 | Criterion | Result | Section | Validation method | Evidence | Remaining limitation |
 |-----------|--------|---------|-------------------|----------|----------------------|
 | File inventory | PASS | 2, Appendix | Inspection | Exact paths including `objects/object_definitions.yaml` | None |
-| Schema validity | PASS | 4.1, 13 | Mechanical (JSON Schema draft-07) | Object, evidence, and core relation instances validated | Full YAML file load not executed; schemas validated against representative instances |
-| Referential integrity | PASS | 4, 13 | Mechanical | Object identities resolve; evidence identities resolve for prepared relations | Full package scan not executed; core instances checked |
+| Schema validity | PASS | 13 | Mechanical (JSON Schema draft-07) | All 62 entries across dictionaries, objects, evidence, relations, specialties validated | None |
+| Referential integrity | PASS | 13 | Mechanical | All object, evidence, predicate, premise, support-set, and specialty references resolve | None |
 | Semantic integrity | PASS | 4.3, 4.4 | Inspection | Arguments are distinct objects; synthetic fixture uses predicate `synth` and is marked; evidence separate | None |
 | Rule correctness | PASS | 4.5 | Inspection | RULE_on_in_compose fully specified; positive and negative tests; refuses synthetic and conversational premises | Runtime execution not performed |
 | Compilation | PASS (specified) | 6 | Inspection | Source → indexes → snapshot → SQLite operational store distinguished; object loading required | Compiler not executed |
@@ -863,16 +886,20 @@ Mechanical validation of object, evidence, and core relation schemas plus refere
 
 ## 13. Mechanical validation note
 
-An independent mechanical check was executed on 2027-01-01 against the object schema, evidence schema, and core relation schema, plus referential integrity for the prepared book/table/room relations.
+Complete mechanical validation of the initial prework package was executed on 2027-01-01.
 
-Result: **PASS**.
+**Command:** Python 3 with `jsonschema` (Draft7Validator) and `PyYAML`. All YAML artifacts under a temporary `prework/` tree were loaded and validated against their corresponding JSON Schemas. Cross-file referential integrity was checked for objects, evidence, predicates, premises, support sets, and specialty references.
 
-- Object schema is valid JSON Schema draft-07. Instances OBJ_book, OBJ_table, OBJ_room validate.
-- Evidence instances EVID_book_on_table, EVID_table_in_room, EVID_R1, EVID_ind validate.
-- Core relation REL_book_on_table validates; its argument identities resolve to defined objects; its evidence_identity resolves to a defined evidence record.
-- No schema violations. No unresolved references in the checked instances.
+**Result: PASS**
 
-This is design verification of the schemas and representative instances. It is not runtime execution of S2M.
+- Validated entries: 62 (all dictionary entries, objects, evidence, relations, specialty manifests).
+- All schemas valid JSON Schema draft-07.
+- All cross-file references resolve: object identities, evidence identities, predicate references (including `synth`), premise identities, support-set identities, specialty relation and support-set lists.
+- `PRED_synth` is registered with `fixture_only: true` and `ordinary_use_prohibited: true`.
+- YAML boolean coercion for the token `on` was avoided by quoting predicate values; quoted values validate as strings.
+- No schema violations. No unresolved references.
+
+This is design verification of the complete initial artifact package. It is not runtime execution of S2M.
 
 ## 14. Status and next contracts
 
