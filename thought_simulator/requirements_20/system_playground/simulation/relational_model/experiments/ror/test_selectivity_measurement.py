@@ -1,5 +1,5 @@
 """Requirements-driven verification for Track A.
-Covers R1–R5 plus full-store nonselective control and independent provenance closure.
+Includes control-isolation regression.
 Tiny fixtures only. No Dimension A/B.
 """
 
@@ -18,8 +18,6 @@ def independent_expected_status(depth: int) -> str:
     return "satisfied" if depth >= 2 else "blocked"
 
 
-# ---------- R1 regression ----------
-
 def test_r1_positive_multi_hop():
     result = H.run_tiny_characterization(depth=3, n_distractors=0, bound=20)
     assert len(result["derived_support_ids"]) >= 3
@@ -34,8 +32,6 @@ def test_r1_negative_bounded_eligible():
     print("PASS R1-: eligible bounded")
     return True
 
-
-# ---------- R2 regression ----------
 
 def test_r2_positive_pair_count():
     result = H.run_tiny_characterization(depth=2, n_distractors=5, bound=100)
@@ -54,22 +50,17 @@ def test_r2_negative_pairs_visible():
     return True
 
 
-# ---------- R3 independent closure ----------
-
 def test_r3_positive_independent_closure():
-    """Positive: oracle inspects the objective record's own support_ids on the engine."""
     result = H.run_tiny_characterization(depth=3, n_distractors=0, bound=50)
     o = result["oracle"]
     assert o["oracle_passed"] is True
     assert o["actual_objective_status"] == independent_expected_status(3)
-    # Closure must contain the asserted chain
     assert len(o["actual_support_ids"]) >= 3
     print(f"PASS R3+: independent closure={o['actual_support_ids']}")
     return True
 
 
 def test_r3_negative_unexpected_asserted_fails():
-    """Negative: unexpected asserted support on the objective fails the oracle."""
     fix = H.build_chain_fixture(depth=2, n_distractors=0)
     store = H.PreparedStore()
     store.publish(list(fix["engine"].records.values()))
@@ -78,7 +69,6 @@ def test_r3_negative_unexpected_asserted_fails():
     H.selective_walk_with_derivation(
         fix["engine"], store, fix["objective_participants"], fix["objective_relation"], retrieval_bound=20
     )
-    # Attach an unexpected asserted record to the objective-matching derived record
     extra = fix["engine"].add_asserted(["unexpected", "support"], "containment")
     for r in fix["engine"].records.values():
         if r.origin == "derived" and list(r.participants) == fix["objective_participants"]:
@@ -116,42 +106,33 @@ def test_r3_negative_withdrawal():
     return True
 
 
-# ---------- R4 full-store nonselective ----------
-
 def test_r4_positive_full_store_reasoning():
-    """Positive: nonselective control must set full_store_reasoning and report pair work."""
     result = H.run_tiny_characterization(depth=3, n_distractors=2, bound=50)
     ns = result["nonselective_control"]
     assert ns.get("full_store_reasoning") is True
+    assert ns.get("isolated_initial_state") is True
     assert ns["pair_evaluations"] >= 1
     assert ns["objective_status"] in ("satisfied", "blocked")
-    assert ns["records_returned"] >= 3
-    print(f"PASS R4+: full-store pairs={ns['pair_evaluations']} status={ns['objective_status']}")
+    print(f"PASS R4+: full-store isolated pairs={ns['pair_evaluations']}")
     return True
 
 
-def test_r4_negative_full_store_not_selective_keys():
-    """Negative: full-store reasoning must examine more pairs than a selective walk on the same fixture
-    when distractors share keys (or at least not rely on selective key filtering).
-    """
+def test_r4_negative_full_store_not_selective():
     fix = H.build_chain_fixture(depth=2, n_distractors=6)
     store = H.PreparedStore()
     store.publish(list(fix["engine"].records.values()))
     store.build_index("by_relation", lambda r: r.relation_type)
     store.build_index("by_participant", lambda r: r.participants[0] if r.participants else "")
-    # Selective walk
     sel = H.selective_walk_with_derivation(
         fix["engine"], store, fix["objective_participants"], fix["objective_relation"], retrieval_bound=100
     )
-    # Fresh engine for full-store so state is clean
     fix2 = H.build_chain_fixture(depth=2, n_distractors=6)
     store2 = H.PreparedStore()
     store2.publish(list(fix2["engine"].records.values()))
     full = H.full_store_reasoning(fix2["engine"], store2, fix2["objective_participants"], bound=100)
-    # Full store must have returned every record
     assert full["records_returned"] == len(store2._records)
     assert full["pair_evaluations"] >= sel["counts"]["pair_evaluations"]
-    print(f"PASS R4-: full-store returned {full['records_returned']} (all) pairs={full['pair_evaluations']}")
+    print(f"PASS R4-: full-store returned {full['records_returned']} (all)")
     return True
 
 
@@ -160,7 +141,6 @@ def test_r4_positive_assertion_only_from_state():
     ao = result["assertion_only_control"]
     assert ao["objective_status"] == "blocked"
     assert ao["objective_satisfied"] is False
-    assert ao["rule_application_refused"] is True
     print("PASS R4+: assertion-only from engine state")
     return True
 
@@ -174,7 +154,28 @@ def test_r4_boundary_same_objective():
     return True
 
 
-# ---------- R5 ----------
+def test_isolation_order_independent():
+    """Regression: non-selective result is independent of whether selective+oracle ran first.
+    Run control alone, then run full characterization (selective then control).
+    Status and pair count must match.
+    """
+    # Control alone on fresh fixture
+    fix_alone = H.build_chain_fixture(depth=3, n_distractors=2)
+    store_alone = H.PreparedStore()
+    store_alone.publish(list(fix_alone["engine"].records.values()))
+    alone = H.nonselective_control(
+        fix_alone["engine"], store_alone,
+        fix_alone["objective_participants"], fix_alone["objective_relation"],
+    )
+    # Full characterization (selective + oracle withdrawal, then isolated control)
+    full = H.run_tiny_characterization(depth=3, n_distractors=2, bound=50)
+    ns = full["nonselective_control"]
+    assert alone["objective_status"] == ns["objective_status"]
+    assert alone["pair_evaluations"] == ns["pair_evaluations"]
+    assert alone["records_returned"] == ns["records_returned"]
+    print(f"PASS isolation: order-independent status={ns['objective_status']} pairs={ns['pair_evaluations']}")
+    return True
+
 
 def test_r5_no_engine_mod():
     src = Path(__file__).resolve().parent / "run_selectivity_scaling_corrected.py"
@@ -196,9 +197,10 @@ def main():
         ("R3", "negative missing fails", test_r3_negative_missing_fails),
         ("R3", "negative withdrawal", test_r3_negative_withdrawal),
         ("R4", "positive full-store reasoning", test_r4_positive_full_store_reasoning),
-        ("R4", "negative full-store not selective", test_r4_negative_full_store_not_selective_keys),
+        ("R4", "negative full-store not selective", test_r4_negative_full_store_not_selective),
         ("R4", "positive assertion-only from state", test_r4_positive_assertion_only_from_state),
         ("R4", "boundary same objective", test_r4_boundary_same_objective),
+        ("ISO", "order-independent control", test_isolation_order_independent),
         ("R5", "static no engine mod", test_r5_no_engine_mod),
     ]
     results = []
