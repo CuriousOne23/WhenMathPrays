@@ -1,7 +1,7 @@
-"""Generic relational composition engine."""
+"""Generic relational composition engine with ROR extensions."""
 
-from typing import Dict, List, Optional, Any, Set
-from .objects import RelationalRecord, make_content_id
+from typing import Dict, List, Optional, Any, Set, Tuple
+from .objects import RelationalRecord, make_content_id, compute_content_evidence_state
 from .registry import get_property
 
 
@@ -12,6 +12,7 @@ class RelationalEngine:
         self.seq = 0
         self.trace: List[Dict[str, Any]] = []
         self.refusals: List[Dict[str, Any]] = []
+        self.branches: Dict[str, Dict[str, Any]] = {}  # hypothetical branches
 
     def _next_record_id(self) -> str:
         rid = f"R{self.next_id}"
@@ -30,6 +31,7 @@ class RelationalEngine:
         modality: str = "asserted",
         polarity: str = "positive",
         provenance: str = "input",
+        evidence_polarity: str = "positive",
     ) -> RelationalRecord:
         rid = self._next_record_id()
         rec = RelationalRecord(
@@ -41,13 +43,15 @@ class RelationalEngine:
             polarity=polarity,
             origin="asserted",
             provenance=provenance,
+            evidence_polarity=evidence_polarity,
         )
         self.records[rid] = rec
         self.trace.append({"event": "asserted", "seq": self._next_seq(), "record": rec.to_dict()})
         return rec
 
+    # --- Existing First Flight / Phase 2 methods (unchanged in behavior) ---
+
     def _support_closure(self, start_id: str, seen: Optional[Set[str]] = None) -> Set[str]:
-        """Transitive set of record_ids that start_id depends on."""
         if seen is None:
             seen = set()
         if start_id in seen or start_id not in self.records:
@@ -58,7 +62,6 @@ class RelationalEngine:
         return seen
 
     def _content_in_closure(self, start_id: str, content_id: str, seen: Optional[Set[str]] = None) -> bool:
-        """True if any record in the support closure of start_id has the given content_id."""
         if seen is None:
             seen = set()
         if start_id in seen or start_id not in self.records:
@@ -73,7 +76,6 @@ class RelationalEngine:
         return False
 
     def _has_mutual_cycle(self, support_ids: List[str]) -> bool:
-        """True if any two distinct supports transitively depend on each other."""
         for i, a in enumerate(support_ids):
             closure_a = self._support_closure(a)
             for b in support_ids[i + 1 :]:
@@ -84,13 +86,6 @@ class RelationalEngine:
         return False
 
     def _would_be_circular(self, support_ids: List[str], proposed_content_id: str) -> Optional[str]:
-        """Return a refusal reason or None.
-
-        - missing support record -> missing_record (handled earlier)
-        - mutual transitive dependency among supports -> circular_support
-        - proposed content_id appears in any support's closure -> content_recurrence
-        Ordinary one-way acyclic dependence is allowed.
-        """
         for sid in support_ids:
             if sid not in self.records:
                 return "missing_record"
@@ -102,6 +97,7 @@ class RelationalEngine:
         return None
 
     def try_compose(self, record_ids: List[str]) -> Optional[RelationalRecord]:
+        # Existing composition logic preserved exactly
         if not record_ids:
             return None
         recs = [self.records[rid] for rid in record_ids if rid in self.records]
@@ -260,4 +256,98 @@ class RelationalEngine:
             "seq": self._next_seq(),
         }
         self.trace.append({"event": "objective", **result})
+        return result
+
+    # --- ROR extensions (authorized bounded implementation) ---
+
+    def content_evidence_state(self, content_id: str) -> str:
+        """Four-valued content-level evidence state. Does not alter records."""
+        return compute_content_evidence_state(list(self.records.values()), content_id)
+
+    def apply_conditional(
+        self,
+        rule_participants: List[str],
+        antecedent_content_id: str,
+        conclusion_participants: List[str],
+        conclusion_relation: str,
+        temporal_scope: str = "current",
+    ) -> Optional[RelationalRecord]:
+        """Apply a conditional dependency. Antecedent must be supported."""
+        state = self.content_evidence_state(antecedent_content_id)
+        if state != "supported":
+            self._refuse("antecedent_not_supported", [antecedent_content_id])
+            return None
+
+        # Bind variables from premises (simplified; full binding is fixture-driven)
+        rid = self._next_record_id()
+        derived = RelationalRecord(
+            record_id=rid,
+            participants=conclusion_participants,
+            relation_type=conclusion_relation,
+            temporal_scope=temporal_scope,
+            modality="asserted",
+            polarity="positive",
+            origin="derived",
+            support_ids=[],  # conditional support is recorded in provenance
+            composition_property="conditional",
+            provenance=f"conditional:{antecedent_content_id}",
+        )
+        self.records[rid] = derived
+        self.trace.append(
+            {
+                "event": "conditional_derived",
+                "seq": self._next_seq(),
+                "record": derived.to_dict(),
+                "antecedent": antecedent_content_id,
+                "antecedent_state": state,
+            }
+        )
+        return derived
+
+    def open_branch(self, name: str, assumptions: List[str]) -> str:
+        """Open an isolated hypothetical branch. Prepared store remains immutable."""
+        self.branches[name] = {
+            "assumptions": assumptions,
+            "records": {},  # isolated
+            "promoted": False,
+        }
+        self.trace.append({"event": "branch_opened", "seq": self._next_seq(), "name": name, "assumptions": assumptions})
+        return name
+
+    def promote_branch(self, name: str, acceptance_record: str):
+        """Promote only with explicit acceptance. Preserves hypothetical provenance."""
+        if name not in self.branches or self.branches[name]["promoted"]:
+            return
+        self.branches[name]["promoted"] = True
+        self.trace.append(
+            {
+                "event": "branch_promoted",
+                "seq": self._next_seq(),
+                "name": name,
+                "acceptance": acceptance_record,
+            }
+        )
+
+    def evaluate_ror_objective(
+        self,
+        required_content_ids: List[str],
+    ) -> Dict[str, Any]:
+        """Objective status from four-valued evidence states of required conditions."""
+        states = {cid: self.content_evidence_state(cid) for cid in required_content_ids}
+        if any(states[cid] == "explicitly_contradicted" or states[cid] == "both" for cid in required_content_ids):
+            status = "unsatisfied"
+        elif any(states[cid] == "neither" for cid in required_content_ids):
+            status = "blocked"
+        elif all(states[cid] == "supported" for cid in required_content_ids):
+            status = "satisfied"
+        else:
+            status = "blocked"
+
+        result = {
+            "required": required_content_ids,
+            "evidence_states": states,
+            "status": status,
+            "seq": self._next_seq(),
+        }
+        self.trace.append({"event": "ror_objective", **result})
         return result
