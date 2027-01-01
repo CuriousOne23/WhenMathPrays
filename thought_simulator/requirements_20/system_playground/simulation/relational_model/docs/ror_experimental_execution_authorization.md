@@ -1,6 +1,6 @@
 # ROR Experimental Execution Authorization
 
-**Status:** PROPOSAL — awaiting authorization decision  
+**Status:** AUTHORIZED AND EXECUTED — CuriousOne23 and Copilot approved on 2026-12-31  
 **Date:** 2026-12-31  
 **Collaborators:** CuriousOne23, Copilot, Grok  
 **Baseline:** Stage B bounded implementation, commit `0946303e7862b71f115f3dce56f945d9fb3ffc61`  
@@ -8,7 +8,7 @@
 **Specification:** `docs/ror_implementation_specification.md` (accepted; Fixture A and Fixture B contracts)  
 **Plan:** `docs/ror_implementation_and_experimental_plan.md`  
 **Scope:** Standalone relational model. No Path A changes.  
-**Authorization:** This document proposes the first experimental execution. It does not authorize it.  
+**Authorization:** Authorized and executed. Evidence: `experiments/ror/results/ror_first_execution_evidence.md`.  
 **Boundaries:** Stage 4 optimization not authorized. Path A integration not authorized. A3 paused. A4 unauthorized.
 
 ## 1. Purpose
