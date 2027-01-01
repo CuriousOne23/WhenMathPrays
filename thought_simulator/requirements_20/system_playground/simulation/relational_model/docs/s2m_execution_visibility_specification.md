@@ -1,6 +1,6 @@
 # S2M Execution Visibility Specification
 
-**Status:** REVIEW — design only; no implementation authorized  
+**Status:** APPROVED — design contract accepted; no implementation authorized  
 **Date:** 2027-01-01  
 **Location:** `docs/s2m_execution_visibility_specification.md`  
 **Scope:** Diagnostic packets, replay, and independent verification for the first-order S2M conversational layer. Authoritative for evidence format, completeness flags, and verification requirements. Independent of conversational adequacy. Complies with the approved BREC computational contract.
@@ -148,6 +148,8 @@ Optional deterministic replay shall be a separate, explicitly enabled diagnostic
 
 All visibility mechanisms (operational status, structured log, RER, and replay) shall comply with BREC and be independently measured for performance overhead.
 
+Exact status vocabulary and message fields (for example distinguishing no relations found, search complete, incomplete or deferred, budget exhausted, suspected stall, and actual failure) are defined in later runtime interface specifications. Workload classifications use measured work and configurable thresholds, not elapsed time alone.
+
 ## 8. Independent verification
 
 The independent testbench verifies both computational boundedness and relational correctness from the RER and observable persistent state. The RER is not its own sole authority.
@@ -199,7 +201,7 @@ The testbench compares resulting persistent state against an independent expecte
 
 ## 9. Status and next contracts
 
-**REVIEW.** This specification is the second of the governing design deliverables. Upon review and acceptance it becomes authoritative for evidence format and verification requirements.
+**APPROVED.** This specification is the second of the governing design deliverables and is now authoritative for evidence format and verification requirements. Implementation remains separately authorized.
 
 Next (not authorized by this document):
 
