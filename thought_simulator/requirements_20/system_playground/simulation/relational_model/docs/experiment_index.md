@@ -28,6 +28,7 @@ Preliminary diagnostic (preserved): `experiments/ror/results/ror_selectivity_sca
 | S2M Execution Visibility | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_execution_visibility_specification.md` |
 | S2M Relational Storage and Dependencies | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_relational_storage_and_dependencies_specification.md` |
 | S2M Knowledge Preparation and Dictionaries | REVIEW (design only; no implementation authorized) | Specification: `docs/s2m_knowledge_preparation_and_dictionaries_specification.md` |
+| S2M Eight Component Contracts | REVIEW (design only; no implementation authorized) | Specification: `docs/s2m_eight_component_contracts.md` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
 
@@ -62,3 +63,7 @@ See [S2M Relational Storage and Dependencies Specification](s2m_relational_stora
 ### S2M Knowledge Preparation and Dictionaries
 
 See [S2M Knowledge Preparation and Dictionaries Specification](s2m_knowledge_preparation_and_dictionaries_specification.md). Status: REVIEW. Design only; no implementation authorized. Defines dictionary files, YAML/JSON schemas, offline compilation into the shared identity and support-set model, selective indexes and specialty manifests, versioning and migration, BREC-compliant retrieval, and independent validation. Prohibits exhaustive pairwise precomputation. Establishes that new vocabulary, knowledge, specialties, and rules can be added without modifying the fundamental engine or introducing unbounded online work.
+
+### S2M Eight Component Contracts
+
+See [S2M Eight Component Contracts](s2m_eight_component_contracts.md). Status: REVIEW. Design only; no implementation authorized. Engineering contracts for Language Interpretation, Relational Meaning Establishment, Objective Management, Relational Retrieval and Activation, ROR Inference, TB/IB/InB/GB Governance, Conversational Realization, and Conversational Continuity. Includes end-to-end sequence, BREC-compliant scalability accounting, conversational capability, operational visibility, three worked examples (ordinary conversation, four-hop withdrawal, objective change with specialty loading), and independent acceptance matrix. Direct-assertion representation verified consistent across governing specifications.
