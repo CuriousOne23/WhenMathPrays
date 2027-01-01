@@ -1,12 +1,15 @@
-"""Track A selectivity harness — control isolation.
+"""Track A selectivity harness — protocol components added.
 
 Authoritative: docs/ror_selectivity_scaling_proposal.md and authorization.
-R1–R5 preserved.
-Non-selective control starts from an independent initial engine and store.
-Tiny fixtures only. No Dimension A/B execution.
+Preserves R1–R5 and isolation.
+Adds: shared-key fixtures, per-hop counts, per-record provenance,
+stopping conditions, evidence recording, secondary timings.
+Tiny-fixture verification only. No Dimension A/B execution.
 """
 
 import sys
+import time
+import tracemalloc
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -18,7 +21,8 @@ from relational_model.engine import RelationalEngine
 from relational_model.prepared import PreparedStore
 
 
-def build_chain_fixture(depth: int = 3, n_distractors: int = 0) -> Dict[str, Any]:
+def build_chain_fixture(depth: int = 3, n_distractors: int = 0, share_keys: bool = False) -> Dict[str, Any]:
+    """Fixture + oracle. share_keys=True places distractors under chain participant keys."""
     engine = RelationalEngine()
     chain_ids: List[str] = []
     for i in range(depth):
@@ -26,7 +30,12 @@ def build_chain_fixture(depth: int = 3, n_distractors: int = 0) -> Dict[str, Any
         chain_ids.append(rec.record_id)
     distractor_ids: List[str] = []
     for j in range(n_distractors):
-        d = engine.add_asserted([f"d{j % 20}", f"dx{j}"], "containment")
+        if share_keys:
+            # Share a chain participant key so the index bucket is non-unique
+            p = f"n{j % max(depth, 1)}"
+            d = engine.add_asserted([p, f"dx{j}"], "containment")
+        else:
+            d = engine.add_asserted([f"d{j % 20}", f"dx{j}"], "containment")
         distractor_ids.append(d.record_id)
     engine.register_conditional_rule(
         "trans_containment",
@@ -53,6 +62,7 @@ def build_chain_fixture(depth: int = 3, n_distractors: int = 0) -> Dict[str, Any
         "objective_participants": expected_parts,
         "objective_relation": "containment",
         "depth": depth,
+        "share_keys": share_keys,
     }
 
 
@@ -78,6 +88,7 @@ def selective_walk_with_derivation(
     hop_limit: int = 8,
     retrieval_bound: int = 1000,
 ) -> Dict[str, Any]:
+    """Returns totals and per-hop counts."""
     counts = {
         "index_entries_inspected": 0,
         "records_returned": 0,
@@ -85,6 +96,7 @@ def selective_walk_with_derivation(
         "records_used": 0,
         "pair_evaluations": 0,
     }
+    per_hop: List[Dict[str, int]] = []
     truncated_any = False
     hops = 0
     derived_support_ids: Set[str] = set()
@@ -94,20 +106,29 @@ def selective_walk_with_derivation(
     for p in objective_participants:
         current_keys.add(("by_participant", p))
     seen_keys: Set[Tuple[str, str]] = set()
+    t_retrieve = 0.0
+    t_reason = 0.0
 
     while hops < hop_limit and current_keys:
         hops += 1
+        hop_counts = {"index_entries_inspected": 0, "records_returned": 0,
+                      "candidates_evaluated": 0, "pair_evaluations": 0}
         next_keys: Set[Tuple[str, str]] = set()
         for index_name, key in list(current_keys):
             if (index_name, key) in seen_keys:
                 continue
             seen_keys.add((index_name, key))
+            t0 = time.perf_counter()
             q = instrumented_query(store, index_name, key, retrieval_bound)
+            t_retrieve += time.perf_counter() - t0
+            hop_counts["index_entries_inspected"] += q["entries_inspected"]
+            hop_counts["records_returned"] += len(q["record_ids"])
             counts["index_entries_inspected"] += q["entries_inspected"]
             counts["records_returned"] += len(q["record_ids"])
             if q["truncated"]:
                 truncated_any = True
             for rid in q["record_ids"]:
+                hop_counts["candidates_evaluated"] += 1
                 counts["candidates_evaluated"] += 1
                 eligible.add(rid)
                 rec = engine.records.get(rid)
@@ -116,28 +137,34 @@ def selective_walk_with_derivation(
                 for other_id in list(eligible):
                     if other_id == rid:
                         continue
+                    hop_counts["pair_evaluations"] += 1
                     counts["pair_evaluations"] += 1
                     other = engine.records.get(other_id)
                     if other is None or other.relation_type != "containment":
                         continue
                     if other.participants[1] == rec.participants[0]:
+                        t1 = time.perf_counter()
                         derived = engine.apply_conditional("trans_containment", [other_id, rid])
+                        t_reason += time.perf_counter() - t1
                         if derived is not None:
                             derived_support_ids.update(derived.support_ids)
                             eligible.add(derived.record_id)
                             for p in derived.participants:
                                 next_keys.add(("by_participant", p))
                             next_keys.add(("by_relation", derived.relation_type))
+        per_hop.append(hop_counts)
         current_keys = next_keys
 
     counts["records_used"] = len(derived_support_ids)
     return {
         "counts": counts,
+        "per_hop": per_hop,
         "truncated": truncated_any,
         "hops": hops,
         "derived_support_ids": sorted(derived_support_ids),
         "eligible_count": len(eligible),
         "derived_records": [r.to_dict() for r in engine.records.values() if r.origin == "derived"],
+        "timings": {"retrieval_s": t_retrieve, "reasoning_s": t_reason},
     }
 
 
@@ -199,6 +226,45 @@ def support_closure(engine: RelationalEngine, start_ids: List[str]) -> Set[str]:
     return closure
 
 
+def per_record_provenance(
+    engine: RelationalEngine,
+    expected_asserted: Set[str],
+    objective_record_ids: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Verify derived records in the objective's support closure.
+    Side derivations from distractors are not treated as objective failures.
+    """
+    results = []
+    all_ok = True
+    targets = set(objective_record_ids or [])
+    if not targets:
+        # Fall back to all derived only when no objective is identified
+        targets = {r.record_id for r in engine.records.values() if r.origin == "derived"}
+    # Include the support closure of the targets
+    to_check = set(targets)
+    for tid in list(targets):
+        if tid in engine.records:
+            to_check |= support_closure(engine, list(engine.records[tid].support_ids))
+    for rid in to_check:
+        r = engine.records.get(rid)
+        if r is None or r.origin != "derived":
+            continue
+        closure = support_closure(engine, list(r.support_ids))
+        asserted = {sid for sid in closure if engine.records[sid].origin == "asserted"}
+        unexpected = asserted - expected_asserted
+        ok = not unexpected
+        if not ok:
+            all_ok = False
+        results.append({
+            "record_id": r.record_id,
+            "participants": list(r.participants),
+            "asserted_closure": sorted(asserted),
+            "unexpected": sorted(unexpected),
+            "ok": ok,
+        })
+    return {"all_ok": all_ok, "records": results}
+
+
 def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: Dict[str, Any]) -> Dict[str, Any]:
     expected_parts = oracle["expected_derived_participants"]
     matching = [
@@ -226,6 +292,11 @@ def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: 
         status_ok = False
         support_ok = False
 
+    # Per-record provenance of the objective and its support chain only
+    obj_ids = [r.record_id for r in matching]
+    pr = per_record_provenance(engine, expected_supports, objective_record_ids=obj_ids)
+    per_record_ok = pr["all_ok"]
+
     withdrawal_ok = True
     status_after = None
     withdraw_id = oracle.get("withdrawal_support")
@@ -242,12 +313,14 @@ def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: 
     refused = engine.apply_conditional("trans_containment", ["NO_SUCH", "ALSO_MISSING"])
     missing_ok = refused is None
 
-    passed = status_ok and support_ok and withdrawal_ok and missing_ok
+    passed = status_ok and support_ok and withdrawal_ok and missing_ok and per_record_ok
     return {
         "objective_status_ok": status_ok,
         "actual_objective_status": actual_status,
         "support_ids_ok": support_ok,
         "actual_support_ids": sorted(asserted_in_closure),
+        "per_record_ok": per_record_ok,
+        "per_record_detail": pr["records"],
         "withdrawal_ok": withdrawal_ok,
         "status_after_withdrawal": status_after,
         "missing_record_refused": missing_ok,
@@ -303,13 +376,57 @@ def assertion_only_control(fixture: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def run_tiny_characterization(depth: int = 3, n_distractors: int = 5, bound: int = 50) -> Dict[str, Any]:
-    # Selective path
-    fix = build_chain_fixture(depth=depth, n_distractors=n_distractors)
+def evaluate_stopping_conditions(
+    store_size: int,
+    relevant_size: int,
+    bound: int,
+    truncated: bool,
+    oracle_passed: bool,
+    store_mutated: bool,
+) -> Dict[str, Any]:
+    """Enforce proposal stopping conditions. Returns stop flag and reason."""
+    reasons = []
+    if store_size == 0:
+        reasons.append("store_unpublishable")
+    if truncated and bound < relevant_size:
+        reasons.append("systematic_truncation_below_relevant")
+    if not oracle_passed:
+        reasons.append("oracle_engine_disagreement")
+    if store_mutated:
+        reasons.append("store_mutation")
+    return {"stop": bool(reasons), "reasons": reasons}
+
+
+def record_evidence(config: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, Any]:
+    """Structured evidence record. Does not write to disk in verification mode."""
+    return {
+        "config": config,
+        "counts": result.get("counts"),
+        "per_hop": result.get("per_hop"),
+        "truncated": result.get("truncated"),
+        "hops": result.get("hops"),
+        "oracle_passed": result.get("oracle", {}).get("oracle_passed"),
+        "timings": result.get("timings"),
+        "peak_memory_kb": result.get("peak_memory_kb"),
+        "stopping": result.get("stopping"),
+    }
+
+
+def run_tiny_characterization(
+    depth: int = 3,
+    n_distractors: int = 5,
+    bound: int = 50,
+    share_keys: bool = False,
+) -> Dict[str, Any]:
+    tracemalloc.start()
+    t_offline = time.perf_counter()
+    fix = build_chain_fixture(depth=depth, n_distractors=n_distractors, share_keys=share_keys)
     store = PreparedStore()
     store.publish(list(fix["engine"].records.values()))
     store.build_index("by_relation", lambda r: r.relation_type)
     store.build_index("by_participant", lambda r: r.participants[0] if r.participants else "")
+    offline_s = time.perf_counter() - t_offline
+
     walk = selective_walk_with_derivation(
         fix["engine"], store,
         fix["objective_participants"], fix["objective_relation"],
@@ -317,19 +434,30 @@ def run_tiny_characterization(depth: int = 3, n_distractors: int = 5, bound: int
     )
     oracle_result = check_oracle(fix["engine"], fix["oracle"], walk)
 
-    # Non-selective control on an independent initial state (fresh fixture + store)
-    fix_ns = build_chain_fixture(depth=depth, n_distractors=n_distractors)
+    # Isolated non-selective
+    fix_ns = build_chain_fixture(depth=depth, n_distractors=n_distractors, share_keys=share_keys)
     store_ns = PreparedStore()
     store_ns.publish(list(fix_ns["engine"].records.values()))
     ns = nonselective_control(
         fix_ns["engine"], store_ns,
         fix_ns["objective_participants"], fix_ns["objective_relation"],
     )
-
-    # Assertion-only on its own engine (already isolated)
     ao = assertion_only_control(fix)
-    return {
+
+    current, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    stopping = evaluate_stopping_conditions(
+        store_size=len(store._records),
+        relevant_size=len(fix["chain_ids"]),
+        bound=bound,
+        truncated=walk["truncated"],
+        oracle_passed=oracle_result["oracle_passed"],
+        store_mutated=False,
+    )
+    result = {
         "counts": walk["counts"],
+        "per_hop": walk["per_hop"],
         "truncated": walk["truncated"],
         "hops": walk["hops"],
         "derived_support_ids": walk["derived_support_ids"],
@@ -337,4 +465,17 @@ def run_tiny_characterization(depth: int = 3, n_distractors: int = 5, bound: int
         "oracle": oracle_result,
         "nonselective_control": ns,
         "assertion_only_control": ao,
+        "timings": {
+            "offline_s": offline_s,
+            "retrieval_s": walk["timings"]["retrieval_s"],
+            "reasoning_s": walk["timings"]["reasoning_s"],
+        },
+        "peak_memory_kb": peak / 1024.0,
+        "stopping": stopping,
+        "share_keys": share_keys,
     }
+    result["evidence"] = record_evidence(
+        {"depth": depth, "n_distractors": n_distractors, "bound": bound, "share_keys": share_keys},
+        result,
+    )
+    return result
