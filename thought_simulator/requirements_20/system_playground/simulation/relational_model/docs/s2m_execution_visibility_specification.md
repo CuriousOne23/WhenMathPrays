@@ -14,6 +14,7 @@ This specification defines the evidence produced by every ordinary conversationa
 - The Relational Execution Record (RER) schema, identifiers, event ordering, and completeness flags.
 - Failure reporting for exhausted budgets, incomplete inference, and interrupted execution.
 - Independent verification requirements, including the four-hop withdrawal acceptance fixture.
+- Lightweight operational status and the persistent structured diagnostic log.
 
 BREC remains authoritative for computational constraints. A runtime assertion such as `budget_compliant: true` or `replay_complete: true` is a claim; the independent testbench verifies it from recorded counters and observable state. The RER is evidence, not authority.
 
@@ -66,6 +67,7 @@ Required contents:
 - Completeness flags listed above.
 - Exhaustion indicators when any budget is exhausted.
 - Overflow counts and references when any bounded collection exceeds its limit.
+- References to relevant persistent structured log records.
 
 **Bounded summary size.** Each collection has a fixed maximum serialized size or entry count established by configuration (initial engineering limits: activated relations ≤ 64 entries, governance transitions ≤ 32 entries, inference results ≤ 32 entries). When a limit is reached, the summary records an overflow count and a reference to the persistent record that holds the remainder. The summary itself remains within a fixed maximum size independent of N.
 
@@ -132,11 +134,25 @@ On restart, S2M detects an incomplete recovery record, finalizes the Turn Summar
 
 A partially completed inference propagation never leaves persistent knowledge appearing fully reconciled. Potentially stale conclusions are marked pending. The user may receive a qualified answer; the system must not silently treat pending conclusions as fully supported.
 
-## 7. Independent verification
+## 7. Operational status and diagnostic logging
+
+S2M shall provide lightweight, event-driven operational status during each test case. Messages shall identify the active operation, workload classification, meaningful progress, search outcomes, relationship counts, completion state, and test-case status.
+
+Status reporting shall be concise and aggregated. It shall not emit every candidate, dependency traversal, or scheduler decision.
+
+The persistent structured log shall be the primary diagnostic record, containing consequential decisions, measured resource consumption, errors, warnings, and recovery evidence.
+
+The mandatory end-of-turn RER shall summarize the execution and reference relevant log records.
+
+Optional deterministic replay shall be a separate, explicitly enabled diagnostic mode. Routine operation shall not incur its full recording cost.
+
+All visibility mechanisms (operational status, structured log, RER, and replay) shall comply with BREC and be independently measured for performance overhead.
+
+## 8. Independent verification
 
 The independent testbench verifies both computational boundedness and relational correctness from the RER and observable persistent state. The RER is not its own sole authority.
 
-### 7.1 Four-hop withdrawal acceptance fixture
+### 8.1 Four-hop withdrawal acceptance fixture
 
 Initial state:
 
@@ -181,7 +197,7 @@ Required results:
 
 The testbench compares resulting persistent state against an independent expected-state oracle.
 
-## 8. Status and next contracts
+## 9. Status and next contracts
 
 **REVIEW.** This specification is the second of the governing design deliverables. Upon review and acceptance it becomes authoritative for evidence format and verification requirements.
 
