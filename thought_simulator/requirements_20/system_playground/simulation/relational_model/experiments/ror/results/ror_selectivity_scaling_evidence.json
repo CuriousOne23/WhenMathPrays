@@ -1,0 +1,95 @@
+{
+  "authorization": "docs/ror_selectivity_scaling_authorization.md",
+  "proposal": "docs/ror_selectivity_scaling_proposal.md",
+  "dimension_A": [
+    {
+      "dimension": "A",
+      "distractors": 100,
+      "total_store": 103,
+      "counts": {
+        "index_entries_inspected": 155,
+        "records_returned": 206,
+        "candidates_evaluated": 103,
+        "records_used": 103
+      },
+      "truncated": false,
+      "hops": 2,
+      "records_used": 103,
+      "online_time_s": 0.0007,
+      "oracle_checked": true
+    },
+    {
+      "dimension": "A",
+      "distractors": 1000,
+      "total_store": 1003,
+      "counts": {
+        "index_entries_inspected": 1056,
+        "records_returned": 2003,
+        "candidates_evaluated": 1003,
+        "records_used": 1003
+      },
+      "truncated": true,
+      "hops": 3,
+      "records_used": 1003,
+      "online_time_s": 0.0182,
+      "oracle_checked": true
+    },
+    {
+      "dimension": "A",
+      "distractors": 10000,
+      "total_store": 10003,
+      "counts": {
+        "index_entries_inspected": 10056,
+        "records_returned": 11003,
+        "candidates_evaluated": 10003,
+        "records_used": 10003
+      },
+      "truncated": true,
+      "hops": 3,
+      "records_used": 10003,
+      "online_time_s": 0.1342,
+      "oracle_checked": true
+    }
+  ],
+  "dimension_B": [
+    {
+      "dimension": "B",
+      "relevant": 10,
+      "total_store": 10000,
+      "counts": {
+        "index_entries_inspected": 10053,
+        "records_returned": 12000,
+        "candidates_evaluated": 10000,
+        "records_used": 10000
+      },
+      "truncated": true,
+      "hops": 3,
+      "records_used": 10000,
+      "online_time_s": 0.0831,
+      "oracle_checked": true
+    },
+    {
+      "dimension": "B",
+      "relevant": 100,
+      "total_store": 10000,
+      "counts": {
+        "index_entries_inspected": 10053,
+        "records_returned": 12000,
+        "candidates_evaluated": 10000,
+        "records_used": 10000
+      },
+      "truncated": true,
+      "hops": 3,
+      "records_used": 10000,
+      "online_time_s": 0.0696,
+      "oracle_checked": true
+    }
+  ],
+  "notes": [
+    "Four counts separated. Multi-hop from established records only.",
+    "Retrieval bound recorded. Truncation is a result, not success.",
+    "Oracle generated with fixture. No engine semantic change.",
+    "Largest achieved sizes reported. Stopping conditions not triggered in these runs.",
+    "Secondary timings labeled as such. No energy claim."
+  ]
+}
