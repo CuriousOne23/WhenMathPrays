@@ -73,7 +73,7 @@ Unused candidate capacity may be redistributed only according to a predetermined
 - No examination of pending requests.
 - O(1) evaluation per decision.
 
-The exact table is an appendix parameter; its existence and purity are required by this contract.
+The exact table is given in Appendix A. Its existence and purity are required by this contract.
 
 ## 4. Activation scheduler
 
@@ -174,9 +174,11 @@ Withdraw R1.
 
 **Correctness**
 
-- R2 loses support and changes status.
-- Propagation continues through R4 and R5 if they lose all valid support.
+- R2 loses all support and changes to withdrawn (or equivalent unsupported status).
 - R3 retains supported status because of independent support R_ind.
+- R4 remains supported because its sole support R3 remains supported.
+- R5 remains supported because its sole support R4 remains supported.
+- Propagation examines the reverse-dependency chain from R2 but does not withdraw R3, R4, or R5.
 - No unrelated relationships are examined.
 
 **Boundedness**
@@ -208,9 +210,25 @@ Next (not authorized by this document):
 
 Implementation remains separately authorized.
 
-## Appendix A — Provisional redistribution table
+## Appendix A — Quota redistribution table
 
-(To be completed during review. Must remain a pure function of residual quotas and a static mapping of constant size.)
+Redistribution is a pure function of residual quotas and the static mapping below. No pending-request inspection occurs. Evaluation is O(1).
+
+Priority order for receiving unused capacity (highest to lowest):
+
+1. Relational inference
+2. Objective and context retrieval
+3. Contradiction and alternative exploration
+4. Language interpretation
+5. Continuity and recovery reserve
+
+Redistribution rule (applied once per decision when residual global capacity exists):
+
+- If the requesting component has residual quota ≥ requested quantity, grant from its own quota.
+- Else if global residual capacity ≥ shortfall, grant the shortfall from the highest-priority class that currently holds unused capacity, then from the next, etc., until the shortfall is covered or global residual is exhausted.
+- Else refuse or defer according to the component’s priority class.
+
+The mapping is fixed at five classes. No iteration beyond the constant number of classes is permitted. Exact residual counters are updated atomically with the grant.
 
 ## Appendix B — Diagnostic-event budget interface
 
