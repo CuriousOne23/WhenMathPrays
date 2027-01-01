@@ -107,12 +107,15 @@ def selective_walk_with_derivation(
         current_keys.add(("by_participant", p))
     seen_keys: Set[Tuple[str, str]] = set()
     t_retrieve = 0.0
-    t_reason = 0.0
+    t_engine_derivation = 0.0
+    t_online_reasoning = 0.0
 
     while hops < hop_limit and current_keys:
         hops += 1
         hop_counts = {"index_entries_inspected": 0, "records_returned": 0,
-                      "candidates_evaluated": 0, "pair_evaluations": 0}
+                      "candidates_evaluated": 0, "pair_evaluations": 0,
+                      "records_used": 0}
+        hop_supports: Set[str] = set()
         next_keys: Set[Tuple[str, str]] = set()
         for index_name, key in list(current_keys):
             if (index_name, key) in seen_keys:
@@ -137,21 +140,26 @@ def selective_walk_with_derivation(
                 for other_id in list(eligible):
                     if other_id == rid:
                         continue
+                    t_pair = time.perf_counter()
                     hop_counts["pair_evaluations"] += 1
                     counts["pair_evaluations"] += 1
                     other = engine.records.get(other_id)
                     if other is None or other.relation_type != "containment":
+                        t_online_reasoning += time.perf_counter() - t_pair
                         continue
                     if other.participants[1] == rec.participants[0]:
                         t1 = time.perf_counter()
                         derived = engine.apply_conditional("trans_containment", [other_id, rid])
-                        t_reason += time.perf_counter() - t1
+                        t_engine_derivation += time.perf_counter() - t1
                         if derived is not None:
                             derived_support_ids.update(derived.support_ids)
+                            hop_supports.update(derived.support_ids)
                             eligible.add(derived.record_id)
                             for p in derived.participants:
                                 next_keys.add(("by_participant", p))
                             next_keys.add(("by_relation", derived.relation_type))
+                    t_online_reasoning += time.perf_counter() - t_pair
+        hop_counts["records_used"] = len(hop_supports)
         per_hop.append(hop_counts)
         current_keys = next_keys
 
@@ -164,7 +172,11 @@ def selective_walk_with_derivation(
         "derived_support_ids": sorted(derived_support_ids),
         "eligible_count": len(eligible),
         "derived_records": [r.to_dict() for r in engine.records.values() if r.origin == "derived"],
-        "timings": {"retrieval_s": t_retrieve, "reasoning_s": t_reason},
+        "timings": {
+            "retrieval_s": t_retrieve,
+            "engine_derivation_s": t_engine_derivation,
+            "online_reasoning_s": t_online_reasoning,
+        },
     }
 
 
@@ -376,6 +388,11 @@ def assertion_only_control(fixture: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def store_is_mutated(before_ids: Set[str], after_ids: Set[str]) -> bool:
+    """Actual integrity check: prepared-store record set must be unchanged."""
+    return before_ids != after_ids
+
+
 def evaluate_stopping_conditions(
     store_size: int,
     relevant_size: int,
@@ -427,11 +444,14 @@ def run_tiny_characterization(
     store.build_index("by_participant", lambda r: r.participants[0] if r.participants else "")
     offline_s = time.perf_counter() - t_offline
 
+    before_ids = set(store._records.keys())
     walk = selective_walk_with_derivation(
         fix["engine"], store,
         fix["objective_participants"], fix["objective_relation"],
         retrieval_bound=bound,
     )
+    after_ids = set(store._records.keys())
+    store_mutated = store_is_mutated(before_ids, after_ids)
     oracle_result = check_oracle(fix["engine"], fix["oracle"], walk)
 
     # Isolated non-selective
@@ -453,8 +473,38 @@ def run_tiny_characterization(
         bound=bound,
         truncated=walk["truncated"],
         oracle_passed=oracle_result["oracle_passed"],
-        store_mutated=False,
+        store_mutated=store_mutated,
     )
+    # Enforce: if stop is set, do not proceed to controls (protocol path)
+    if stopping["stop"]:
+        current, peak = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        result = {
+            "counts": walk["counts"],
+            "per_hop": walk["per_hop"],
+            "truncated": walk["truncated"],
+            "hops": walk["hops"],
+            "derived_support_ids": walk["derived_support_ids"],
+            "eligible_count": walk["eligible_count"],
+            "oracle": oracle_result,
+            "nonselective_control": None,
+            "assertion_only_control": None,
+            "timings": {
+                "offline_s": offline_s,
+                "retrieval_s": walk["timings"]["retrieval_s"],
+                "engine_derivation_s": walk["timings"]["engine_derivation_s"],
+                "online_reasoning_s": walk["timings"]["online_reasoning_s"],
+            },
+            "peak_memory_kb": peak / 1024.0,
+            "stopping": stopping,
+            "share_keys": share_keys,
+            "stopped_early": True,
+        }
+        result["evidence"] = record_evidence(
+            {"depth": depth, "n_distractors": n_distractors, "bound": bound, "share_keys": share_keys},
+            result,
+        )
+        return result
     result = {
         "counts": walk["counts"],
         "per_hop": walk["per_hop"],
@@ -468,7 +518,8 @@ def run_tiny_characterization(
         "timings": {
             "offline_s": offline_s,
             "retrieval_s": walk["timings"]["retrieval_s"],
-            "reasoning_s": walk["timings"]["reasoning_s"],
+            "engine_derivation_s": walk["timings"]["engine_derivation_s"],
+            "online_reasoning_s": walk["timings"]["online_reasoning_s"],
         },
         "peak_memory_kb": peak / 1024.0,
         "stopping": stopping,
