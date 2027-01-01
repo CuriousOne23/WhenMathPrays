@@ -182,7 +182,7 @@ The testbench drives the scenario with explicit utterances. Inference is not sil
 **Algorithm:**
 
 1. Initialize a deterministic generator with seed 20270101.
-2. Create a separate test snapshot (do not modify the initial prework snapshot). Using the existing object, relation, evidence, and support-set schemas, generate additional object identities (OBJ_tN) and prepared relations that satisfy RULE_on_in_compose preconditions. Authorized evidence is assigned by creating evidence records with status=valid and linking them via zero-premise support sets with evidence_identity set. No new rules or predicates are introduced.
+2. Create a separate test snapshot (do not modify the initial prework snapshot). Using the existing object, relation, evidence, and support-set schemas, generate additional object identities (OBJ_tN) and prepared relations that satisfy RULE_on_in_compose preconditions. For every generated object, create a corresponding lexical entry (and any required grammatical or semantic reference) using the existing lexical, grammatical, and semantic schemas so that ordinary-language references resolve through the interpretation pathway. No new predicates, rules, or foundational interfaces are introduced. Authorized evidence is assigned by creating evidence records with status=valid and linking them via zero-premise support sets with evidence_identity set.
 3. For each authorized-evidence case, construct premise pair (on(X,Y), in(Y,Z)) with valid evidence. Compute the expected conclusion in(X,Z). Confirm the conclusion identity is absent from both the initial prework snapshot and the test snapshot before inclusion. If present, regenerate.
 4. For conversational-assertion cases, generate ordinary-language utterances that establish on(X,Y) and in(Y,Z) as user assertions. The expected derived conclusion is known to the oracle but must not be present as prepared knowledge. The runtime receives only the utterances and objective.
 5. Uniqueness: Compute a canonical key for each case (sorted premise identity pair + conclusion identity). Reject and regenerate any duplicate key.
@@ -190,6 +190,8 @@ The testbench drives the scenario with explicit utterances. Inference is not sil
 7. Reproducibility: Running the generator with seed 20270101 must produce identical object identities, relation identities, and case keys. The testbench records the generator output hash for verification.
 
 **Minimum coverage:** 8 authorized-evidence cases (4 positive, 2 negative mismatched-Y, 2 insufficient-evidence), 4 conversational-assertion cases.
+
+**Language compatibility validation:** Before fixture execution, the testbench confirms that every generated object identity has a lexical entry whose surface form is usable in ordinary supported utterances, and that the interpretation pathway (lexical → grammatical → semantic → predicate) resolves the reference. Cases that fail this check are rejected and regenerated. No new predicates or rules are added to achieve resolvability.
 
 **Runtime input:** Ordinary supported language and the objective only. No expected conclusions. No internal operation instructions.
 
@@ -271,16 +273,17 @@ S2M must independently determine which relationships to establish, which existin
 
 **Measurement procedure:**
 
-- Minimum sample: 30 timed ordinary turns after warm-up.
+- Minimum valid sample: 30 timed ordinary turns that complete successfully after warm-up.
 - Warm-up: 5 turns discarded; not included in statistics.
 - Timing boundary: wall-clock from utterance receipt to response emission.
-- Incomplete or failed turns: excluded from latency statistics; counted separately as incomplete. They do not contribute to median or p95.
+- Incomplete or failed turns: excluded from median and p95 latency statistics; counted and reported separately. They cannot be discarded and replaced silently. Repeated attempts to obtain a completing turn must be identified in the results.
+- Completion criterion (mandatory for Engineering PASS): At least 30 valid timed ordinary turns must be obtained. Every required test must produce its specified outcome. An implementation cannot obtain Engineering PASS by selectively completing only easy or fast turns.
 - Ordinary turns: turns that complete within BREC budgets and produce a response.
 
 **Crash recovery acceptance (process-kill tests):** Durable recovery is the sole acceptance criterion. A process killed before writing its summary must recover from durable evidence that survived the interruption (last verified checkpoint on disk). Volatile memory may assist live error reporting during normal operation, but it cannot establish successful recovery after termination. Recovery produces a state consistent with the last verified checkpoint. No false claim of completed reconciliation.
 
-**PASS:** Median latency ≤ 2.0 s, peak memory ≤ 2 GB, and recovery succeeds from durable checkpoint alone. p95 is reported and reviewed but is not a mandatory gate.  
-**FAIL:** Median latency exceeds 2.0 s, peak memory exceeds 2 GB, or recovery requires volatile state that did not survive.
+**PASS:** At least 30 valid timed ordinary turns obtained; median latency ≤ 2.0 s; peak memory ≤ 2 GB; recovery succeeds from durable checkpoint alone. p95 is reported and reviewed but is not a mandatory gate. Failed and incomplete turns are reported and do not silently replace valid samples.  
+**FAIL:** Fewer than 30 valid timed ordinary turns, median latency exceeds 2.0 s, peak memory exceeds 2 GB, recovery requires volatile state that did not survive, or required turns are silently replaced.
 
 **Evidence required:** Timing and memory measurements with reference configuration noted, checkpoint identifiers before and after kill, recovered state comparison.  
 **Remaining limitation:** Thresholds are experimental starting points for the initial knowledge package; they do not establish production capacity or performance under large-scale knowledge.
