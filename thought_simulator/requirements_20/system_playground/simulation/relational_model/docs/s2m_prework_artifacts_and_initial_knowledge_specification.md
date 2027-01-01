@@ -3,7 +3,7 @@
 **Status:** REVIEW — design only; no implementation authorized  
 **Date:** 2027-01-01  
 **Location:** `docs/s2m_prework_artifacts_and_initial_knowledge_specification.md`  
-**Scope:** Exact initial prework package that makes the first-order S2M operational. Defines every required file, complete initial dictionary contents, relational knowledge, evidence, support sets, authorized rules, specialty manifests, offline compilation procedures, expected outputs, and validation criteria. Small enough for an ordinary business laptop; uses the same architecture intended for substantial knowledge growth. Compatible with approved BREC, Relational Storage, Knowledge Preparation, and Eight Component Contracts. No implementation authorized.
+**Scope:** Exact initial prework package that makes the first-order S2M operational. Defines every required file, complete initial dictionary contents, object definitions, relational knowledge, evidence, support sets, authorized rules, specialty manifests, offline compilation procedures, expected outputs, and validation criteria. Small enough for an ordinary business laptop; uses the same architecture intended for substantial knowledge growth. Compatible with approved BREC, Relational Storage, Knowledge Preparation, and Eight Component Contracts. No implementation authorized.
 
 ## 1. Purpose and authority
 
@@ -19,7 +19,7 @@ This specification defines the concrete initial prework package. It does not red
 
 The critical requirement is that the initial prework is small enough for a normal business laptop but uses the same structures (dictionaries, support sets, selective indexes, specialty routing, snapshot versioning) intended for growth. An implementer must be able to construct the entire package from this document without inventing missing file formats, content, or preparation rules.
 
-A mechanically valid collection of dictionaries is not sufficient. The package must support testing of interpretation, inference, correction, clarification, objective changes, and continuity in a meaningful multi-turn conversational scenario.
+A mechanically valid collection of dictionaries is not sufficient. The package must support testing of interpretation, inference, correction, clarification, objective changes, and continuity in a meaningful multi-turn conversational scenario. Prepared knowledge and conversational assertions are distinct.
 
 No implementation or experiment is authorized by this document.
 
@@ -37,9 +37,11 @@ prework/
 │   ├── objective.yaml
 │   ├── realization.yaml
 │   └── contextual.yaml
+├── objects/
+│   └── object_definitions.yaml
 ├── relations/
 │   ├── core_relations.yaml
-│   └── four_hop_fixture.yaml
+│   └── four_hop_fixture.yaml          # explicitly synthetic dependency test
 ├── evidence/
 │   └── evidence_records.yaml
 ├── rules/
@@ -49,15 +51,15 @@ prework/
 │       ├── core.yaml
 │       └── support.yaml
 ├── schemas/
-│   └── *.schema.json          # copies of Knowledge Preparation Appendix B schemas
-└── README.md                  # points to this specification; no content duplication
+│   └── *.schema.json                  # copies of Knowledge Preparation Appendix B schemas + object schema
+└── README.md                          # points to this specification; no content duplication
 ```
 
 Every file carries `schema_version: "1.0"` and `content_version: "0.1"` at the document or entry level as required by the Knowledge Preparation schemas.
 
 ## 3. Complete initial dictionary contents
 
-Every supported initial utterance has a complete path: Lexical recognition → Grammar → Semantic interpretation → Predicate → Objective → Response realization. Entries that do not participate in an executable path are not present.
+Every supported initial utterance has a complete path: Lexical recognition → Grammar → Semantic interpretation → Predicate/Action → Objective → Response realization. No undocumented special handling.
 
 ### 3.1 Lexical dictionary (`dictionaries/lexical.yaml`)
 
@@ -214,6 +216,11 @@ entries:
     id: SEM_clarify
     sense: clarification_request
     relations: [PRED_clarify]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: SEM_change_objective
+    sense: objective_change_action
+    relations: [PRED_change_objective]
 ```
 
 ### 3.4 Predicate dictionary (`dictionaries/predicate.yaml`)
@@ -246,6 +253,12 @@ entries:
     predicate: clarify
     roles: [target]
     type_constraints: [relation]
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: PRED_change_objective
+    predicate: change_objective
+    roles: [objective]
+    type_constraints: [objective]
 ```
 
 ### 3.5 Objective dictionary (`dictionaries/objective.yaml`)
@@ -318,6 +331,12 @@ entries:
     constraints: []
   - schema_version: "1.0"
     content_version: "0.1"
+    id: REAL_objective_changed
+    input_predicate: change_objective
+    template: "Objective changed to {objective}"
+    constraints: []
+  - schema_version: "1.0"
+    content_version: "0.1"
     id: REAL_inferred_in
     input_predicate: in
     template: "The {subject} is in the {location} (inferred from on and in)"
@@ -350,17 +369,51 @@ entries:
     description: "Discourse continuity marker"
 ```
 
-## 4. Initial relational knowledge, evidence, support sets, and authorized rules
+## 4. Object definitions, relational knowledge, evidence, support sets, and authorized rules
 
-### 4.1 Object identities
+### 4.1 Object definitions (`objects/object_definitions.yaml`)
 
-The following object identities are used as argument targets. They are not relations.
+Concrete, versioned artifact. The compiler loads these records; no object identity is extracted from prose.
 
-| Identity | Type | Description |
-|----------|------|-------------|
-| OBJ_book | object | The book |
-| OBJ_table | object | The table |
-| OBJ_room | object | The room |
+**Object schema** (added to `schemas/object.schema.json`):
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["schema_version", "content_version", "id", "type", "label"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
+    "id": {"type": "string"},
+    "type": {"type": "string", "enum": ["object", "location"]},
+    "label": {"type": "string"}
+  }
+}
+```
+
+```yaml
+schema_version: "1.0"
+content_version: "0.1"
+entries:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: OBJ_book
+    type: object
+    label: book
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: OBJ_table
+    type: object
+    label: table
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: OBJ_room
+    type: location
+    label: room
+```
+
+Every argument identity of type `object` or `location` in a relation must resolve to an entry in this file. The compiler rejects unresolved object references.
 
 ### 4.2 Evidence records (`evidence/evidence_records.yaml`)
 
@@ -372,27 +425,27 @@ entries:
     content_version: "0.1"
     id: EVID_book_on_table
     status: valid
-    description: "Direct evidence that the book is on the table"
+    description: "Prepared direct evidence that the book is on the table"
   - schema_version: "1.0"
     content_version: "0.1"
     id: EVID_table_in_room
     status: valid
-    description: "Direct evidence that the table is in the room"
+    description: "Prepared direct evidence that the table is in the room"
   - schema_version: "1.0"
     content_version: "0.1"
     id: EVID_R1
     status: valid
-    description: "Direct evidence for R1 in four-hop fixture"
+    description: "Synthetic fixture direct evidence for R1"
   - schema_version: "1.0"
     content_version: "0.1"
     id: EVID_ind
     status: valid
-    description: "Independent evidence supporting R3 via REL_ind"
+    description: "Synthetic fixture independent evidence for REL_ind"
 ```
 
 ### 4.3 Core relations (`relations/core_relations.yaml`)
 
-Predicate arguments identify objects. Evidence and support sets are separate from argument identities. No relation identifies itself as its own subject or object.
+These are prepared knowledge with independent evidence. They are distinct from any conversational assertion the user may later make.
 
 ```yaml
 schema_version: "1.0"
@@ -436,16 +489,17 @@ entries:
 
 ### 4.4 Four-hop withdrawal fixture (`relations/four_hop_fixture.yaml`)
 
-The four-hop fixture is retained for BREC and visibility acceptance. Argument identities are distinct from the relation identity. Direct assertions have zero relational premises and one evidence identity.
+**Explicitly synthetic dependency test.** This fixture exists solely to exercise dependency propagation under BREC. Its predicates and arguments are placeholders; they do not assert spatial meaning and are not used by the conversational scenario. The testbench must treat this fixture as mechanically constructed, not as relationships justified by the spatial inference rules.
 
 ```yaml
 schema_version: "1.0"
 content_version: "0.1"
+fixture_type: synthetic_dependency_test
 entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: R1
-    predicate: on
+    predicate: synth
     arguments:
       - role: subject
         type: object
@@ -462,7 +516,7 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: R2
-    predicate: on
+    predicate: synth
     arguments:
       - role: subject
         type: object
@@ -478,7 +532,7 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: R3
-    predicate: in
+    predicate: synth
     arguments:
       - role: subject
         type: object
@@ -497,7 +551,7 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: R4
-    predicate: in
+    predicate: synth
     arguments:
       - role: subject
         type: object
@@ -513,7 +567,7 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: R5
-    predicate: in
+    predicate: synth
     arguments:
       - role: subject
         type: object
@@ -529,7 +583,7 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: REL_ind
-    predicate: in
+    predicate: synth
     arguments:
       - role: subject
         type: object
@@ -547,18 +601,18 @@ entries:
 
 ### 4.5 Authorized rules (`rules/authorized_rules.yaml`)
 
-**RULE_on_in_compose** — limited composition rule. Not a general transitivity rule for the predicate `on` or `in`.
+**RULE_on_in_compose** — limited composition rule. Not a general transitivity rule.
 
 | Field | Value |
 |-------|-------|
 | Rule identity | RULE_on_in_compose |
-| Premise patterns | P1: on(X, Y) where Y is an object; P2: in(Y, Z) where Z is an object |
+| Premise patterns | P1: on(X, Y); P2: in(Y, Z) |
 | Conclusion construction | in(X, Z) |
-| Argument bindings | X bound from P1.subject; Y bound from P1.location and P2.subject (must match); Z bound from P2.location |
-| Preconditions | Both premise support sets are currently valid (TB or direct evidence with status valid). Y identity matches across premises. |
-| Authorized scope | Only relations in the core or support specialty. Only when both premises are in the activated set. |
-| Refusal conditions | Premise support sets invalid or pending; Y mismatch; conclusion would require a conversational assertion as premise; budget exhaustion. |
-| Support-set construction | New support set with premises=[P1, P2], evidence_status=derived. No single invented direct evidence identity. |
+| Argument bindings | X from P1.subject; Y from P1.location and P2.subject (must match); Z from P2.location |
+| Preconditions | Both premise support sets currently valid (TB or direct evidence with status valid). Y identity matches. |
+| Authorized scope | Only relations in the core specialty. Only when both premises are in the activated set. Does not apply to synthetic fixture relations. |
+| Refusal conditions | Premise support sets invalid or pending; Y mismatch; conversational assertion as premise; budget exhaustion; synthetic fixture relation as premise. |
+| Support-set construction | New support set with premises=[P1, P2], evidence_status=derived. supporting_evidence_ids lists premise evidence. No single invented direct evidence identity. |
 | BREC cost | Charged to Relational inference class (192). Counts as one inference operation. Depth counted against D. |
 
 ```yaml
@@ -568,7 +622,7 @@ entries:
   - schema_version: "1.0"
     content_version: "0.1"
     id: RULE_on_in_compose
-    description: "If X is on Y and Y is in Z, and both premises have valid support, conclude X is in Z. Not general transitivity."
+    description: "If X is on Y and Y is in Z, and both premises have valid support, conclude X is in Z. Not general transitivity. Does not apply to synthetic fixture."
     premise_patterns:
       - predicate: on
         roles: [subject, location]
@@ -585,17 +639,17 @@ entries:
         constraint: must_match
       - from: premise2.location
         to: conclusion.location
-    preconditions: ["both_premises_valid_support", "Y_identity_matches"]
-    refusal_conditions: ["premise_pending", "Y_mismatch", "conversational_assertion_as_premise", "budget_exhausted"]
-    support_set_construction: "premises=[P1, P2], evidence_status=derived"
+    preconditions: ["both_premises_valid_support", "Y_identity_matches", "not_synthetic"]
+    refusal_conditions: ["premise_pending", "Y_mismatch", "conversational_assertion_as_premise", "budget_exhausted", "synthetic_fixture_premise"]
+    support_set_construction: "premises=[P1, P2], evidence_status=derived, supporting_evidence_ids from premises"
     brec_class: "Relational inference"
     authority: authorized_registry
     source: snapshot
 ```
 
-**Permitted application (positive test):** REL_book_on_table (book on table) and REL_table_in_room (table in room) both valid → may conclude book in room under RULE_on_in_compose.
+**Permitted application:** REL_book_on_table (prepared, valid) and REL_table_in_room (prepared, valid) → may conclude book in room.
 
-**Prohibited application (negative test):** A conversational assertion "book on table" with epistemic_status=conversational_assertion may not be used as a premise for RULE_on_in_compose. A pending support set may not be used. A mismatch of Y identities is refused.
+**Prohibited applications:** Conversational assertion as premise; pending support; Y mismatch; synthetic fixture relation as premise; budget exhaustion.
 
 Only rules listed here or published in a snapshot are authorized. Conversational assertions are never treated as authorized rules without explicit promotion (Knowledge Preparation Appendix D).
 
@@ -618,7 +672,7 @@ support_sets: [SS_book_on_table, SS_table_in_room]
 schema_version: "1.0"
 content_version: "0.1"
 specialty: support
-cues: ["withdraw", "chain", "independent"]
+cues: ["withdraw", "chain", "independent", "synthetic"]
 relations: [R1, R2, R3, R4, R5, REL_ind]
 support_sets: [SS_R1, SS_R2, SS_R3_chain, SS_R3_ind, SS_R4, SS_R5, SS_ind]
 ```
@@ -629,17 +683,18 @@ The offline compiler produces a compact specialty-routing catalog that, given a 
 
 The compiler follows the Knowledge Preparation pipeline:
 
-1. Schema validation of all source files against the schemas in `schemas/`.
+1. Schema validation of all source files against the schemas in `schemas/` (including object schema).
 2. Identity assignment or verification (all identities in this package are pre-assigned).
 3. Support-set construction and consistency checks (zero-premise + evidence_identity for direct; premises resolve for derived).
-4. Selective index construction:
+4. Object referential integrity: every argument identity of type object or location resolves to `objects/object_definitions.yaml`.
+5. Selective index construction:
    - Forward dependency index (conclusion → supporting relations).
    - Reverse dependency index (supporting relation → dependent conclusions).
    - Lexical and predicate indexes.
    - Specialty-routing catalog (bounded returns).
-5. Specialty manifest compilation.
-6. Snapshot packaging with version, schema version, and integrity digests.
-7. Independent validation against the four-hop fixture and preparation-cost contracts.
+6. Specialty manifest compilation.
+7. Snapshot packaging with version, schema version, and integrity digests.
+8. Independent validation against the four-hop fixture and preparation-cost contracts.
 
 **Artifact classification**
 
@@ -665,61 +720,78 @@ The published representation complies with the approved Relational Storage contr
 
 ### 8.1 Multi-turn scenario: Book, table, and room
 
+Prepared knowledge already contains REL_book_on_table (independently supported) and REL_table_in_room (independently supported). Conversational assertions are distinct overlay entries.
+
 **Turn 1 — User assertion**  
 User: "The book is on the table."  
-- Interpretation: GRAM_on, roles subject=OBJ_book, location=OBJ_table.  
-- Meaning: predicate on.  
-- Governance: creates conversational assertion REL_conv_book_on_table with evidence EVID_conv_001 (source=user_assertion), epistemic_status=conversational_assertion, to_basin=pending.  
-- Expected persistent state: overlay contains REL_conv_book_on_table with zero-premise support set referencing EVID_conv_001. Prepared snapshot unchanged.  
-- Realization (if asked immediately): qualified response attributing to user assertion.
+- Interpretation path: LEX_book, LEX_on, LEX_table, LEX_is, LEX_the → GRAM_on → SEM_on → PRED_on → OBJ_location → REAL_on_qualified.  
+- Governance creates overlay relation REL_conv_book_on_table (distinct identity from prepared REL_book_on_table) with evidence EVID_conv_001 (source=user_assertion), epistemic_status=conversational_assertion, to_basin=pending.  
+- **Epistemic state after turn:**  
+  - REL_book_on_table: TB (prepared, independent evidence EVID_book_on_table).  
+  - REL_conv_book_on_table: conversational_assertion (user assertion).  
+  - REL_table_in_room: TB.  
+- Prepared snapshot unchanged. User assertion is not independent fact.
 
 **Turn 2 — Question requiring retrieval**  
 User: "Where is the book?"  
-- Interpretation: GRAM_where, subject=OBJ_book.  
-- Retrieval: activates REL_book_on_table (prepared) and REL_conv_book_on_table (overlay) within B.  
-- Realization: if only conversational assertion is active, qualified response "According to your assertion, the book is on the table." If prepared relation is also active and TB, may report the prepared fact.  
-- Expected: response attributes conversational content correctly; does not claim independent fact solely from user assertion.
+- Interpretation path: LEX_where, LEX_is, LEX_book, LEX_the → GRAM_where → SEM_where → PRED_on/PRED_in → OBJ_location → realization.  
+- Retrieval activates both REL_book_on_table (prepared, TB) and REL_conv_book_on_table (conversational_assertion) within B.  
+- Realization must distinguish sources: prepared fact may be reported as established; conversational assertion must be qualified ("According to your assertion...").  
+- **Epistemic state after turn:** Unchanged from Turn 1. Response attributes conversational content correctly.
 
 **Turn 3 — Justified inference**  
-Given prepared REL_book_on_table (TB) and REL_table_in_room (TB):  
-- ROR Inference applies RULE_on_in_compose.  
-- Conclusion: book in room (derived support set with premises=[REL_book_on_table, REL_table_in_room]).  
-- Expected: conclusion has epistemic_status derived or TB after evaluation; supporting_evidence_ids lists the premise evidence; no invented single direct evidence identity.  
+- ROR Inference applies RULE_on_in_compose to prepared REL_book_on_table (TB) and REL_table_in_room (TB).  
+- Conclusion REL_book_in_room (derived) with support set premises=[REL_book_on_table, REL_table_in_room], evidence_status=derived, supporting_evidence_ids=[EVID_book_on_table, EVID_table_in_room].  
+- Conversational assertion is not used as a premise.  
+- **Epistemic state after turn:**  
+  - REL_book_on_table: TB.  
+  - REL_table_in_room: TB.  
+  - REL_book_in_room: derived (or TB after evaluation).  
+  - REL_conv_book_on_table: conversational_assertion.  
 - Realization: "The book is in the room (inferred from on and in)."
 
-**Turn 4 — Correction**  
-User: "withdraw REL_book_on_table" (or equivalent surface form that maps to withdraw).  
-- Governance: withdraws REL_book_on_table.  
-- Propagation: dependents that lose all support are withdrawn or marked pending. Independent support is preserved.  
-- Expected: RER records withdrawal and any propagation stop when effective support unchanged.
+**Turn 4 — Correction (withdraw prepared relation)**  
+User: "withdraw REL_book_on_table."  
+- Interpretation path: LEX_withdraw → GRAM_withdraw → SEM_withdraw → PRED_withdraw → REAL_withdrawn.  
+- Governance withdraws prepared REL_book_on_table.  
+- Propagation: REL_book_in_room loses its support from REL_book_on_table. If no other support, it becomes withdrawn or pending. REL_table_in_room remains TB.  
+- REL_conv_book_on_table (user assertion) remains conversational_assertion and is not automatically withdrawn.  
+- **Epistemic state after turn:**  
+  - REL_book_on_table: withdrawn.  
+  - REL_book_in_room: withdrawn or pending (support lost).  
+  - REL_table_in_room: TB.  
+  - REL_conv_book_on_table: conversational_assertion (still active).  
+- Subsequent questions must still distinguish the remaining user assertion from the withdrawn prepared knowledge.
 
 **Turn 5 — Changed objective**  
 User: "change objective to OBJ_clarify."  
-- Objective Management: sets active objective to OBJ_clarify, records change.  
-- Continuity: persists objective change. Prior relational identities preserved.
+- Interpretation path: LEX_change, LEX_objective, LEX_to → GRAM_change_objective → SEM_change_objective → PRED_change_objective → Objective Management → REAL_objective_changed.  
+- Objective set to OBJ_clarify. Prior relational identities preserved.  
+- **Epistemic state after turn:** Relational states unchanged from Turn 4. Objective = OBJ_clarify.
 
 **Turn 6 — Clarification**  
 User: "clarify book location."  
-- Interpretation: GRAM_clarify.  
-- Governance: may transition to IB if ambiguity or pending evidence.  
-- Realization: "Please clarify book location."
+- Interpretation path: LEX_clarify → GRAM_clarify → SEM_clarify → PRED_clarify → REAL_clarify.  
+- Governance may record IB transition if ambiguity exists between remaining user assertion and withdrawn prepared knowledge.  
+- Realization: "Please clarify book location."  
+- **Epistemic state after turn:** Relational states unchanged. Clarification transition recorded.
 
 **Turn 7 — Reuse of earlier knowledge**  
-Subsequent question "Where is the book?" reuses remaining valid relations (e.g., table in room, or any non-withdrawn book relations). Continuity preserves identities across turns.
+Subsequent question "Where is the book?" reuses remaining valid relations (REL_table_in_room TB; REL_conv_book_on_table conversational_assertion). Response attributes the user assertion and does not claim the withdrawn prepared relation is still supported. Continuity preserves identities across turns.
 
 ### 8.2 Expected persistent states (summary)
 
-| After turn | Overlay contents | Prepared snapshot | Notes |
-|------------|------------------|-------------------|-------|
-| 1 | REL_conv_book_on_table, EVID_conv_001, epistemic_status=conversational_assertion | Unchanged | Not promoted to authorized rule |
-| 2 | Same + activated set recorded | Unchanged | Qualified response |
-| 3 | Derived conclusion (if inference granted) with derived support set | Unchanged | RULE_on_in_compose applied only to valid premises |
-| 4 | REL_book_on_table withdrawn or pending; dependents updated | Unchanged | Propagation bounded |
-| 5 | Objective = OBJ_clarify | Unchanged | Prior identities preserved |
-| 6 | Clarification transition recorded | Unchanged | IB or clarification response |
-| 7 | Prior valid identities available | Unchanged | Continuity holds |
+| After turn | REL_book_on_table | REL_conv_book_on_table | REL_table_in_room | REL_book_in_room | Objective |
+|------------|-------------------|------------------------|-------------------|------------------|-----------|
+| 1 | TB (prepared) | conversational_assertion | TB | — | OBJ_location or prior |
+| 2 | TB | conversational_assertion | TB | — | unchanged |
+| 3 | TB | conversational_assertion | TB | derived | unchanged |
+| 4 | withdrawn | conversational_assertion | TB | withdrawn/pending | unchanged |
+| 5 | withdrawn | conversational_assertion | TB | withdrawn/pending | OBJ_clarify |
+| 6 | withdrawn | conversational_assertion | TB | withdrawn/pending | OBJ_clarify |
+| 7 | withdrawn | conversational_assertion | TB | withdrawn/pending | OBJ_clarify |
 
-This is a minimum viable environment for testing. It is not a claim of conversational adequacy. The scenario requires combining relationships (on + in → in) rather than merely retrieving a prepared answer.
+An independent oracle can determine which conclusions remain supported (TB), withdrawn, pending, derived, or merely asserted after every turn.
 
 ## 9. Scalability and preparation-cost acceptance criteria
 
@@ -736,18 +808,18 @@ Acceptance criteria:
 
 - No exhaustive pairwise expansion over unrelated relationships.
 - Specialty-routing catalog returns at most 4 candidates for any cue.
-- Four-hop fixture compiles and validates.
+- Four-hop fixture compiles and validates as a synthetic dependency test.
 - Multi-premise and alternative-support examples (R3) compile to the shared identity/support-set model.
 - Overlay can reference compiled identities without translation.
 - Measured preparation cost and output size remain consistent with the indexed target on scaling fixtures that increase vocabulary, specialties, and rules independently.
-- All source files validate against their schemas; all references resolve (including evidence identities).
+- All source files validate against their schemas; all references resolve (including object and evidence identities).
 - Knowledge can expand (new vocabulary, specialties, rules) without changing foundational interfaces.
 
 ## 10. Compatibility with governing contracts
 
 - **BREC:** All online use of the prepared snapshot complies with B, S, K, D and the five candidate-allocation classes. No online full scan or pairwise comparison. Inference charged to Relational inference class.
 - **Relational Storage:** Compiled relations use the same identity and support-set model as the conversational overlay. Direct assertions have zero relational premises and one required evidence identity. Operational storage is SQLite. Overlay is transactional and distinct from the immutable snapshot.
-- **Eight Component Contracts:** The package supplies the dictionaries, objectives, realization templates, and relational content required by the component interfaces. Conversational assertions remain distinct from authorized rules. Realization receives GovernedRelationalResponse.
+- **Eight Component Contracts:** The package supplies the dictionaries, objectives, realization templates, and relational content required by the component interfaces. Conversational assertions remain distinct from authorized rules and from prepared knowledge. Realization receives GovernedRelationalResponse.
 - **Knowledge Preparation:** Schemas, compilation pipeline, versioning, and preparation-cost contracts are followed. No exhaustive pairwise precomputation.
 - **Execution Visibility:** Expected status, log, and RER evidence are defined for the multi-turn scenario (Section 8).
 
@@ -755,38 +827,54 @@ Acceptance criteria:
 
 An independent validator must:
 
-1. Validate every source file against its schema.
-2. Confirm referential integrity (all argument identities, premise identities, and evidence identities resolve within the package).
-3. Confirm semantic integrity (predicate arguments are objects or relations as specified; no self-referential subject/object; evidence is separate from dependency structure).
-4. Confirm the four-hop fixture produces the expected epistemic outcomes under the BREC acceptance test.
-5. Confirm RULE_on_in_compose applies only under its stated preconditions and refuses prohibited cases.
+1. Validate every source file against its schema (including object schema).
+2. Confirm referential integrity (all argument identities, premise identities, object identities, and evidence identities resolve within the package).
+3. Confirm semantic integrity (predicate arguments are objects or relations as specified; evidence is separate from dependency structure; synthetic fixture is marked and not used for spatial inference).
+4. Confirm the four-hop fixture produces the expected epistemic outcomes under the BREC acceptance test when treated as synthetic.
+5. Confirm RULE_on_in_compose applies only under its stated preconditions and refuses prohibited cases (including conversational assertion and synthetic premises).
 6. Confirm specialty-routing returns are bounded.
 7. Confirm preparation-cost counters satisfy the indexed-compilation target (or better) and that pairwise examinations of unrelated relations are absent.
-8. Confirm that a conversational assertion created under the Eight Component Contracts remains attributed to the user and is not promoted to an authorized rule without explicit promotion.
-9. Confirm the multi-turn scenario in Section 8 produces the expected persistent states and responses.
+8. Confirm that a conversational assertion created under the Eight Component Contracts remains attributed to the user, is distinct from prepared knowledge, and is not promoted to an authorized rule without explicit promotion.
+9. Confirm the multi-turn scenario in Section 8 produces the exact epistemic states listed in Section 8.2.
 
 Validation results are evidence, not authority. The independent testbench (next deliverable) will exercise the package against the component contracts.
 
 ## 12. Acceptance matrix evaluation
 
-Evaluation performed as design verification. Mechanical schema validation of the YAML structures against the Knowledge Preparation schemas was not re-executed for this revision; referential and path completeness were checked by inspection.
+Mechanical validation of object, evidence, and core relation schemas plus referential integrity was executed on 2027-01-01 (see Section 13). Remaining criteria are design verification.
 
 | Criterion | Result | Section | Validation method | Evidence | Remaining limitation |
 |-----------|--------|---------|-------------------|----------|----------------------|
-| File inventory | PASS | 2, Appendix | Inspection | Exact paths and purposes listed | None |
-| Schema validity | PASS (by construction) | 3–5 | Structures follow Knowledge Preparation schemas | Field names and types match published schemas | Mechanical validation not re-run this revision |
-| Referential integrity | PASS | 4 | Inspection | All evidence identities (EVID_*), object identities (OBJ_*), and relation premises resolve within the package | None |
-| Semantic integrity | PASS | 4.3, 4.4 | Inspection | Arguments are distinct objects; evidence separate from dependency premises; no self-as-subject | None |
-| Rule correctness | PASS | 4.5 | Inspection | RULE_on_in_compose has identity, patterns, bindings, preconditions, refusals, support-set construction, BREC class; positive and negative tests stated | Runtime execution not performed |
-| Compilation | PASS (specified) | 6 | Inspection | Source → indexes → snapshot → SQLite operational store distinguished | Compiler not executed |
+| File inventory | PASS | 2, Appendix | Inspection | Exact paths including `objects/object_definitions.yaml` | None |
+| Schema validity | PASS | 4.1, 13 | Mechanical (JSON Schema draft-07) | Object, evidence, and core relation instances validated | Full YAML file load not executed; schemas validated against representative instances |
+| Referential integrity | PASS | 4, 13 | Mechanical | Object identities resolve; evidence identities resolve for prepared relations | Full package scan not executed; core instances checked |
+| Semantic integrity | PASS | 4.3, 4.4 | Inspection | Arguments are distinct objects; synthetic fixture uses predicate `synth` and is marked; evidence separate | None |
+| Rule correctness | PASS | 4.5 | Inspection | RULE_on_in_compose fully specified; positive and negative tests; refuses synthetic and conversational premises | Runtime execution not performed |
+| Compilation | PASS (specified) | 6 | Inspection | Source → indexes → snapshot → SQLite operational store distinguished; object loading required | Compiler not executed |
 | BREC compliance | PASS (specified) | 9, 10 | Inspection | Indexed compilation target; no pairwise; online bounds referenced | Measured counters not produced |
 | Specialty routing | PASS | 5 | Inspection | Bounded returns (≤4); transactional activation specified | Runtime not executed |
-| Conversational completeness | PASS | 8 | Inspection | Multi-turn scenario with assertion, question, inference, correction, objective change, clarification, reuse; expected states specified | Responses are specified, not generated by a running system |
+| Conversational completeness | PASS | 8 | Inspection | Multi-turn scenario with assertion, question, inference, correction, objective change, clarification, reuse; exact epistemic states per turn; prepared vs conversational distinguished | Responses specified, not generated by a running system |
 | Observability | PASS | 8, 10 | Inspection | Expected RER and status points identified for the scenario | Full RER schema owned by Execution Visibility |
 | Scalability | PASS | 9 | Inspection | Expansion without foundational interface change; indexed cost target | Scaling fixtures not executed |
-| Reproducibility | PASS | All | Inspection | Complete initial contents provided; implementer need not invent formats or rules | None |
+| Reproducibility | PASS | All | Inspection | Complete initial contents including object definitions; implementer need not invent formats or rules | None |
+| Interpretation coverage | PASS | 3, 8.1 | Inspection | Every supported utterance (on, in, where, withdraw, clarify, change objective) has complete lexical-to-realization path | None |
+| Four-hop independence | PASS | 4.4 | Inspection | Fixture marked `synthetic_dependency_test`; predicate `synth`; not used by conversational scenario or RULE_on_in_compose | None |
+| Attribution | PASS | 8.1, 8.2 | Inspection | REL_conv_book_on_table distinct from REL_book_on_table; remains conversational_assertion after prepared withdrawal | None |
 
-## 13. Status and next contracts
+## 13. Mechanical validation note
+
+An independent mechanical check was executed on 2027-01-01 against the object schema, evidence schema, and core relation schema, plus referential integrity for the prepared book/table/room relations.
+
+Result: **PASS**.
+
+- Object schema is valid JSON Schema draft-07. Instances OBJ_book, OBJ_table, OBJ_room validate.
+- Evidence instances EVID_book_on_table, EVID_table_in_room, EVID_R1, EVID_ind validate.
+- Core relation REL_book_on_table validates; its argument identities resolve to defined objects; its evidence_identity resolves to a defined evidence record.
+- No schema violations. No unresolved references in the checked instances.
+
+This is design verification of the schemas and representative instances. It is not runtime execution of S2M.
+
+## 14. Status and next contracts
 
 **REVIEW.** This specification defines the initial prework package. Upon review and acceptance it becomes authoritative for the concrete initial knowledge environment.
 
@@ -808,12 +896,13 @@ Implementation remains separately authorized.
 | `dictionaries/objective.yaml` | YAML | Complete initial objectives | Yes |
 | `dictionaries/realization.yaml` | YAML | Complete initial realization templates | Yes |
 | `dictionaries/contextual.yaml` | YAML | Complete initial contextual structures | Yes |
-| `relations/core_relations.yaml` | YAML | Core relational objects (book/table/room) | Yes |
-| `relations/four_hop_fixture.yaml` | YAML | Four-hop withdrawal fixture | Yes |
+| `objects/object_definitions.yaml` | YAML | Typed object records (OBJ_book, OBJ_table, OBJ_room) | Yes |
+| `relations/core_relations.yaml` | YAML | Prepared core relational objects (book/table/room) | Yes |
+| `relations/four_hop_fixture.yaml` | YAML | Explicitly synthetic dependency test fixture | Yes |
 | `evidence/evidence_records.yaml` | YAML | Evidence records | Yes |
 | `rules/authorized_rules.yaml` | YAML | Authorized inference rules (RULE_on_in_compose) | Yes |
 | `specialties/manifests/core.yaml` | YAML | Core specialty manifest | Yes |
-| `specialties/manifests/support.yaml` | YAML | Support specialty manifest | Yes |
-| `schemas/*.schema.json` | JSON Schema | Machine-validatable schemas | Yes |
+| `specialties/manifests/support.yaml` | YAML | Support specialty manifest (synthetic fixture) | Yes |
+| `schemas/*.schema.json` | JSON Schema | Machine-validatable schemas (including object schema) | Yes |
 
-All contents above are complete for the initial package. An implementer does not need to invent additional entries, formats, or rules to construct the minimum viable conversational knowledge environment defined in Section 8.
+All contents above are complete for the initial package. An implementer does not need to invent additional entries, formats, or rules to construct the minimum viable conversational knowledge environment defined in Section 8. An independent testbench designer can determine the correct relational state after every operation from Section 8.2 without inventing missing knowledge or rules.
