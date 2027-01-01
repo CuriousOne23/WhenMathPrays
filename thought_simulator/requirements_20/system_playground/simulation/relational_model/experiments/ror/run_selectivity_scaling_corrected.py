@@ -1,10 +1,10 @@
-"""Track A selectivity harness — corrected for R2/R3/R4.
+"""Track A selectivity harness — non-selective control and independent provenance.
 
 Authoritative: docs/ror_selectivity_scaling_proposal.md and authorization.
 R1: candidates originate only from indexed retrieval or previously established derived records.
-R2: four counts + explicit pair-evaluation count so processing cost is not concealed.
-R3: oracle verifies exact provenance of the objective record, not the union of unrelated supports.
-R4: non-selective control performs equivalent reasoning; assertion-only status computed from engine state.
+R2: four counts + explicit pair-evaluation count.
+R3: oracle independently inspects the objective record's support closure on the engine.
+R4: non-selective control forces full-store retrieval and performs equivalent reasoning.
 R5: no engine or prepared-store changes.
 Tiny fixtures only. No Dimension A/B execution.
 """
@@ -81,21 +81,16 @@ def selective_walk_with_derivation(
     hop_limit: int = 8,
     retrieval_bound: int = 1000,
 ) -> Dict[str, Any]:
-    """R1: only indexed or previously derived candidates.
-    R2: counts every pair evaluation so cost is visible.
-    R3: records exact support_ids of the objective-matching derived record.
-    """
     counts = {
         "index_entries_inspected": 0,
         "records_returned": 0,
         "candidates_evaluated": 0,
         "records_used": 0,
-        "pair_evaluations": 0,  # R2: every candidate-pair considered
+        "pair_evaluations": 0,
     }
     truncated_any = False
     hops = 0
     derived_support_ids: Set[str] = set()
-    objective_provenance: Optional[Set[str]] = None  # R3: exact supports of the objective record
     eligible: Set[str] = set()
     current_keys: Set[Tuple[str, str]] = set()
     current_keys.add(("by_relation", objective_relation))
@@ -124,7 +119,7 @@ def selective_walk_with_derivation(
                 for other_id in list(eligible):
                     if other_id == rid:
                         continue
-                    counts["pair_evaluations"] += 1  # R2: count the pair work
+                    counts["pair_evaluations"] += 1
                     other = engine.records.get(other_id)
                     if other is None or other.relation_type != "containment":
                         continue
@@ -133,9 +128,6 @@ def selective_walk_with_derivation(
                         if derived is not None:
                             derived_support_ids.update(derived.support_ids)
                             eligible.add(derived.record_id)
-                            # R3: capture exact provenance if this derivation satisfies the objective
-                            if list(derived.participants) == list(objective_participants):
-                                objective_provenance = set(derived.support_ids)
                             for p in derived.participants:
                                 next_keys.add(("by_participant", p))
                             next_keys.add(("by_relation", derived.relation_type))
@@ -147,14 +139,76 @@ def selective_walk_with_derivation(
         "truncated": truncated_any,
         "hops": hops,
         "derived_support_ids": sorted(derived_support_ids),
-        "objective_provenance": sorted(objective_provenance) if objective_provenance else [],
         "eligible_count": len(eligible),
         "derived_records": [r.to_dict() for r in engine.records.values() if r.origin == "derived"],
     }
 
 
+def full_store_reasoning(
+    engine: RelationalEngine,
+    store: PreparedStore,
+    objective_participants: List[str],
+    bound: int = 100000,
+) -> Dict[str, Any]:
+    """R4: force retrieval of every store record, then perform equivalent derivation.
+    Does not use selective keys. Eligible set is the full returned store.
+    """
+    all_ids = list(store._records.keys())
+    returned = all_ids[:bound]
+    truncated = len(all_ids) > bound
+    eligible: Set[str] = set(returned)
+    pair_evaluations = 0
+    derived_count = 0
+    # Equivalent reasoning: pair every returned containment against every other eligible
+    for rid in returned:
+        rec = engine.records.get(rid)
+        if rec is None or rec.relation_type != "containment":
+            continue
+        for other_id in list(eligible):
+            if other_id == rid:
+                continue
+            pair_evaluations += 1
+            other = engine.records.get(other_id)
+            if other is None or other.relation_type != "containment":
+                continue
+            if other.participants[1] == rec.participants[0]:
+                derived = engine.apply_conditional("trans_containment", [other_id, rid])
+                if derived is not None:
+                    derived_count += 1
+                    eligible.add(derived.record_id)
+    matching = [
+        r for r in engine.records.values()
+        if r.origin == "derived" and list(r.participants) == list(objective_participants)
+        and r.record_support_status == "supported"
+    ]
+    status = "satisfied" if matching else "blocked"
+    return {
+        "records_returned": len(returned),
+        "index_entries_inspected": len(all_ids),
+        "truncated": truncated,
+        "pair_evaluations": pair_evaluations,
+        "derived_count": derived_count,
+        "objective_status": status,
+    }
+
+
+def support_closure(engine: RelationalEngine, start_ids: List[str]) -> Set[str]:
+    """Independent walk of support_ids on the engine. Does not trust walk reports."""
+    closure: Set[str] = set()
+    stack = list(start_ids)
+    while stack:
+        sid = stack.pop()
+        if sid in closure or sid not in engine.records:
+            continue
+        closure.add(sid)
+        for s in engine.records[sid].support_ids:
+            if s not in closure:
+                stack.append(s)
+    return closure
+
+
 def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: Dict[str, Any]) -> Dict[str, Any]:
-    """R3: verify exact provenance of the objective record, not the union of all supports."""
+    """R3: independently inspect the objective record's support closure on the engine."""
     expected_parts = oracle["expected_derived_participants"]
     matching = [
         r for r in engine.records.values()
@@ -164,24 +218,13 @@ def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: 
     actual_status = "satisfied" if matching else "blocked"
     status_ok = actual_status == oracle["expected_objective_status"]
 
-    # Exact provenance of the objective record (R3).
-    # Immediate supports may be intermediate derived records.
-    # Verify the support closure of the objective record contains exactly the expected
-    # asserted supports and no unexpected asserted supports.
-    direct = set(walk_result.get("objective_provenance") or [])
-    # Build closure over engine records
-    closure = set()
-    stack = list(direct)
-    while stack:
-        sid = stack.pop()
-        if sid in closure or sid not in engine.records:
-            continue
-        closure.add(sid)
-        rec = engine.records[sid]
-        for s in rec.support_ids:
-            if s not in closure:
-                stack.append(s)
-    asserted_in_closure = {sid for sid in closure if engine.records[sid].origin == "asserted"}
+    # Independent inspection: start from the objective record's own support_ids
+    if matching:
+        direct = list(matching[0].support_ids)
+        closure = support_closure(engine, direct)
+        asserted_in_closure = {sid for sid in closure if engine.records[sid].origin == "asserted"}
+    else:
+        asserted_in_closure = set()
     expected_supports = set(oracle["expected_support_ids"])
     if actual_status == "satisfied":
         missing = expected_supports - asserted_in_closure
@@ -189,7 +232,6 @@ def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: 
         support_ok = not missing and not unexpected
     else:
         support_ok = True
-    actual_provenance = asserted_in_closure
     if oracle["expected_objective_status"] == "satisfied" and actual_status != "satisfied":
         status_ok = False
         support_ok = False
@@ -215,7 +257,7 @@ def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: 
         "objective_status_ok": status_ok,
         "actual_objective_status": actual_status,
         "support_ids_ok": support_ok,
-        "actual_support_ids": sorted(actual_provenance),  # R3: objective provenance, not union
+        "actual_support_ids": sorted(asserted_in_closure),
         "withdrawal_ok": withdrawal_ok,
         "status_after_withdrawal": status_after,
         "missing_record_refused": missing_ok,
@@ -230,45 +272,31 @@ def nonselective_control(
     objective_relation: str,
     bound: int = 100000,
 ) -> Dict[str, Any]:
-    """R4: perform equivalent reasoning over the full store, then evaluate the objective."""
-    all_ids = list(store._records.keys())
-    returned = all_ids[:bound]
-    # Run a full-store walk (no selective key filter) using the same derivation path
-    walk = selective_walk_with_derivation(
-        engine, store, objective_participants, objective_relation,
-        retrieval_bound=bound,
-    )
-    # Objective status from actual engine state after the walk
-    matching = [
-        r for r in engine.records.values()
-        if r.origin == "derived" and list(r.participants) == list(objective_participants)
-        and r.record_support_status == "supported"
-    ]
-    status = "satisfied" if matching else "blocked"
+    """R4: full-store retrieval and equivalent reasoning, then objective evaluation."""
+    result = full_store_reasoning(engine, store, objective_participants, bound=bound)
     return {
         "control": "nonselective",
         "objective_participants": objective_participants,
-        "records_returned": len(returned),
-        "index_entries_inspected": len(all_ids),
-        "truncated": len(all_ids) > bound,
-        "objective_status": status,
-        "pair_evaluations": walk["counts"]["pair_evaluations"],
+        "records_returned": result["records_returned"],
+        "index_entries_inspected": result["index_entries_inspected"],
+        "truncated": result["truncated"],
+        "pair_evaluations": result["pair_evaluations"],
+        "derived_count": result["derived_count"],
+        "objective_status": result["objective_status"],
+        "full_store_reasoning": True,
     }
 
 
 def assertion_only_control(fixture: Dict[str, Any]) -> Dict[str, Any]:
-    """R4: compute objective status from actual engine state; no hard-coded result."""
     eng = RelationalEngine()
     for rid in fixture["chain_ids"]:
         rec = fixture["engine"].records[rid]
         eng.add_asserted(list(rec.participants), rec.relation_type)
-    # No rule registered
     attempted = eng.apply_conditional(
         "trans_containment",
         fixture["chain_ids"][:2] if len(fixture["chain_ids"]) >= 2 else fixture["chain_ids"],
     )
     derived = [r for r in eng.records.values() if r.origin == "derived"]
-    # Status from engine state, not a fixed False
     expected_parts = fixture["objective_participants"]
     matching = [
         r for r in eng.records.values()
@@ -306,7 +334,6 @@ def run_tiny_characterization(depth: int = 3, n_distractors: int = 5, bound: int
         "truncated": walk["truncated"],
         "hops": walk["hops"],
         "derived_support_ids": walk["derived_support_ids"],
-        "objective_provenance": walk["objective_provenance"],
         "eligible_count": walk["eligible_count"],
         "oracle": oracle_result,
         "nonselective_control": ns,
