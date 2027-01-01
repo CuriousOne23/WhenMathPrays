@@ -11,12 +11,13 @@ This specification defines the persistent storage of relational knowledge and th
 
 - Persistent relational identities and their lifecycle.
 - Forward and reverse dependency indexes.
-- Support-state changes and alternative support.
+- Support-state changes and alternative support via support sets.
 - Transactional inference and resumable propagation.
 - Crash recovery and durable commit boundaries.
 - Specialty loading and unloading without loss of established knowledge.
 - SQLite schema, indexes, and migration contracts.
 - Interaction of the persistent structured log and recovery checkpoints with storage transactions.
+- Distinction between immutable prepared knowledge snapshots and mutable conversational knowledge overlays.
 
 BREC remains authoritative for computational bounds. Execution Visibility remains authoritative for evidence format and verification. No implementation or experiment is authorized by this document.
 
@@ -36,77 +37,95 @@ Identities are never reused. Withdrawal does not delete the identity or its hist
 
 ## 3. Forward and reverse dependency indexes
 
-Two indexes are maintained for every published knowledge snapshot:
+Two logical indexes are maintained. Terminology is consistent with the approved BREC contract:
 
-- Forward dependency index: from a supporting relation to the relations it supports.
-- Reverse dependency index: from a supported relation to the relations that support it.
+- Forward dependency index: from a conclusion to its supporting relationships (the premises or support sets that justify it).
+- Reverse dependency index: from a supporting relationship to the conclusions that depend on it.
 
-Both indexes are immutable within a knowledge snapshot version. Online updates occur only through a new snapshot publication or through explicit, transactional revision of support edges that does not alter historical snapshots.
+The physical database may maintain both access paths for efficient lookup in either direction. Both indexes are immutable within a prepared knowledge snapshot version. Online conversational updates occur only in the transactional overlay (see Section 5) and do not alter the underlying published snapshot indexes.
 
 Index lookups are charged against the BREC index-probe budget. Pagination is bounded. No exhaustive scan of either index is permitted during an ordinary turn.
 
-## 4. Support-state changes and alternative support
+## 4. Support-state changes, support sets, and alternative support
 
-A relation is supported if and only if at least one of its supporting relations is currently supported. Support is not transitive by automatic derivation; it is evaluated only through the reverse-dependency index.
+A conclusion is supported if and only if at least one complete, authorized support set remains valid.
 
-When a supporting relation is withdrawn, the reverse-dependency index identifies dependents. For each dependent:
+A support set is a collection of required premises. All premises within a support set must currently be supported (or be direct assertions with valid evidence) for the support set to be valid. Multiple independent support sets provide alternative justifications for the same conclusion.
 
-- If alternative support remains, the dependent’s effective support state is unchanged and propagation stops.
-- If all support is lost, the dependent is marked pending or withdrawn and propagation continues under the inference budget.
+Direct assertions are treated as support sets of size one whose validity is determined by their associated evidence status rather than by further relational premises.
 
-Independent support (a supporting relation not itself dependent on the withdrawn chain) is recorded as an ordinary reverse-dependency edge. The four-hop fixture in Execution Visibility is the acceptance test for correct termination when alternative support exists.
+When a supporting relationship is withdrawn or its support status changes, the reverse dependency index identifies affected conclusions. For each affected conclusion the runtime evaluates its support sets:
 
-## 5. Transactional inference and resumable propagation
+- If at least one complete support set remains valid, the conclusion’s effective support state is unchanged and further propagation from that conclusion stops.
+- If no complete support set remains valid, the conclusion is marked pending or withdrawn and propagation continues under the inference budget.
 
-Inference propagation is transactional. A propagation begins with a durable pending-frontier record. Each support-state reevaluation and each resulting epistemic transition is applied under a storage transaction that also advances the frontier.
+This semantics preserves multi-premise inference (a conclusion requiring both A and B is not preserved when only A remains) and alternative justification. Independent support is an ordinary alternative support set. The four-hop fixture in Execution Visibility remains the acceptance test for correct termination when an alternative support set exists.
 
-Propagation is resumable: on restart the pending frontier is read and processing continues from the last committed dependency. Resumption is idempotent; a dependency is reevaluated only if its effective support state may have changed since the last evaluation.
+## 5. Prepared snapshots and conversational overlay
+
+Prepared knowledge consists of immutable, versioned snapshots produced offline. A snapshot contains relations, support sets, dependency indexes, and specialty manifests. It is never modified in place.
+
+Conversational knowledge consists of transactionally updated assertions, support-state changes, dependency revisions, and inquiry records that occur during ordinary turns. These updates are stored in a persistent transactional overlay that references the underlying prepared snapshot.
+
+The runtime never needs to publish a new prepared knowledge snapshot merely because a conversational assertion is corrected or a support status changes. Overlay updates are applied under the transactional rules of Section 6. Specialty loading and unloading affect only which portions of the snapshot and overlay are resident; they do not modify the published snapshot indexes.
+
+## 6. Transactional inference and resumable propagation
+
+Inference propagation is transactional and operates on the conversational overlay. A propagation begins with a durable pending-frontier record in the overlay. Each support-state reevaluation and each resulting epistemic transition is applied under a storage transaction that also advances the frontier.
+
+Propagation is resumable: on restart the pending frontier is read from the overlay and processing continues from the last committed dependency. Resumption is idempotent; a dependency is reevaluated only if its effective support state may have changed since the last evaluation.
 
 No partial propagation may leave persistent knowledge appearing fully reconciled. Conclusions that depend on an incomplete frontier remain marked pending.
 
-## 6. Crash recovery and durable commit boundaries
+## 7. Crash recovery and durable commit boundaries
 
-Durable commit boundaries are the storage transactions that advance the pending frontier or publish a support-state change. Recovery records required by Execution Visibility are written inside or immediately after these transactions and reference the frontier and state identities rather than copying structures.
+Durable commit boundaries are the storage transactions that advance the pending frontier or publish a support-state change in the overlay. Recovery records required by Execution Visibility are written inside or immediately after these transactions and reference the frontier and state identities rather than copying structures.
 
 On restart, recovery proceeds only from the last verified durable checkpoint. If a transaction failed before commit, the prior frontier remains the recovery point and no uncommitted state is treated as reconciled.
 
 Persistence-I/O costs of recovery checkpoints and frontier updates are charged to the explicit persistence-I/O budget. Checkpoint payloads remain bounded independent of N.
 
-## 7. Specialty loading and unloading
+## 8. Specialty loading and unloading
 
-Specialty slices are loaded and unloaded by conversational cue under the resident-specialty budget. Loading a specialty adds its relations and dependency edges to the searchable indexes for the current knowledge snapshot; it does not alter established identities or previously committed support states.
+Specialty slices are loaded and unloaded by conversational cue under the resident-specialty budget. Loading a specialty adds its relations and dependency edges from the prepared snapshot (and any overlay entries) to the searchable working set; it does not alter established identities, the published snapshot indexes, or previously committed support states.
 
-Unloading a specialty removes it from the resident working set but retains all identities, dependency records, and support states in the persistent store. Previously established knowledge is never lost by unloading.
+Unloading a specialty removes it from the resident working set but retains all identities, dependency records, and support states in the persistent store (snapshot plus overlay). Previously established knowledge is never lost by unloading.
 
 Specialty manifests are versioned and referenced by the knowledge snapshot. Loading is charged against the specialty and index-probe budgets.
 
-## 8. SQLite schema, indexes, and migration contracts
+## 9. SQLite schema, indexes, and migration contracts
 
-The persistent store is a single SQLite database per knowledge snapshot (or a versioned set of databases). Required tables include:
+The persistent store consists of an immutable prepared-knowledge database (or versioned set) plus a transactional overlay database. Required tables in the prepared snapshot include:
 
-- `relations`: identity, type, specialty, current support status, version.
-- `forward_deps`: supporter_id, supported_id.
-- `reverse_deps`: supported_id, supporter_id.
+- `relations`: identity, type, specialty, version.
+- `support_sets`: support_set_id, conclusion_id, premise_ids (or equivalent normalized form).
+- `forward_deps`: conclusion_id, supporter_id (or support_set_id).
+- `reverse_deps`: supporter_id, conclusion_id.
+
+The overlay contains:
+
+- `overlay_support_status`: relation_id, current_status, turn_id, sequence.
 - `pending_frontier`: turn_id, last_sequence, frontier_identity, inference_status.
 - `support_history`: relation_id, from_status, to_status, turn_id, sequence.
+- Conversational assertions and inquiry records as required.
 
-Indexes exist on identity columns and on the dependency foreign keys. All ordinary-turn queries use these indexes; no full-table scans are permitted under BREC.
+Indexes exist on identity columns and on the dependency foreign keys in both stores. All ordinary-turn queries use these indexes; no full-table scans are permitted under BREC.
 
-Schema migrations are versioned, forward-only within a snapshot lineage, and recorded in a `schema_version` table. A published knowledge snapshot is immutable; revisions produce a new snapshot version.
+Schema migrations are versioned, forward-only within a snapshot lineage, and recorded in a `schema_version` table. A published knowledge snapshot is immutable; revisions produce a new snapshot version. Overlay schema changes are independent and do not require snapshot republishing.
 
-## 9. Interaction with structured log and recovery checkpoints
+## 10. Interaction with structured log and recovery checkpoints
 
 The persistent structured log required by Execution Visibility records consequential decisions, resource counters, errors, and recovery evidence. Log records reference relation identities, frontier identities, and turn identifiers; they do not duplicate dependency graphs.
 
-Recovery checkpoints and log writes that must be durable occur inside or immediately after the storage transactions that advance the frontier. They are charged to the persistence-I/O budget and must not create unnecessary disk overhead beyond that budget. Non-durable operational status messages are not written to the structured log.
+Recovery checkpoints and log writes that must be durable occur inside or immediately after the storage transactions that advance the frontier in the overlay. They are charged to the persistence-I/O budget and must not create unnecessary disk overhead beyond that budget. Non-durable operational status messages are not written to the structured log.
 
 Checkpoint or log-write failure follows the persistence-failure rules of Execution Visibility: no claim of durable reconciliation, in-memory retention where possible, independent diagnostic channel, and recovery only from the last verified durable checkpoint.
 
-## 10. Compliance
+## 11. Compliance
 
-All storage operations comply with BREC resource budgets (index probes, candidate activation, specialty residency, persistence-I/O) and with Execution Visibility evidence requirements (RER references, recovery records, completeness flags). Independent verification uses the four-hop fixture and observable persistent state.
+All storage operations comply with BREC resource budgets (index probes, candidate activation, specialty residency, persistence-I/O) and with Execution Visibility evidence requirements (RER references, recovery records, completeness flags). Independent verification uses the four-hop fixture and observable persistent state (snapshot plus overlay).
 
-## 11. Status and next contracts
+## 12. Status and next contracts
 
 **REVIEW.** This specification is the third of the governing design deliverables. Upon review and acceptance it becomes authoritative for persistent relational storage and dependency contracts.
 
