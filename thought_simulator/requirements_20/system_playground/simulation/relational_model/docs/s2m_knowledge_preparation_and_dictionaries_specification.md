@@ -19,13 +19,13 @@ This specification defines how S2M acquires, organizes, validates, and compiles 
 - Independent validation and scalability tests.
 - Identity and support-set compatibility between prepared knowledge and the conversational overlay.
 - Prohibition on exhaustive pairwise precomputation.
-- Artifact inventory, machine-validatable schemas, representative initial content, specialty-routing catalog, and preparation-cost contracts (Appendices A–C).
+- Artifact inventory, machine-validatable schemas, representative initial content, specialty-routing catalog, preparation-cost contracts, and knowledge-acquisition authority (Appendices A–D).
 
 The central architectural property this specification must establish is that substantial new vocabulary, knowledge, specialties, and relational rules can be added without modifying the fundamental S2M engine or introducing unbounded online work.
 
 A small initial knowledge collection is not an incomplete knowledge architecture. The first-order machine already possesses structures for objects and relationships, conditions and rules, conversational objectives, temporal context, alternative interpretations, evidence and uncertainty, language realization, and specialty knowledge.
 
-Appendices A, B, and C are authoritative parts of this specification.
+Appendices A, B, C, and D are authoritative parts of this specification.
 
 No implementation or experiment is authorized by this document.
 
@@ -52,7 +52,7 @@ Each dictionary is a versioned source artifact. The compiler consumes them; the 
 
 ## 4. YAML and JSON schemas
 
-Source knowledge is expressed in versioned YAML or JSON schemas. Exact fields, types, enumerations, constraints, and cross-reference rules are defined in Appendix B.
+Source knowledge is expressed in versioned YAML or JSON schemas. Exact fields, types, enumerations, constraints, and cross-reference rules for every mandatory artifact are defined in Appendix B.
 
 Required schema elements include:
 
@@ -70,7 +70,7 @@ Schemas are published with the source artifacts. The compiler validates every in
 
 The first published snapshot must contain a minimal, self-contained set sufficient for the four-hop withdrawal acceptance fixture and for a small number of ordinary conversational turns on ordinary business-laptop hardware.
 
-Representative examples for lexical interpretation, grammatical construction, predicate definition, multi-premise inference, alternative support, conversational objective, language realization, and specialty manifest are provided in Appendix B. Initial content is illustrative and versioned; it is not a claim of conversational adequacy.
+Complete, independently schema-valid examples with consistent identities, required version fields, and relational arguments are provided in Appendix B. Initial content is illustrative and versioned; it is not a claim of conversational adequacy.
 
 ## 6. Offline compilation pipeline
 
@@ -162,18 +162,32 @@ Versioning convention: each file carries a `schema_version` and `content_version
 
 ## Appendix B — Schemas and Initial Content
 
-Machine-validatable structures and representative examples. Schemas are JSON Schema draft-07 compatible; examples are valid instances.
+Machine-validatable structures and representative examples. Schemas are JSON Schema draft-07 compatible; examples are complete, independently valid instances with consistent identities and required version fields.
 
-### B.1 Core relation schema (excerpt)
+### B.1 Complete schemas (required fields and constraints)
 
+**Core relation**
 ```json
 {
   "type": "object",
-  "required": ["id", "predicate", "support_sets"],
+  "required": ["schema_version", "content_version", "id", "predicate", "arguments", "support_sets"],
   "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
     "id": {"type": "string"},
     "predicate": {"type": "string"},
-    "arguments": {"type": "array", "items": {"type": "object"}},
+    "arguments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "type"],
+        "properties": {
+          "role": {"type": "string"},
+          "type": {"type": "string"},
+          "identity": {"type": "string"}
+        }
+      }
+    },
     "support_sets": {
       "type": "array",
       "items": {
@@ -190,74 +204,168 @@ Machine-validatable structures and representative examples. Schemas are JSON Sch
 }
 ```
 
-### B.2 Representative examples
+**Objective**
+```json
+{
+  "type": "object",
+  "required": ["schema_version", "content_version", "id", "description", "success_conditions", "priority"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
+    "id": {"type": "string"},
+    "description": {"type": "string"},
+    "success_conditions": {"type": "array", "items": {"type": "string"}},
+    "priority": {"type": "integer"}
+  }
+}
+```
 
-**Lexical interpretation**
+**Realization**
+```json
+{
+  "type": "object",
+  "required": ["schema_version", "content_version", "id", "input_predicate", "template"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
+    "id": {"type": "string"},
+    "input_predicate": {"type": "string"},
+    "template": {"type": "string"},
+    "constraints": {"type": "array", "items": {"type": "string"}}
+  }
+}
+```
+
+**Contextual**
+```json
+{
+  "type": "object",
+  "required": ["schema_version", "content_version", "id", "type"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
+    "id": {"type": "string"},
+    "type": {"type": "string", "enum": ["temporal", "alternative", "discourse"]},
+    "references": {"type": "array", "items": {"type": "string"}},
+    "description": {"type": "string"}
+  }
+}
+```
+
+Lexical, grammatical, semantic, and predicate schemas follow the same pattern: required `schema_version`, `content_version`, and `id`, plus type-specific required fields. Cross-references are by identity string. The compiler rejects any artifact that fails its schema.
+
+### B.2 Representative complete examples
+
+**Lexical**
 ```yaml
+schema_version: "1.0"
+content_version: "0.1"
 id: LEX_001
 surface: "supports"
 lemma: "support"
 pos: verb
 ```
 
-**Grammatical construction**
+**Grammatical**
 ```yaml
+schema_version: "1.0"
+content_version: "0.1"
 id: GRAM_001
 pattern: "X supports Y"
 roles: [supporter, supported]
 ```
 
-**Predicate definition**
+**Predicate**
 ```yaml
+schema_version: "1.0"
+content_version: "0.1"
 id: PRED_supports
 predicate: supports
 roles: [supporter, supported]
 type_constraints: [relation, relation]
 ```
 
-**Multi-premise inference**
+**Multi-premise relation (distinct identity)**
 ```yaml
-id: REL_C
+schema_version: "1.0"
+content_version: "0.1"
+id: REL_C_multi
 predicate: supports
+arguments:
+  - role: supporter
+    type: relation
+    identity: REL_A
+  - role: supported
+    type: relation
+    identity: REL_B
 support_sets:
   - premises: [REL_A, REL_B]
     evidence_status: derived
+specialty: core
 ```
 
-**Alternative support**
+**Alternative-support relation (distinct identity)**
 ```yaml
-id: REL_C
+schema_version: "1.0"
+content_version: "0.1"
+id: REL_C_alt
 predicate: supports
+arguments:
+  - role: supporter
+    type: relation
+    identity: REL_ind
+  - role: supported
+    type: relation
+    identity: REL_C_multi
 support_sets:
   - premises: [REL_A, REL_B]
+    evidence_status: derived
   - premises: [REL_ind]
+    evidence_status: direct
+specialty: core
 ```
 
-**Conversational objective**
+**Objective**
 ```yaml
+schema_version: "1.0"
+content_version: "0.1"
 id: OBJ_001
 description: "Maintain coherent relational response"
 success_conditions: ["no_pending_frontier", "budget_compliant"]
 priority: 1
 ```
 
-**Language realization**
+**Realization**
 ```yaml
+schema_version: "1.0"
+content_version: "0.1"
 id: REAL_001
 input_predicate: supports
 template: "{supporter} supports {supported}"
 constraints: [active_voice]
 ```
 
+**Contextual**
+```yaml
+schema_version: "1.0"
+content_version: "0.1"
+id: CTX_001
+type: temporal
+references: [REL_C_multi]
+description: "Current turn context"
+```
+
 **Specialty manifest**
 ```yaml
+schema_version: "1.0"
+content_version: "0.1"
 specialty: core
 cues: ["support", "relation"]
-relations: [REL_001, REL_002]
+relations: [REL_C_multi, REL_C_alt]
 support_sets: [SS_001]
 ```
 
-Full schemas for objective, realization, and contextual structures follow the same pattern of required fields, typed properties, and cross-references by identity. The compiler rejects any artifact that fails schema validation.
+All examples carry required version fields, use distinct identities where they represent different relations, and include argument structures where the schema requires them. They validate against the schemas in B.1.
 
 ## Appendix C — Compilation and Scaling Contracts
 
@@ -265,26 +373,45 @@ Full schemas for objective, realization, and contextual structures follow the sa
 
 The compiler produces a compact, indexed specialty-routing catalog. Given a cue, the catalog returns at most a configured bound (initial engineering limit: 4) of candidate specialty identifiers. The catalog is an index, not a scan. Online specialty discovery uses this catalog and is charged against the specialty and index-probe budgets. Hidden linear or quadratic scans over all specialties are prohibited.
 
-### C.2 Preparation metrics
+### C.2 Preparation metrics and complexity target
+
+Let:
+
+- R = number of relations compiled.
+- J = number of support sets compiled.
+- E = number of explicit dependency edges constructed.
+- L = number of lexical and specialty index entries written.
 
 The compiler emits measured counters for every run:
 
 - Source artifact count and total size.
-- Relations compiled.
-- Support sets compiled.
-- Index entries written (forward, reverse, lexical, specialty-routing).
-- Pairwise candidate examinations (must remain O(relations + support_sets), not O(N²)).
+- R, J, E, L.
 - Output snapshot size.
 - Wall-clock preparation time (reported separately from online latency).
 
-Acceptance requires that pairwise candidate examinations grow linearly with compiled relations and support sets, not quadratically, as measured on scaling fixtures that increase vocabulary, specialties, and rules independently.
+A defensible preparation target for suitable indexed compilation algorithms is O((R + J + E + L) log (R + J + E + L)). This is a proposed target, not a guarantee for every validation or migration procedure. The important prohibition remains exhaustive pairwise expansion over unrelated relationships. Acceptance requires that measured work and output size remain consistent with this target (or better) on scaling fixtures that increase vocabulary, specialties, and rules independently, and that pairwise examinations of unrelated relations remain absent.
 
 ### C.3 Acceptance tests
 
 - Four-hop withdrawal fixture compiles and validates.
-- Multi-premise and alternative-support examples compile to the shared identity/support-set model.
+- Multi-premise and alternative-support examples compile to the shared identity/support-set model with distinct identities.
 - Specialty-routing catalog returns bounded candidates.
-- Preparation-cost counters satisfy the linear-growth bound on scaling fixtures.
+- Preparation-cost counters satisfy the indexed-compilation target on scaling fixtures.
 - Overlay can reference compiled identities without translation.
+- All mandatory examples validate against their schemas.
 
 These tests are part of the independent validation required by Section 10.
+
+## Appendix D — Knowledge Acquisition and Rule Authority
+
+New knowledge is admitted under explicit provenance, validation, and authority rules. The following categories are distinguished:
+
+| Category | Provenance | Validation | Authority | May become general rule |
+|----------|------------|------------|-----------|-------------------------|
+| Engineer-authored definition | Source dictionary under knowledge-prep ownership | Schema + identity uniqueness | Highest; compiled into snapshot | Yes, if designated |
+| Imported assertion | External source with recorded origin | Schema + evidence check | Limited; requires explicit promotion | Only after validation |
+| Conversational assertion | Overlay entry from a turn | Evidence status recorded; not auto-promoted | Turn-local unless promoted | No |
+| Candidate rule | Proposed during conversation or import | Must pass independent validation | None until validated | No |
+| Validated inference rule | Promoted from candidate or engineer-authored | Full support-set and consistency checks | Snapshot authority after promotion | Yes |
+
+A conversational assertion is never treated as an authorized general inference rule. Promotion from candidate or imported assertion to validated rule requires an explicit, recorded validation step and produces a new snapshot version or an overlay entry marked as validated. Provenance is retained in every case. The compiler and runtime reject any attempt to treat a conversational assertion as a general rule without this promotion.
