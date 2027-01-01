@@ -1,6 +1,6 @@
 # S2M Eight Component Contracts
 
-**Status:** REVIEW — design only; no implementation authorized  
+**Status:** APPROVED — design contract accepted; no implementation authorized  
 **Date:** 2027-01-01  
 **Location:** `docs/s2m_eight_component_contracts.md`  
 **Scope:** Engineering contracts for the eight components of the first-order S2M conversational machine. Sufficiently precise for implementation and independent verification. No code or experiments authorized.
@@ -524,7 +524,7 @@ Passing internal flags are not sufficient. The independent testbench inspects ac
 
 **Requirements that cannot yet be satisfied:** none that block design review. Full conversational adequacy is not claimed and is not required for this contract. Governance remains provisional by design.
 
-**Recommended disposition:** REVIEW. Ready for design review against the five evaluation questions. Do not mark APPROVED without review.
+**Recommended disposition:** APPROVED. Design contract accepted as the fifth S2M design deliverable. Implementation remains separately authorized.
 
 No implementation or experimental execution is authorized.
 
