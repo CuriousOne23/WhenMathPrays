@@ -8,7 +8,7 @@
 **Scope:** Standalone relational model. No Path A changes.  
 **Authorization:** Bounded implementation of the machinery and fixtures described here is authorized. Experimental execution is not authorized.  
 **Boundaries:** A3 remains paused. A4 remains unauthorized. First Flight CLOSED. Phase 2 Stages 2–3 COMPLETE.  
-**Revision note:** Incorporates prior corrections plus variable binding continuity for Fixture A and explicit contradiction propagation for Fixture B.
+**Revision note:** Incorporates prior corrections plus presence-in-vehicle relation for Fixture A and explicit inclusion of assignment in Fixture B required conditions.
 
 ## 1. Purpose
 
@@ -81,16 +81,16 @@ These are executable specifications. They are not yet executed. All licensing ru
 - event(meeting, office, 15:00) — supported
 - transport(car, home, office, before 15:00) — supported
 - access(office, authorized) — supported
-- context(event = meeting) — supported   (explicit binding of event variable)
 
 **Generic conditional rules (prepared knowledge, not engine code):**
 - `(containment(X, Y) | location(Y, L)) → location(X, L)`
-- `(transport(vehicle, origin, destination, before T) | location(item, vehicle)) → location(item, destination) @ before T`  
-  Binding: vehicle is bound by the transport premise; item is bound by a prior location(item, vehicle) derived from containment + location(car, home), yielding location(book, car).
-- `(location(item, destination) @ before T | access(destination, authorized) | context(event)) → available(item, event)`  
-  Binding: event is bound by the explicit context record; destination and T are bound by the location premise.
+- `(containment(item, vehicle) | transport(vehicle, origin, destination, before T)) → present_in(item, vehicle)`  
+  This establishes presence within the transport vehicle as a distinct relation. The car is treated as a vehicle, not assumed to be a location.
+- `(present_in(item, vehicle) | transport(vehicle, origin, destination, before T)) → location(item, destination) @ before T`
+- `(location(item, destination) @ before T | access(destination, authorized) | event(event_id, destination, T)) → available(item, event_id)`  
+  Binding: event_id, destination, and T are bound by the event premise; item and destination are bound by the location premise.
 
-These rules ensure relational continuity: location(book, home) derives location(book, car); transport then derives location(book, office) @ before 15:00; the final rule binds the event via context. No unbound variables. No book-specific inference logic is in the engine.
+These rules ensure a valid derivation chain: containment establishes location(book, home); the presence-in-vehicle rule establishes present_in(book, car) from containment(book, car) via the bag chain plus the transport record; transport then establishes location(book, office) @ before 15:00; the availability rule connects the derived arrival to the event’s declared location and time. No book-specific inference logic is in the engine. No invalid location(book, car) derivation.
 
 **Objective:** available(book, meeting)
 
@@ -98,13 +98,13 @@ These rules ensure relational continuity: location(book, home) derives location(
 
 **Expected derivations:**
 - location(book, home) via the first conditional rule.
-- location(book, car) via the first conditional rule (continuity step).
-- location(book, office) @ before 15:00 via the second conditional rule.
-- available(book, meeting) via the third conditional rule (event bound by context).
+- present_in(book, car) via the second conditional rule.
+- location(book, office) @ before 15:00 via the third conditional rule.
+- available(book, meeting) via the fourth conditional rule (event bound by the event record).
 
 **Expected evidence transitions:**
 - Initial: available supported; objective satisfied.
-- After hypothetical transport failure (withdrawal of the transport record only): the temporal location condition becomes neither; available becomes neither; objective becomes blocked.
+- After hypothetical transport failure (withdrawal of the transport record only): present_in and the temporal location condition become neither; available becomes neither; objective becomes blocked.
 
 **Expected trace events:**
 - Retrievals with index, criteria, population, completeness, and coverage evidence.
@@ -128,11 +128,16 @@ These rules ensure relational continuity: location(book, home) derives location(
 
 **Contradiction propagation rule (prepared knowledge, not engine code):**
 - If a required condition of an objective is explicitly contradicted, the objective is unsatisfied.  
-  Absence of a derivation is not treated as negation. A contradicted prerequisite that is explicitly required by the objective produces unsatisfied directly.
+  Absence of a derivation is not treated as negation.
 
 **Objective:** completable(task)
 
-**Required conditions:** ready(task) supported and completable_before supported. The prerequisite is an explicit required condition of the objective.
+**Required conditions (explicit set):**
+- assigned(resource_X, agent) supported
+- ready(task) supported
+- completable_before(task, 17:00) supported
+
+The assignment condition is included explicitly in the required-condition set. This makes the withdrawal-versus-contradiction distinction deterministic.
 
 The existence of a deadline record does not establish that the task can be completed before it. The temporal condition is supplied by the explicit completable_before record.
 
@@ -141,18 +146,18 @@ The existence of a deadline record does not establish that the task can be compl
 - completable(task) via the second conditional rule when the temporal condition is supported.
 
 **Expected evidence transitions:**
-- Initial: ready and completable_before supported; objective satisfied.
+- Initial: assigned, ready, and completable_before supported; objective satisfied.
 - After hypothetical withdrawal of the assignment record only (no contradicting record added): assigned becomes neither; ready becomes neither; objective becomes blocked.
-- After addition of a contradicting record for the assignment: assigned becomes explicitly contradicted; because the assignment is an explicit required condition of the objective, the objective becomes unsatisfied (not merely blocked by absence of derivation).
+- After addition of a contradicting record for the assignment: assigned becomes explicitly contradicted; because assigned is an explicit required condition of the objective, the objective becomes unsatisfied.
 
 **Expected trace events:**
 - Same retrieval and hypothetical recording requirements as Fixture A.
 - Causal reuse demonstration: a relational object established while checking prerequisites is later used in the completeness evaluation; withdrawing its support changes the outcome from satisfied to blocked.
 - Contradiction propagation recorded when an explicit required condition is contradicted.
 
-**Expected outcome:** Objective blocked after withdrawal-only; objective unsatisfied after explicit contradiction of a required condition; justified candidate remedy that restores the assignment (with the four required evidence elements). Absence of a derivation is not treated as negation.
+**Expected outcome:** Objective blocked after withdrawal-only; objective unsatisfied after explicit contradiction of the assignment (a required condition); justified candidate remedy that restores the assignment (with the four required evidence elements). Absence of a derivation is not treated as negation.
 
-Both fixtures must be executable by the identical component interfaces. No fixture-specific code is permitted in the engine. Withdrawal of support is not treated as automatic contradiction. Variable bindings are fully grounded. Contradiction propagates to objective status only through explicitly required conditions.
+Both fixtures must be executable by the identical component interfaces. No fixture-specific code is permitted in the engine. Withdrawal of support is not treated as automatic contradiction. Variable bindings are fully grounded. Contradiction propagates to objective status only through explicitly required conditions. Presence within a vehicle is established by a distinct relation, not by treating a container as a location.
 
 ## 4. Verification Requirements (under implementation authorization)
 
@@ -170,6 +175,7 @@ Both fixtures must be executable by the identical component interfaces. No fixtu
 - Treating withdrawal as automatic contradiction.
 - Inferring temporal satisfaction solely from the existence of a deadline record.
 - Treating absence of a derivation as negation.
+- Treating a container as a location without an explicit presence relation.
 
 ## 6. Next Step
 
