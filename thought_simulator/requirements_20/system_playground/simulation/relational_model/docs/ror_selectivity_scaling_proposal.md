@@ -1,12 +1,13 @@
 # ROR Selectivity and Scaling Characterization
 
-**Status:** PROPOSED — authorization pending  
+**Status:** PROPOSED — revised for authorization decision  
 **Date:** 2027-01-01  
 **Track:** A — Engineering efficiency  
 **Collaborators:** CuriousOne23, Copilot, Grok  
 **Baseline:** ROR first execution, closed and accepted. Closeout: `docs/ror_first_execution_closeout.md`  
 **Scope:** Characterize the existing ROR machine. No new reasoning capability.  
-**Authorization:** Documentation only. Experimental execution is not authorized.  
+**Authorization:** Documentation only. Experimental execution is not authorized.
+**Revision:** Three protocol clarifications. Counts are separated. Multi-hop selection is specified. The retrieval bound is recorded per configuration.  
 **Boundaries:** Stage 4 optimization not authorized. Path A integration not authorized. A3 paused. A4 unauthorized. No engine optimization. No neural comparison. No phone-class hardware.
 
 ## 1. Purpose
@@ -37,11 +38,28 @@ It may not add reasoning rules to the engine, change derivation semantics, or op
 
 ## 5. Selection rule
 
-The harness does not receive a preselected list of relevant record ids.
+The harness does not receive a preselected list of relevant record ids, and it does not receive the expected derivation chain.
 
-From the objective’s participants and relation, the harness forms selection keys and queries the declared indexes. Candidates for a conditional step are the records those queries return. The selection rule is recorded with the run.
+Initial keys come from the objective’s participants and relation. The harness queries the declared indexes with those keys. Candidates for a step are the records those queries return.
 
-If a query returns more than a declared bound, the run records incomplete selection and does not scan the remainder. That bound is part of the experiment.
+### Multi-hop selection
+
+A later hop may depend on an intermediate record whose participants do not appear in the original objective. Selection proceeds only from what the previous hop established:
+
+1. Query with the objective’s own participants and relation.
+2. For each candidate returned and used, form the next keys from that record’s participants and relation.
+3. Query again. The new candidates are eligible for the next hop.
+4. Stop at a declared hop limit, or when a query returns no new candidates, or when the retrieval bound truncates the query.
+
+The harness does not insert the expected intermediate. If the chain cannot be reached by this walk, the run records the hop at which selection stopped and the oracle fails. That is a result.
+
+### Retrieval bound
+
+Every configuration records its declared retrieval bound before the run. The bound is a maximum number of records returned per query.
+
+In Dimension A the bound is fixed. In Dimension B the bound is set at least as large as the relevant set for that configuration, or the run reports incomplete selection and does not treat truncation as successful scaling.
+
+A query that meets the bound records `truncated=true` and does not scan the remainder.
 
 Distractors share index keys with relevant records. An exact-key lookup over a unique key is not a selectivity test.
 
@@ -70,12 +88,23 @@ A run whose oracle cannot be checked is an experimental failure, not an architec
 
 ## 8. Measurements
 
+Four counts are recorded separately. None of them is a substitute for another.
+
+| Count | What it is |
+|---|---|
+| Index entries inspected | Entries the index walk touched to answer the query, including entries that yielded no returned record. |
+| Records returned | Records the query handed back, after the retrieval bound. |
+| Candidates evaluated | Returned records that were tested against a rule pattern. |
+| Records used | Records that appear in the support ids of a derived conclusion. |
+
+A low used-count does not imply cheap selection. Index entries inspected and candidates evaluated are the selectivity evidence.
+
 Primary, instrumented:
 
 - Objective status against the oracle.
 - Support ids against the oracle.
-- Records returned, records examined, records used.
-- Retrieval count and whether selection was truncated.
+- The four counts above, per hop and in total.
+- Retrieval count, hop count, declared bound, and whether any query was truncated.
 - Refusal and incomplete-retrieval events.
 
 Secondary, hardware, labeled as such:
