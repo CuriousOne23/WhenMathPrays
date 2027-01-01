@@ -8,7 +8,7 @@
 **Scope:** Standalone relational model. No Path A changes.  
 **Authorization:** Bounded implementation of the machinery and fixtures described here is authorized. Experimental execution is not authorized.  
 **Boundaries:** A3 remains paused. A4 remains unauthorized. First Flight CLOSED. Phase 2 Stages 2–3 COMPLETE.  
-**Revision note:** Incorporates prior corrections plus record-level support vs evidence polarity, complete Fixture A derivation chain, and explicit temporal justification for Fixture B.
+**Revision note:** Incorporates prior corrections plus variable binding continuity for Fixture A and explicit contradiction propagation for Fixture B.
 
 ## 1. Purpose
 
@@ -36,12 +36,14 @@ Evidence-state calculation is pure: given the set of supporting and contradictin
 
 - `apply_conditional(rule, working_layer) → Optional[DerivedRecord] | Refusal`  
   Rule form: `(R | C) → D`.  
-  Returns a derived record only if C is in the supported evidence state in the working layer; otherwise returns `antecedent_not_supported`.
+  Returns a derived record only if C is in the supported evidence state in the working layer; otherwise returns `antecedent_not_supported`.  
+  All variables in the conclusion must be bound by the premises or by an explicitly declared context record.
 - `apply_temporal(record, interval) → TemporalRecord`  
   Forms: before, after, during.
 - `evaluate_objective(objective, working_layer) → ObjectiveStatus`  
   Status: satisfied | unsatisfied | blocked.  
-  Both-state required conditions block satisfaction. Neither-state required conditions produce blocked if no stronger blocking state exists.
+  Both-state required conditions block satisfaction. Neither-state required conditions produce blocked if no stronger blocking state exists.  
+  If a required condition is explicitly contradicted, the objective is unsatisfied. Absence of a derivation is not treated as negation.
 - All operations leave the prepared store immutable.
 
 ### 2.3 Bounded retrieval interface
@@ -68,7 +70,7 @@ No component may contain scenario-specific rules.
 
 ## 3. Experimental Fixture Contracts
 
-These are executable specifications. They are not yet executed. All licensing rules are supplied as prepared knowledge, not hard-coded.
+These are executable specifications. They are not yet executed. All licensing rules are supplied as prepared knowledge, not hard-coded. Every rule variable is bound by its premises or by an explicitly declared context.
 
 ### Fixture A – Resource availability
 
@@ -79,13 +81,16 @@ These are executable specifications. They are not yet executed. All licensing ru
 - event(meeting, office, 15:00) — supported
 - transport(car, home, office, before 15:00) — supported
 - access(office, authorized) — supported
+- context(event = meeting) — supported   (explicit binding of event variable)
 
 **Generic conditional rules (prepared knowledge, not engine code):**
 - `(containment(X, Y) | location(Y, L)) → location(X, L)`
-- `(transport(vehicle, origin, destination, before T) | location(item, vehicle)) → location(item, destination) @ before T`
-- `(location(item, destination) @ before T | access(destination, authorized)) → available(item, event)`
+- `(transport(vehicle, origin, destination, before T) | location(item, vehicle)) → location(item, destination) @ before T`  
+  Binding: vehicle is bound by the transport premise; item is bound by a prior location(item, vehicle) derived from containment + location(car, home), yielding location(book, car).
+- `(location(item, destination) @ before T | access(destination, authorized) | context(event)) → available(item, event)`  
+  Binding: event is bound by the explicit context record; destination and T are bound by the location premise.
 
-These rules complete the derivation chain: containment establishes initial location, transport establishes movement and timing, and access establishes the final availability condition. No book-specific inference logic is in the engine.
+These rules ensure relational continuity: location(book, home) derives location(book, car); transport then derives location(book, office) @ before 15:00; the final rule binds the event via context. No unbound variables. No book-specific inference logic is in the engine.
 
 **Objective:** available(book, meeting)
 
@@ -93,8 +98,9 @@ These rules complete the derivation chain: containment establishes initial locat
 
 **Expected derivations:**
 - location(book, home) via the first conditional rule.
-- location(book, office) @ before 15:00 via the second conditional rule (transport antecedent supported).
-- available(book, meeting) via the third conditional rule (access antecedent supported).
+- location(book, car) via the first conditional rule (continuity step).
+- location(book, office) @ before 15:00 via the second conditional rule.
+- available(book, meeting) via the third conditional rule (event bound by context).
 
 **Expected evidence transitions:**
 - Initial: available supported; objective satisfied.
@@ -102,7 +108,7 @@ These rules complete the derivation chain: containment establishes initial locat
 
 **Expected trace events:**
 - Retrievals with index, criteria, population, completeness, and coverage evidence.
-- Application of the prepared conditional rules with antecedent-eligibility checks.
+- Application of the prepared conditional rules with antecedent-eligibility checks and variable bindings recorded.
 - Hypothetical branch open, re-evaluation, explicit acceptance or refusal.
 - Objective status at each step.
 
@@ -120,9 +126,13 @@ These rules complete the derivation chain: containment establishes initial locat
 - `(prerequisite(T, R) | assigned(R, A)) → ready(T)`
 - `(ready(T) | completable_before(T, deadline)) → completable(T)`
 
+**Contradiction propagation rule (prepared knowledge, not engine code):**
+- If a required condition of an objective is explicitly contradicted, the objective is unsatisfied.  
+  Absence of a derivation is not treated as negation. A contradicted prerequisite that is explicitly required by the objective produces unsatisfied directly.
+
 **Objective:** completable(task)
 
-**Required conditions:** ready(task) supported and completable_before supported.
+**Required conditions:** ready(task) supported and completable_before supported. The prerequisite is an explicit required condition of the objective.
 
 The existence of a deadline record does not establish that the task can be completed before it. The temporal condition is supplied by the explicit completable_before record.
 
@@ -133,20 +143,21 @@ The existence of a deadline record does not establish that the task can be compl
 **Expected evidence transitions:**
 - Initial: ready and completable_before supported; objective satisfied.
 - After hypothetical withdrawal of the assignment record only (no contradicting record added): assigned becomes neither; ready becomes neither; objective becomes blocked.
-- Separate explicit-contradiction case (if tested): addition of a contradicting record for the assignment produces explicitly contradicted; objective becomes unsatisfied.
+- After addition of a contradicting record for the assignment: assigned becomes explicitly contradicted; because the assignment is an explicit required condition of the objective, the objective becomes unsatisfied (not merely blocked by absence of derivation).
 
 **Expected trace events:**
 - Same retrieval and hypothetical recording requirements as Fixture A.
 - Causal reuse demonstration: a relational object established while checking prerequisites is later used in the completeness evaluation; withdrawing its support changes the outcome from satisfied to blocked.
+- Contradiction propagation recorded when an explicit required condition is contradicted.
 
-**Expected outcome:** Objective blocked after withdrawal-only; justified candidate remedy that restores the assignment (with the four required evidence elements). The specification distinguishes this from an explicit-contradiction case that would produce unsatisfied. Deadline satisfaction is not inferred from the existence of a deadline.
+**Expected outcome:** Objective blocked after withdrawal-only; objective unsatisfied after explicit contradiction of a required condition; justified candidate remedy that restores the assignment (with the four required evidence elements). Absence of a derivation is not treated as negation.
 
-Both fixtures must be executable by the identical component interfaces. No fixture-specific code is permitted in the engine. Withdrawal of support is not treated as automatic contradiction.
+Both fixtures must be executable by the identical component interfaces. No fixture-specific code is permitted in the engine. Withdrawal of support is not treated as automatic contradiction. Variable bindings are fully grounded. Contradiction propagates to objective status only through explicitly required conditions.
 
 ## 4. Verification Requirements (under implementation authorization)
 
-- Unit tests for evidence-state calculation (preserving record-level supported/unsupported distinction), conditional eligibility, objective-status mapping (both blocks, neither blocks), and branch isolation.
-- Trace inspection confirming retrieval boundaries and coverage evidence are recorded.
+- Unit tests for evidence-state calculation (preserving record-level supported/unsupported distinction), conditional eligibility with variable binding, objective-status mapping (both blocks, neither blocks, explicit contradiction of required condition yields unsatisfied), and branch isolation.
+- Trace inspection confirming retrieval boundaries, coverage evidence, and variable bindings are recorded.
 - No experimental execution of the full fixtures until a separate authorization decision.
 
 ## 5. What This Specification Does Not Authorize
@@ -158,6 +169,7 @@ Both fixtures must be executable by the identical component interfaces. No fixtu
 - Replacement of existing content_id / record_id or record-level support semantics.
 - Treating withdrawal as automatic contradiction.
 - Inferring temporal satisfaction solely from the existence of a deadline record.
+- Treating absence of a derivation as negation.
 
 ## 6. Next Step
 
