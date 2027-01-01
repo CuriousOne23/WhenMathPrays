@@ -63,14 +63,6 @@ Every document is listed here with a short description of what it contains.
 
 ---
 
-## 📚 S2M First-Order Conversational Layer
-
-| Document | What it is |
-|---|---|
-| [`docs/s2m_brec_specification.md`](docs/s2m_brec_specification.md) | **S2M Bounded Relational Execution Contract (BREC)** — governing computational constraints for the first-order S2M layer: resource budgets, O(1) activation scheduler, incremental dependency traversal, exhaustion and recovery invariants, and the four-hop withdrawal acceptance fixture. Status: REVIEW. No implementation authorized. |
-
----
-
 ## 🎮 Scenarios & Simulation
 
 | Document | What it is |
@@ -168,5 +160,4 @@ within WhenMathPrays, organized by engineering phase.
 | I want to build my own scenario | [`docs/SCENARIO_CONFIGURATION_GUIDE.md`](docs/SCENARIO_CONFIGURATION_GUIDE.md) |
 | I want to understand the software | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 | I want to contribute | [`docs/architecture/05_CODING_GUIDELINES.md`](docs/architecture/05_CODING_GUIDELINES.md) |
-| I want the S2M computational contract | [`docs/s2m_brec_specification.md`](docs/s2m_brec_specification.md) |
 | I want everything, indexed | You are here |
