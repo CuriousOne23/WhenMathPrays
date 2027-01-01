@@ -277,7 +277,6 @@ class RelationalEngine:
         }
 
     def _match_pattern(self, pattern: Dict[str, Any], rec: RelationalRecord) -> Optional[Dict[str, str]]:
-        """Match a pattern against a record. Returns bindings or None."""
         if pattern.get("relation") and pattern["relation"] != rec.relation_type:
             return None
         pats = pattern.get("participants", [])
@@ -299,43 +298,53 @@ class RelationalEngine:
         rule_id: str,
         antecedent_record_ids: List[str],
     ) -> Optional[RelationalRecord]:
-        """Apply a registered conditional rule. Matches antecedents against the pattern, establishes bindings, rejects unbound variables."""
+        """Apply a registered conditional rule with multi-antecedent matching and binding consistency."""
         if rule_id not in self.conditional_rules:
             self._refuse("missing_rule", [rule_id])
             return None
 
         rule = self.conditional_rules[rule_id]
         pattern = rule["antecedent"]
-        if not antecedent_record_ids:
-            self._refuse("missing_antecedent", [])
+        min_antecedents = pattern.get("min_antecedents", 1)
+
+        if not antecedent_record_ids or len(antecedent_record_ids) < min_antecedents:
+            self._refuse("missing_antecedent", antecedent_record_ids)
             return None
 
-        # Match the first antecedent against the pattern (simplified single-antecedent matching)
-        rid0 = antecedent_record_ids[0]
-        if rid0 not in self.records:
-            self._refuse("missing_record", antecedent_record_ids)
-            return None
-        rec0 = self.records[rid0]
-        if rec0.record_support_status != "supported":
-            self._refuse("antecedent_not_supported", antecedent_record_ids)
-            return None
-        if self.content_evidence_state(rec0.content_id) != "supported":
-            self._refuse("antecedent_not_supported", antecedent_record_ids)
-            return None
+        # Validate all antecedents and collect consistent bindings
+        combined_bindings: Dict[str, str] = {}
+        for rid in antecedent_record_ids:
+            if rid not in self.records:
+                self._refuse("missing_record", antecedent_record_ids)
+                return None
+            rec = self.records[rid]
+            if rec.record_support_status != "supported":
+                self._refuse("antecedent_not_supported", antecedent_record_ids)
+                return None
+            if self.content_evidence_state(rec.content_id) != "supported":
+                self._refuse("antecedent_not_supported", antecedent_record_ids)
+                return None
 
-        bindings = self._match_pattern(pattern, rec0)
-        if bindings is None:
-            self._refuse("pattern_mismatch", antecedent_record_ids)
-            return None
+            bindings = self._match_pattern(pattern, rec)
+            if bindings is None:
+                self._refuse("pattern_mismatch", antecedent_record_ids)
+                return None
+
+            # Enforce consistency across antecedents
+            for var, val in bindings.items():
+                if var in combined_bindings and combined_bindings[var] != val:
+                    self._refuse("inconsistent_binding", antecedent_record_ids)
+                    return None
+                combined_bindings[var] = val
 
         # Ensure all conclusion variables are bound
         conc = rule["conclusion"]
         for p in conc.get("participants", []):
-            if p.startswith("?") and p[1:] not in bindings:
+            if p.startswith("?") and p[1:] not in combined_bindings:
                 self._refuse("unbound_variable", antecedent_record_ids)
                 return None
 
-        participants = [bindings.get(p[1:], p) if p.startswith("?") else p for p in conc.get("participants", [])]
+        participants = [combined_bindings.get(p[1:], p) if p.startswith("?") else p for p in conc.get("participants", [])]
         relation = conc.get("relation", "unknown")
         temporal = conc.get("temporal_scope", "current")
 
@@ -360,7 +369,7 @@ class RelationalEngine:
                 "record": derived.to_dict(),
                 "rule_id": rule_id,
                 "antecedents": antecedent_record_ids,
-                "bindings": bindings,
+                "bindings": combined_bindings,
             }
         )
         return derived
@@ -406,7 +415,6 @@ class RelationalEngine:
         return result
 
     def apply_temporal(self, record_id: str, interval: str, temporal_evidence_id: str) -> Optional[RelationalRecord]:
-        """Temporal qualification. Requires a supported temporal evidence record."""
         if record_id not in self.records or temporal_evidence_id not in self.records:
             self._refuse("missing_record", [record_id, temporal_evidence_id])
             return None
@@ -498,13 +506,12 @@ class RelationalEngine:
         if not acceptance_record:
             self._refuse("missing_acceptance", [name])
             return
-        # Transfer derived records from the branch snapshot that were created after the branch opened
-        # (simplified: copy any records present in snapshot but not in base)
         snap = self.branches[name]["snapshot"]
         for rid, rec in snap.items():
             if rid not in self.records and rec.origin == "derived":
-                self.records[rid] = deepcopy(rec)
-                self.records[rid].provenance = f"promoted:{name}:{rec.provenance}"
+                transferred = deepcopy(rec)
+                transferred.provenance = f"promoted:{name}:{transferred.provenance}"
+                self.records[rid] = transferred
         self.branches[name]["promoted"] = True
         self.trace.append(
             {
