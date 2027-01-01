@@ -6,6 +6,8 @@
 **Status:** Experimental execution completed within achieved bounds. Computational bottleneck observed. Full proposed scaling range not achieved.  
 **This is not a successful completion of the full approved characterization.**
 
+**Acceptance:** Accepted 2027-01-01. Closeout classification PARTIAL CHARACTERIZATION CLOSED is the authoritative Track A status. Index and README synchronized. No further Track A execution is authorized by this acceptance.
+
 ## A. Authorization and scope
 
 **Original experimental question.** Does the online computational cost of the current ROR machine track relevant relational knowledge rather than the total prepared store, and does that cost grow with relevant complexity?
