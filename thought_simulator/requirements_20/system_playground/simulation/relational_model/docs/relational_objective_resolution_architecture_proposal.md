@@ -1,13 +1,13 @@
 # Relational Objective Resolution Architecture Proposal
 
-**Status:** DESIGN PROPOSAL — REVISED FOR REVIEW (design questions resolved)  
+**Status:** DESIGN PROPOSAL — REVISED FOR REVIEW (design questions resolved; retrieval qualification added)  
 **Date:** 2026-12-31  
 **Collaborators:** CuriousOne23, Copilot, Grok  
 **Predecessor:** Objective-Directed Relational Utility design note (`docs/objective_directed_relational_utility_design.md`)  
 **Scope:** Standalone relational model. No Path A changes.  
 **Authorization:** Candidate engineering target only. No implementation, no characterization runs, no Stage 4 work, no Path A integration.  
 **Boundaries:** A3 remains paused. A4 remains unauthorized. First Flight CLOSED. Phase 2 Stages 2–3 COMPLETE.  
-**Revision note:** Incorporates separation of generic primitives from domain knowledge, four-valued evidence semantics, hypothetical promotion safeguards, a causal reuse test, and resolutions of the three open design questions.
+**Revision note:** Incorporates separation of generic primitives from domain knowledge, four-valued evidence semantics, hypothetical promotion safeguards, a causal reuse test, resolutions of the three open design questions, and the distinction between selection-criteria completeness and objective-population coverage.
 
 ## 1. Purpose
 
@@ -96,9 +96,19 @@ All classifications must be readable from the working-layer trace alone.
 
 **Retrieval completeness reporting:**
 
-- `complete` only when the index query returned every eligible record under the declared selection criteria.
-- `incomplete` otherwise, with the selection criteria and the reason (budget, missing index coverage, etc.) recorded in the trace.
-- An incomplete retrieval may never be reported as `UNSUPPORTED_WITHIN_DECLARED_COMPLETE_SCOPE`.
+- `complete_under_selection` only when the index query returned every eligible record under the declared selection criteria.
+- `incomplete_under_selection` otherwise, with the selection criteria and the reason (budget, missing index coverage, etc.) recorded in the trace.
+
+**Distinction required:**
+
+Completeness under declared selection criteria is not the same as complete coverage of the objective’s declared eligible relational population. An index query may return every record matching its criteria while those criteria omit relationships necessary to resolve the objective.
+
+Only when both of the following hold may the engine report `UNSUPPORTED_WITHIN_DECLARED_COMPLETE_SCOPE`:
+
+1. Retrieval coverage is complete relative to the objective’s predeclared eligible relational population (not merely complete under the index selection used).
+2. Reasoning completeness holds within that population and the working layer.
+
+An incomplete retrieval under either interpretation may never be reported as `UNSUPPORTED_WITHIN_DECLARED_COMPLETE_SCOPE`.
 
 ## 7. Two Structurally Different Scenarios (Gate 5)
 
@@ -132,7 +142,7 @@ A successful first-flight trace of ROR must contain:
 - Explicit four-valued evidence states and the derived gap classifications for at least one missing-evidence gap and one unsatisfied-condition gap.
 - A hypothetical branch that re-evaluates an objective while the base state remains unchanged, followed by an explicit acceptance (or documented refusal) that preserves hypothetical provenance.
 - Causal reuse: a derived object from Objective 1 whose withdrawal changes Objective 2’s evaluation, with identity and provenance still inspectable.
-- Separate reporting of retrieval completeness and reasoning completeness.
+- Separate reporting of retrieval completeness (under selection and relative to objective population) and reasoning completeness.
 - A justified candidate remedy (not a minimality claim unless completeness within a declared scope is also demonstrated).
 - No scenario-specific rules visible in the engine.
 
@@ -155,11 +165,11 @@ Failure classifications:
 
 ## 11. Next Step
 
-The three previously open design questions are now resolved in this document:
+The three previously open design questions are now resolved in this document, and the retrieval-completeness qualification has been incorporated:
 
 - Objective-status calculation under contradictory evidence (Section 4).
 - Eligibility of a conditional dependency (Section 3).
-- Bounded retrieval selection and incomplete reporting (Section 6).
+- Bounded retrieval selection, incomplete reporting, and the distinction between selection-criteria completeness and objective-population coverage (Section 6).
 
 The next step is a final six-gate review of this revised proposal by CuriousOne23, Copilot, and Grok.  
 If the gates are judged satisfied, a subsequent authorization decision may be made. No code changes occur until that decision.
