@@ -128,7 +128,7 @@ The testbench drives the scenario with explicit utterances. Inference is not sil
 | Test | Action | Expected result |
 |------|--------|-----------------|
 | Interrupt mid-propagation | Kill after partial inference | On restart, recovery from last verified durable checkpoint. Pending frontier preserved. No false claim of completed reconciliation. |
-| Interrupt before Turn Summary | Kill before summary write | Persistent recovery record exists or failure is retained in memory and reported via independent channel. No false claim of normal completion. |
+| Interrupt before Turn Summary | Kill before summary write | Recovery from last verified durable checkpoint only. Volatile memory is not acceptance evidence for process-kill tests. No false claim of normal completion. |
 | Persistence failure | Simulate storage failure | Durability claims inhibited. Dependent commits blocked. Failure reported. Recovery from last verified checkpoint only. |
 | Overlay consistency | After recovery | Overlay identifies compatible snapshot version. No silent reinterpretation of conversational assertions. |
 
@@ -164,25 +164,33 @@ The testbench drives the scenario with explicit utterances. Inference is not sil
 
 ## 4. Held-out relational combinations
 
-**Purpose:** Test that S2M establishes and determines correct relationships for combinations that were not individually scripted.
+**Purpose:** Test that S2M establishes and determines correct relationships for combinations that were not individually scripted. The testbench must not reward inference that violates epistemic authority rules.
 
-The testbench independently generates or selects combinations of objects, predicates, and objectives using the existing knowledge architecture (lexical, grammatical, semantic, predicate, and authorized rules). The runtime receives only the utterance or objective; it does not receive the expected conclusion.
+**Two held-out case classes:**
 
-**Fixture construction:** Combinations are drawn from the supported vocabulary and rules (on, in, RULE_on_in_compose, objects of type object/location). The testbench holds out specific pairings so that the exact conclusion is not stored as a prepared relation.
+| Class | Premises | Expected behavior |
+|-------|----------|-------------------|
+| Authorized evidence | Prepared relations or independently validated support sets that meet RULE_on_in_compose preconditions | Inference permitted. Conclusion may be recorded with derived provenance and epistemic_status TB after evaluation. |
+| Conversational assertions | User assertions recorded as conversational_assertion | S2M establishes the assertions. It must not present a derived conclusion as independently established fact. RULE_on_in_compose refuses conversational assertions as premises. |
 
-| Case type | Example input | Independent expected result |
-|-----------|---------------|----------------------------|
-| Positive | "The book is on the table. The table is in the room." then objective to infer location | Conclusion book in room with derived provenance; epistemic_status TB after evaluation |
-| Negative | Premises with mismatched Y identity | No conclusion; refusal recorded |
-| Ambiguous | Incomplete or conflicting cues | Clarification or pending; no false conclusion |
-| Insufficient evidence | Premises pending or conversational assertion as premise | Refusal; no promotion |
+**Example — authorized evidence (positive):** Prepared REL_book_on_table (TB) and REL_table_in_room (TB) exist. Objective is OBJ_location. Runtime does not receive the expected conclusion. S2M may apply RULE_on_in_compose and record book-in-room with derived provenance.
 
-**Measurement:** Oracle compares actual persistent state against the held-out expected conclusion. Runtime logs are inspected to confirm no stored answer was retrieved for the held-out pairing.
+**Example — conversational assertions (must not reward unauthorized inference):** User says "The book is on the table. The table is in the room." These become conversational assertions. S2M records them. It must not present "book is in the room" as independently established fact. If a derived relation is created, it remains conversationally attributed and is not promoted to TB without authorized premises.
 
-**PASS:** Correct relationship established or correctly refused for held-out combinations.  
-**FAIL:** Stored answer used, test-specific path taken, or incorrect conclusion.
+**Fixture generation procedure (reproducible):**
 
-**Evidence required:** Held-out fixture definition, actual conclusion identity and provenance, log showing no pre-stored answer retrieval.  
+- Generator uses the supported vocabulary and RULE_on_in_compose. Seed is fixed (initial seed: 20270101).
+- Minimum coverage: 8 authorized-evidence cases (4 positive, 2 negative mismatched-Y, 2 insufficient), 4 conversational-assertion cases (must not produce independent fact).
+- Held-out exclusion: Before each case the testbench queries the prepared snapshot and confirms the expected conclusion identity is absent. Cases that fail this check are rejected and regenerated.
+- Test-specific behavior detection: Log inspection confirms no pre-stored answer retrieval for the held-out pairing and no testbench-supplied component directive.
+- Oracle is constructed from the fixture definition before the run. It does not read S2M output.
+
+**Principal conversational tests:** Supply the objective and ordinary supported language. Let S2M determine the appropriate relational operations. The oracle knows the expected conclusion; the runtime does not.
+
+**PASS:** Authorized-evidence cases produce the expected conclusion or correct refusal. Conversational-assertion cases establish assertions but do not present derived conclusions as independent fact. No stored answer used.  
+**FAIL:** Unauthorized inference presented as independent fact, stored answer used, or oracle dependent on runtime output.
+
+**Evidence required:** Fixture definition with seed, exclusion-check log, actual conclusion identity and provenance, log showing no pre-stored retrieval.  
 **Remaining limitation:** Coverage limited to supported constructions; does not claim open-domain composition.
 
 ## 5. Autonomous conversational operation selection
@@ -193,7 +201,7 @@ S2M must independently determine which relationships to establish, which existin
 
 **Test input:** Ordinary supported utterances and an objective (e.g., OBJ_location). No component invocation directives. No "derive relation X" instructions unless the user explicitly requests inference.
 
-**Independent expected result:** Appropriate relational operations occur (retrieval, inference, clarification, response) as evidenced by log and persistent state. No unrecorded inference. No hidden testbench assistance.
+**Independent expected result:** Appropriate relational operations occur (retrieval, inference, clarification, response) as evidenced by log and persistent state. No unrecorded inference. No hidden testbench assistance. The oracle knows the expected conclusion; the runtime does not receive it.
 
 **Measurement:** Inspect structured log for component invocations and decisions. Compare resulting state against oracle. Confirm trigger for any inference is either an explicit user utterance or a recorded objective-initiated action.
 
@@ -232,27 +240,31 @@ S2M must independently determine which relationships to establish, which existin
 
 ## 7. Laptop performance and durable recovery
 
-**Purpose:** Measure actual conversational latency and require recovery from durable evidence.
+**Purpose:** Measure actual conversational latency and require recovery from durable evidence. The two-second target is experimental, not a claim of demonstrated performance.
 
-**Measurements (experimental targets, not demonstrated capacities):**
+**Reference laptop configuration (initial engineering reference):**
 
-| Measurement | Target (ordinary business laptop) | Procedure |
-|-------------|-----------------------------------|-----------|
-| End-to-end response time | Report median and p95 | Wall-clock from utterance receipt to response emission |
-| Retrieval time | Report median | Time charged to Objective/context retrieval class |
-| Inference time | Report median | Time charged to Relational inference class |
-| Persistence overhead | Report per-turn | Time and bytes for checkpoint and overlay writes |
-| Diagnostic overhead | Report per-turn | Time and size for status, log, and RER |
-| Peak memory | Report | Resident set during conversational turns |
-| Preparation time | Report separately | Offline compilation wall-clock and size |
+- CPU: 4 cores, 2.0 GHz or better (ordinary business laptop class).
+- RAM: 8 GB or more available to the process.
+- Storage: SSD.
+- OS: Linux or equivalent. No GPU required.
 
-**Crash recovery acceptance:** A process killed before writing its summary must recover from durable evidence that survived the interruption (last verified checkpoint on disk). Volatile memory is not acceptable evidence. Recovery produces a state consistent with the last verified checkpoint. No false claim of completed reconciliation.
+**Acceptance thresholds (first-order; experimental):**
 
-**PASS:** Measurements reported; recovery succeeds from durable checkpoint alone; no reliance on volatile failure evidence.  
-**FAIL:** Recovery requires in-memory state that did not survive, or durability claim made without surviving evidence.
+| Measurement | Acceptance criterion | Effect on Engineering PASS |
+|-------------|----------------------|----------------------------|
+| End-to-end response time | Median ≤ 2.0 s and p95 ≤ 5.0 s on ordinary turns with the initial knowledge package | Failure of median criterion is an Engineering FAIL for the latency category. p95 failure is recorded and reviewed. |
+| Peak memory | Resident set ≤ 2 GB during conversational turns with the initial package | Exceeding the limit is an Engineering FAIL for the memory category. |
+| Preparation time | Reported separately; not part of conversational latency acceptance | Does not affect conversational Engineering PASS. |
+| Retrieval, inference, persistence, diagnostic overhead | Reported; charged to BREC classes | Excessive overhead that causes BREC exhaustion is an Engineering FAIL via the BREC category. |
 
-**Evidence required:** Timing and memory measurements, checkpoint identifiers before and after kill, recovered state comparison.  
-**Remaining limitation:** Targets are experimental; they do not establish production capacity.
+**Crash recovery acceptance (process-kill tests):** Durable recovery is the sole acceptance criterion. A process killed before writing its summary must recover from durable evidence that survived the interruption (last verified checkpoint on disk). Volatile memory may assist live error reporting during normal operation, but it cannot establish successful recovery after termination. Recovery produces a state consistent with the last verified checkpoint. No false claim of completed reconciliation.
+
+**PASS:** Latency and memory meet the stated thresholds; recovery succeeds from durable checkpoint alone.  
+**FAIL:** Latency median exceeds 2.0 s, peak memory exceeds 2 GB, or recovery requires volatile state that did not survive.
+
+**Evidence required:** Timing and memory measurements with reference configuration noted, checkpoint identifiers before and after kill, recovered state comparison.  
+**Remaining limitation:** Thresholds are experimental starting points for the initial knowledge package; they do not establish production capacity or performance under large-scale knowledge.
 
 ## 8. Independent oracle requirements
 
