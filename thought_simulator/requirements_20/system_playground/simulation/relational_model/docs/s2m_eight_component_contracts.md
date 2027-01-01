@@ -45,7 +45,7 @@ The eight responsibilities operate through the three-system architecture (offlin
 
 ## 3. Shared interface definitions
 
-All interfaces are pure JSON Schema draft-07. No example values are mixed into schema definitions. Status enumerations are closed.
+All interfaces are pure JSON Schema draft-07. No example values are mixed into schema definitions. Status enumerations are closed. Schemas and the worked examples were mechanically validated on 2027-01-01 (see Section 12).
 
 ### 3.0.1 OverlayRef
 ```json
@@ -139,16 +139,18 @@ References Knowledge Preparation objective schema (schema_version 1.0). Required
 ```
 
 ### 3.0.7 GovernanceEvent
+Basin membership and epistemic classification are separate. `from_basin` and `to_basin` use basin values only. `epistemic_status` carries the epistemic classification, including `conversational_assertion`.
 ```json
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
-  "required": ["event_id", "relation_id", "from_basin", "to_basin", "authority_check", "reason"],
+  "required": ["event_id", "relation_id", "from_basin", "to_basin", "epistemic_status", "authority_check", "reason"],
   "properties": {
     "event_id": {"type": "string"},
     "relation_id": {"type": "string"},
     "from_basin": {"type": "string", "enum": ["TB", "IB", "GB", "pending"]},
     "to_basin": {"type": "string", "enum": ["TB", "IB", "GB", "withdrawn", "pending"]},
+    "epistemic_status": {"type": "string", "enum": ["TB", "IB", "GB", "pending", "withdrawn", "conversational_assertion"]},
     "authority_check": {"type": "string", "enum": ["passed", "failed"]},
     "reason": {"type": "string"}
   }
@@ -156,11 +158,12 @@ References Knowledge Preparation objective schema (schema_version 1.0). Required
 ```
 
 ### 3.0.8 GovernedRelationalResponse
+`evidence_source` and `support_set_ids` are required. For derived conclusions that rest on multiple supporting evidence records, `evidence_identity` may be null and `supporting_evidence_ids` lists the supporting evidence records. No single invented direct evidence identity is required.
 ```json
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
-  "required": ["relation_id", "predicate", "arguments", "epistemic_status", "evidence_identity"],
+  "required": ["relation_id", "predicate", "arguments", "epistemic_status", "evidence_source", "support_set_ids"],
   "properties": {
     "relation_id": {"type": "string"},
     "predicate": {"type": "string"},
@@ -176,10 +179,22 @@ References Knowledge Preparation objective schema (schema_version 1.0). Required
       }
     },
     "epistemic_status": {"type": "string", "enum": ["TB", "IB", "GB", "pending", "withdrawn", "conversational_assertion"]},
-    "evidence_identity": {"type": "string", "minLength": 1},
+    "evidence_identity": {"type": ["string", "null"], "minLength": 1},
     "evidence_source": {"type": "string", "enum": ["user_assertion", "authorized_rule", "direct_evidence", "derived"]},
-    "support_set_ids": {"type": "array", "items": {"type": "string"}}
-  }
+    "support_set_ids": {"type": "array", "items": {"type": "string"}},
+    "supporting_evidence_ids": {"type": "array", "items": {"type": "string"}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"evidence_source": {"const": "derived"}}},
+      "then": {
+        "required": ["supporting_evidence_ids"],
+        "properties": {
+          "supporting_evidence_ids": {"minItems": 1}
+        }
+      }
+    }
+  ]
 }
 ```
 
@@ -315,7 +330,7 @@ References Knowledge Preparation objective schema (schema_version 1.0). Required
 **Conversational assertion creation (authorized operation)**
 
 - Initiated by Governance when a Meaning represents a user assertion that is not already an established relation.
-- Transaction boundary: single atomic write of (1) new relation identity, (2) evidence record with status="valid" and source="user_assertion", (3) support set with premises=[] and evidence_identity set, (4) GovernanceEvent recording the creation as conversational_assertion.
+- Transaction boundary: single atomic write of (1) new relation identity, (2) evidence record with status="valid" and source="user_assertion", (3) support set with premises=[] and evidence_identity set, (4) GovernanceEvent recording the creation with epistemic_status="conversational_assertion" and to_basin="pending".
 - Epistemic boundary: the evidence record is a valid record of what the user asserted. It is not independent confirmation that the assertion is true. Epistemic status remains "conversational_assertion" until a separate authorized process (not ordinary conversation) promotes it.
 - No silent promotion to authorized rule registry or prepared snapshot.
 
@@ -329,13 +344,13 @@ References Knowledge Preparation objective schema (schema_version 1.0). Required
 **Permitted transitions** (provisional; authority checks required):
 
 - Pending → TB only after support-set evaluation completes and evidence is independent (not user_assertion) or authorized rule is valid.
-- Conversational_assertion → TB only by explicit promotion outside ordinary conversation (Knowledge Preparation Appendix D).
+- Conversational_assertion remains an epistemic_status; it does not require a distinct basin. Transition to TB only by explicit promotion outside ordinary conversation (Knowledge Preparation Appendix D).
 - TB → withdrawn only when all support sets are invalid or withdrawn.
 - Any → IB when clarification is required or evidence is pending.
 - Refusal if transition would promote a conversational assertion to general rule authority without explicit promotion.
 - Persistent-state effect: status and evidence_identity written to overlay; prepared snapshot unchanged.
 
-No transition is silent. Every transition is a recorded GovernanceEvent.
+No transition is silent. Every transition is a recorded GovernanceEvent. Basin membership and epistemic classification are recorded separately.
 
 ### 4.7 Conversational Realization
 
@@ -345,13 +360,13 @@ No transition is silent. Every transition is a recorded GovernanceEvent.
 | Inputs | `response_objects: array of GovernedRelationalResponse` (maxItems B), `realization_dictionary: string` (version), `active_objective: Objective` |
 | Outputs | `response: string`, `qualified: boolean`, `status: "complete" \| "qualified" \| "refused"` |
 | Preconditions | Realization templates available for the predicates used. |
-| Postconditions | Response does not claim established or independent-fact status for pending, unresolved, or conversational_assertion content. Attribution to user assertion is preserved when evidence_source = "user_assertion". |
+| Postconditions | Response does not claim established or independent-fact status for pending, unresolved, or conversational_assertion content. Attribution to user assertion is preserved when evidence_source = "user_assertion". For derived conclusions, supporting_evidence_ids are available for explanation. |
 | State ownership | Read-only on templates and overlay. |
 | Dependencies | Knowledge Preparation realization schema. GovernedRelationalResponse schema. |
 | BREC accounting | Charged to Language interpretation class (64) for template lookup and assembly. |
 | Failure behavior | Missing template → status qualified or refused with reason "missing_template". |
 | Visibility | Status: `Realizing`. Log + RER. |
-| Acceptance tests | Pending or conversational_assertion content produces qualified response (qualified=true) that attributes the relation to the user assertion, not an established claim. |
+| Acceptance tests | Pending or conversational_assertion content produces qualified response (qualified=true) that attributes the relation to the user assertion, not an established claim. Derived content uses supporting_evidence_ids without requiring a single invented evidence_identity. |
 
 ### 4.8 Conversational Continuity
 
@@ -408,7 +423,7 @@ The contracts support:
 - Temporal and contextual references (contextual structures from Knowledge Preparation).
 - Clarification requests (unresolved meanings produce IB transitions or clarification responses).
 - Persistent conversational memory (continuity + overlay identities and evidence).
-- Explanations grounded in relational evidence (realization from GovernedRelationalResponse with evidence_identity and evidence_source).
+- Explanations grounded in relational evidence (realization from GovernedRelationalResponse with evidence_identity, evidence_source, and supporting_evidence_ids).
 - Reuse of previously established knowledge (identity persistence across turns).
 - Distinction between recorded user assertion and independently established fact.
 
@@ -438,12 +453,12 @@ User utterance: "A supports B."
    - Relation identity REL_conv_001
    - Evidence record EVID_conv_001 with source="user_assertion", status="valid" (valid record of the assertion)
    - Support set with premises=[] and evidence_identity="EVID_conv_001"
-   - GovernanceEvent with to_basin corresponding to conversational_assertion, authority_check=passed
+   - GovernanceEvent: from_basin="pending", to_basin="pending", epistemic_status="conversational_assertion", authority_check="passed"
    Epistemic status is "conversational_assertion". It is not TB and is not independent confirmation of truth.
 5. **Continuity**: Persists the new identities and evidence in the overlay. Prepared snapshot unchanged.
 6. **Subsequent turn** ("What does A support?"):
    - Retrieval activates REL_conv_001.
-   - Realization receives GovernedRelationalResponse with relation_id, predicate, arguments, epistemic_status="conversational_assertion", evidence_identity="EVID_conv_001", evidence_source="user_assertion".
+   - Realization receives GovernedRelationalResponse with relation_id, predicate, arguments, epistemic_status="conversational_assertion", evidence_identity="EVID_conv_001", evidence_source="user_assertion", support_set_ids=["SS_conv_001"].
    - Response attributes the relation to the user's assertion (qualified=true) and does not present it as independently established fact.
 
 Expected persistent state: overlay contains REL_conv_001 with support set referencing EVID_conv_001 and epistemic_status conversational_assertion; authorized rule registry and prepared snapshot unchanged; RER shows assertion creation, no promotion, and attribution in the response.
@@ -492,7 +507,7 @@ Expected: prior relational identities intact; failure does not claim success.
 | Objective change | 4.3, 4.8 | Knowledge Prep | Multi-turn | Overlay | Prior identities preserved |
 | Multi-turn correction | 4.5, 4.6 | Storage | Sequential withdrawals | Overlay | Correct epistemic outcomes across turns |
 | Temporal reference | 4.4, 4.7 | Knowledge Prep | Contextual structure | Response | Reference resolves or qualified |
-| Evidence-grounded explanation | 4.7 | Storage | GovernedRelationalResponse | Response | Mentions evidence_identity or support |
+| Evidence-grounded explanation | 4.7 | Storage | GovernedRelationalResponse | Response | Mentions evidence_identity, evidence_source, or supporting_evidence_ids |
 | Incomplete inference recovery | 4.5, 4.8 | BREC + Visibility | Budget exhaustion | Overlay + RER | Pending frontier preserved, no false established |
 | Retrieval coverage growth | 4.4 | BREC + Prep | Scaling fixture | Counters + activated set | Indexed probes, no full scan |
 | User assertion attribution | 4.6, 4.7 | Storage + Knowledge Prep | Unverified assertion then question | Overlay + response | Recorded as conversational_assertion; response attributes to user; not presented as independent fact |
@@ -501,7 +516,7 @@ Passing internal flags are not sufficient. The independent testbench inspects ac
 
 ## 11. Completion report
 
-**Completed sections:** all eight component contracts with pure JSON Schema interfaces (including complete OverlayRef, RuleRef, TurnState, ContinuityRecord, GovernedRelationalResponse); explicit conversational-assertion creation ownership under Governance with transaction boundary and epistemic-authority distinction; Realization input is GovernedRelationalResponse (works without a transition this turn); end-to-end sequence; scalability accounting mapped to the five BREC classes; conversational capability; visibility; three worked examples (Example A complete with assertion creation and attribution); expanded acceptance matrix including user-assertion attribution test.
+**Completed sections:** all eight component contracts with pure JSON Schema interfaces (including complete OverlayRef, RuleRef, TurnState, ContinuityRecord, GovernedRelationalResponse); explicit conversational-assertion creation ownership under Governance with transaction boundary and epistemic-authority distinction; Realization input is GovernedRelationalResponse (works without a transition this turn); end-to-end sequence; scalability accounting mapped to the five BREC classes; conversational capability; visibility; three worked examples (Example A complete with assertion creation and attribution); expanded acceptance matrix including user-assertion attribution test. GovernanceEvent separates basin membership from epistemic_status. GovernedRelationalResponse requires evidence_source and support_set_ids; derived conclusions use supporting_evidence_ids.
 
 **Cross-document consistency:** direct-assertion representation verified consistent. All candidate accounting uses only the five BREC classes. Governance uses provisional TB/IB/InB/GB definitions with explicit permitted transitions and assertion-creation rules. No component bypasses BREC, promotes conversational assertions, or modifies prepared snapshots.
 
@@ -512,3 +527,17 @@ Passing internal flags are not sufficient. The independent testbench inspects ac
 **Recommended disposition:** REVIEW. Ready for design review against the five evaluation questions. Do not mark APPROVED without review.
 
 No implementation or experimental execution is authorized.
+
+## 12. Schema and example validation note
+
+An independent mechanical check was executed on 2027-01-01 against the GovernanceEvent and GovernedRelationalResponse schemas and the Example A instances (plus a derived-conclusion instance).
+
+Result: **PASS**.
+
+- Both schemas are valid JSON Schema draft-07.
+- Example A GovernanceEvent (with epistemic_status="conversational_assertion" and basin values pending) validates.
+- Example A GovernedRelationalResponse (user_assertion, required evidence_source and support_set_ids) validates.
+- Derived conclusion instance (evidence_source="derived", evidence_identity=null, supporting_evidence_ids with minItems 1) validates.
+- No schema violations.
+
+The validation confirms schema consistency for the corrected interfaces and the primary worked example.
