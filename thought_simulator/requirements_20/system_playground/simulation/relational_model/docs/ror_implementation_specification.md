@@ -8,7 +8,7 @@
 **Scope:** Standalone relational model. No Path A changes.  
 **Authorization:** Bounded implementation of the machinery and fixtures described here is authorized. Experimental execution is not authorized.  
 **Boundaries:** A3 remains paused. A4 remains unauthorized. First Flight CLOSED. Phase 2 Stages 2–3 COMPLETE.  
-**Revision note:** Incorporates prior corrections plus presence-in-vehicle relation for Fixture A and explicit inclusion of assignment in Fixture B required conditions.
+**Revision note:** Incorporates prior corrections plus explicit transitive containment derivation and independent vehicle-presence relation for Fixture A.
 
 ## 1. Purpose
 
@@ -70,7 +70,7 @@ No component may contain scenario-specific rules.
 
 ## 3. Experimental Fixture Contracts
 
-These are executable specifications. They are not yet executed. All licensing rules are supplied as prepared knowledge, not hard-coded. Every rule variable is bound by its premises or by an explicitly declared context.
+These are executable specifications. They are not yet executed. All licensing rules are supplied as prepared knowledge, not hard-coded. Every rule variable is bound by its premises or by an explicitly declared context. Transitive derivations preserve all supporting records in the trace.
 
 ### Fixture A – Resource availability
 
@@ -83,36 +83,40 @@ These are executable specifications. They are not yet executed. All licensing ru
 - access(office, authorized) — supported
 
 **Generic conditional rules (prepared knowledge, not engine code):**
+- `(containment(X, Y) | containment(Y, Z)) → containment(X, Z)`  
+  Registered transitivity. Both supporting records are preserved in the trace.
 - `(containment(X, Y) | location(Y, L)) → location(X, L)`
-- `(containment(item, vehicle) | transport(vehicle, origin, destination, before T)) → present_in(item, vehicle)`  
-  This establishes presence within the transport vehicle as a distinct relation. The car is treated as a vehicle, not assumed to be a location.
-- `(present_in(item, vehicle) | transport(vehicle, origin, destination, before T)) → location(item, destination) @ before T`
-- `(location(item, destination) @ before T | access(destination, authorized) | event(event_id, destination, T)) → available(item, event_id)`  
-  Binding: event_id, destination, and T are bound by the event premise; item and destination are bound by the location premise.
+- `(containment(item, vehicle)) → present_in(item, vehicle)`  
+  Presence within the vehicle is established independently of transport. The car is treated as a vehicle, not assumed to be a location.
+- `(present_in(item, vehicle) | transport(vehicle, origin, destination, before T) | event(event_id, destination, required_time)) → location(item, destination) @ before required_time`  
+  The transport arrival time is explicitly compared against the event’s required time. Transport determines whether the item reaches the destination in time; it does not determine initial presence.
+- `(location(item, destination) @ before required_time | access(destination, authorized)) → available(item, event_id)`  
+  Binding: event_id, destination, and required_time are bound by the event premise; item and destination are bound by the location premise.
 
-These rules ensure a valid derivation chain: containment establishes location(book, home); the presence-in-vehicle rule establishes present_in(book, car) from containment(book, car) via the bag chain plus the transport record; transport then establishes location(book, office) @ before 15:00; the availability rule connects the derived arrival to the event’s declared location and time. No book-specific inference logic is in the engine. No invalid location(book, car) derivation.
+These rules ensure a valid derivation chain: containment(book, bag) + containment(bag, car) derives containment(book, car) via registered transitivity (both records preserved); present_in(book, car) is derived from that containment alone; transport then establishes timely arrival at the office; availability connects the derived arrival to the event’s location and time. Presence does not depend on successful transport. No book-specific inference logic is in the engine.
 
 **Objective:** available(book, meeting)
 
 **Required conditions:** the derived available condition is in the supported evidence state.
 
 **Expected derivations:**
-- location(book, home) via the first conditional rule.
-- present_in(book, car) via the second conditional rule.
-- location(book, office) @ before 15:00 via the third conditional rule.
-- available(book, meeting) via the fourth conditional rule (event bound by the event record).
+- containment(book, car) via the transitive containment rule (both supporting records preserved).
+- location(book, home) via the containment/location rule.
+- present_in(book, car) via the presence rule (independent of transport).
+- location(book, office) @ before 15:00 via the arrival rule (transport time compared to event time).
+- available(book, meeting) via the availability rule.
 
 **Expected evidence transitions:**
 - Initial: available supported; objective satisfied.
-- After hypothetical transport failure (withdrawal of the transport record only): present_in and the temporal location condition become neither; available becomes neither; objective becomes blocked.
+- After hypothetical transport failure (withdrawal of the transport record only): present_in remains supported; the timely-arrival condition becomes neither; available becomes neither; objective becomes blocked.
 
 **Expected trace events:**
 - Retrievals with index, criteria, population, completeness, and coverage evidence.
-- Application of the prepared conditional rules with antecedent-eligibility checks and variable bindings recorded.
+- Application of the prepared conditional rules with antecedent-eligibility checks, variable bindings, and preservation of both transitive supporting records.
 - Hypothetical branch open, re-evaluation, explicit acceptance or refusal.
 - Objective status at each step.
 
-**Expected outcome:** Objective blocked under the hypothetical transport failure; justified candidate remedy that restores the transport condition (with the four required evidence elements).
+**Expected outcome:** Objective blocked under the hypothetical transport failure (presence remains; timely arrival fails); justified candidate remedy that restores the transport condition (with the four required evidence elements).
 
 ### Fixture B – Task completion under constraint
 
@@ -157,12 +161,12 @@ The existence of a deadline record does not establish that the task can be compl
 
 **Expected outcome:** Objective blocked after withdrawal-only; objective unsatisfied after explicit contradiction of the assignment (a required condition); justified candidate remedy that restores the assignment (with the four required evidence elements). Absence of a derivation is not treated as negation.
 
-Both fixtures must be executable by the identical component interfaces. No fixture-specific code is permitted in the engine. Withdrawal of support is not treated as automatic contradiction. Variable bindings are fully grounded. Contradiction propagates to objective status only through explicitly required conditions. Presence within a vehicle is established by a distinct relation, not by treating a container as a location.
+Both fixtures must be executable by the identical component interfaces. No fixture-specific code is permitted in the engine. Withdrawal of support is not treated as automatic contradiction. Variable bindings are fully grounded. Contradiction propagates to objective status only through explicitly required conditions. Transitive containment is explicitly derived and both supporting records are preserved. Vehicle presence is established independently of transport.
 
 ## 4. Verification Requirements (under implementation authorization)
 
-- Unit tests for evidence-state calculation (preserving record-level supported/unsupported distinction), conditional eligibility with variable binding, objective-status mapping (both blocks, neither blocks, explicit contradiction of required condition yields unsatisfied), and branch isolation.
-- Trace inspection confirming retrieval boundaries, coverage evidence, and variable bindings are recorded.
+- Unit tests for evidence-state calculation (preserving record-level supported/unsupported distinction), conditional eligibility with variable binding, objective-status mapping (both blocks, neither blocks, explicit contradiction of required condition yields unsatisfied), transitive derivation with preserved supporting records, and branch isolation.
+- Trace inspection confirming retrieval boundaries, coverage evidence, variable bindings, and preservation of transitive supporting records are recorded.
 - No experimental execution of the full fixtures until a separate authorization decision.
 
 ## 5. What This Specification Does Not Authorize
@@ -176,6 +180,7 @@ Both fixtures must be executable by the identical component interfaces. No fixtu
 - Inferring temporal satisfaction solely from the existence of a deadline record.
 - Treating absence of a derivation as negation.
 - Treating a container as a location without an explicit presence relation.
+- Making vehicle presence dependent on successful transport.
 
 ## 6. Next Step
 
