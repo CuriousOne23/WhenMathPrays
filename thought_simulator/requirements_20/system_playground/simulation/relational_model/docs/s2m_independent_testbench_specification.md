@@ -162,7 +162,99 @@ The testbench drives the scenario with explicit utterances. Inference is not sil
 
 **Pass:** Growth uses existing compilation, routing, and inference mechanisms. No architectural replacement. Measured costs remain consistent with indexed bounds.
 
-## 4. Independent oracle requirements
+## 4. Held-out relational combinations
+
+**Purpose:** Test that S2M establishes and determines correct relationships for combinations that were not individually scripted.
+
+The testbench independently generates or selects combinations of objects, predicates, and objectives using the existing knowledge architecture (lexical, grammatical, semantic, predicate, and authorized rules). The runtime receives only the utterance or objective; it does not receive the expected conclusion.
+
+**Fixture construction:** Combinations are drawn from the supported vocabulary and rules (on, in, RULE_on_in_compose, objects of type object/location). The testbench holds out specific pairings so that the exact conclusion is not stored as a prepared relation.
+
+| Case type | Example input | Independent expected result |
+|-----------|---------------|----------------------------|
+| Positive | "The book is on the table. The table is in the room." then objective to infer location | Conclusion book in room with derived provenance; epistemic_status TB after evaluation |
+| Negative | Premises with mismatched Y identity | No conclusion; refusal recorded |
+| Ambiguous | Incomplete or conflicting cues | Clarification or pending; no false conclusion |
+| Insufficient evidence | Premises pending or conversational assertion as premise | Refusal; no promotion |
+
+**Measurement:** Oracle compares actual persistent state against the held-out expected conclusion. Runtime logs are inspected to confirm no stored answer was retrieved for the held-out pairing.
+
+**PASS:** Correct relationship established or correctly refused for held-out combinations.  
+**FAIL:** Stored answer used, test-specific path taken, or incorrect conclusion.
+
+**Evidence required:** Held-out fixture definition, actual conclusion identity and provenance, log showing no pre-stored answer retrieval.  
+**Remaining limitation:** Coverage limited to supported constructions; does not claim open-domain composition.
+
+## 5. Autonomous conversational operation selection
+
+**Purpose:** Test S2M through its normal conversational interface. The testbench supplies utterances and objectives, not internal operation sequences.
+
+S2M must independently determine which relationships to establish, which existing relationships matter, whether inference is appropriate, whether clarification is necessary, how to respond, and what conversational state to retain.
+
+**Test input:** Ordinary supported utterances and an objective (e.g., OBJ_location). No component invocation directives. No "derive relation X" instructions unless the user explicitly requests inference.
+
+**Independent expected result:** Appropriate relational operations occur (retrieval, inference, clarification, response) as evidenced by log and persistent state. No unrecorded inference. No hidden testbench assistance.
+
+**Measurement:** Inspect structured log for component invocations and decisions. Compare resulting state against oracle. Confirm trigger for any inference is either an explicit user utterance or a recorded objective-initiated action.
+
+**PASS:** S2M selects and executes appropriate operations from the conversational interface alone.  
+**FAIL:** Testbench supplies internal sequences, or unrecorded instruction appears.
+
+**Evidence required:** Input transcript, log of selected operations, resulting persistent state, oracle comparison.  
+**Remaining limitation:** Selection quality is scored under Conversational Utility (Section 6), not merely presence of an operation.
+
+## 6. Independent conversational utility scoring
+
+**Purpose:** Measure conversational usefulness separately from engineering correctness. A system that passes computational tests but cannot sustain useful conversation must not receive an overall conversational PASS.
+
+**Scoring dimensions and method:**
+
+| Dimension | Scoring method | Acceptance threshold |
+|-----------|----------------|----------------------|
+| Interpretation correctness | Fraction of supported utterances mapped to correct predicate/roles | ≥ 0.9 |
+| Relational establishment | Correct new or retrieved relations for held-out and scripted cases | ≥ 0.8 |
+| Previously unstated conclusions | Held-out inferences correctly produced | ≥ 0.8 of positive cases |
+| Objective relevance | Response addresses the stated objective | ≥ 0.8 |
+| Epistemic correctness | Provenance and status match oracle (TB vs conversational_assertion vs derived) | 1.0 on tested cases |
+| Clarification appropriateness | Clarification requested when evidence insufficient or ambiguous; not requested when sufficient | ≥ 0.8 |
+| Multi-turn continuity | Identities and effective status preserved across turns | 1.0 on tested scenario |
+| Response coherence | Response is consistent with established relations and epistemic status | ≥ 0.8 |
+
+**Failure conditions:** Any dimension below threshold, or any case where a conversational assertion is presented as independent fact, or any unrecorded inference.
+
+**Reporting:** Engineering PASS and Conversational Utility PASS are reported separately. Neither substitutes for the other.
+
+**PASS (Conversational Utility):** All dimensions meet threshold on the tested scenarios and held-out set.  
+**FAIL:** Any dimension below threshold, or any epistemic misattribution.
+
+**Evidence required:** Per-dimension scores, failed cases, transcripts, and oracle comparisons.  
+**Remaining limitation:** Thresholds are engineering starting points for the first-order supported language; they do not claim general conversational adequacy.
+
+## 7. Laptop performance and durable recovery
+
+**Purpose:** Measure actual conversational latency and require recovery from durable evidence.
+
+**Measurements (experimental targets, not demonstrated capacities):**
+
+| Measurement | Target (ordinary business laptop) | Procedure |
+|-------------|-----------------------------------|-----------|
+| End-to-end response time | Report median and p95 | Wall-clock from utterance receipt to response emission |
+| Retrieval time | Report median | Time charged to Objective/context retrieval class |
+| Inference time | Report median | Time charged to Relational inference class |
+| Persistence overhead | Report per-turn | Time and bytes for checkpoint and overlay writes |
+| Diagnostic overhead | Report per-turn | Time and size for status, log, and RER |
+| Peak memory | Report | Resident set during conversational turns |
+| Preparation time | Report separately | Offline compilation wall-clock and size |
+
+**Crash recovery acceptance:** A process killed before writing its summary must recover from durable evidence that survived the interruption (last verified checkpoint on disk). Volatile memory is not acceptable evidence. Recovery produces a state consistent with the last verified checkpoint. No false claim of completed reconciliation.
+
+**PASS:** Measurements reported; recovery succeeds from durable checkpoint alone; no reliance on volatile failure evidence.  
+**FAIL:** Recovery requires in-memory state that did not survive, or durability claim made without surviving evidence.
+
+**Evidence required:** Timing and memory measurements, checkpoint identifiers before and after kill, recovered state comparison.  
+**Remaining limitation:** Targets are experimental; they do not establish production capacity.
+
+## 8. Independent oracle requirements
 
 The testbench maintains an independent expected-state oracle for each test. The oracle is not derived from the RER or from internal status flags. It is specified from the governing contracts and the Prework scenario.
 
@@ -175,7 +267,7 @@ For every test the oracle provides:
 
 The testbench compares actual state and counters against the oracle. A mismatch is a failure.
 
-## 5. Test execution and reporting
+## 9. Test execution and reporting
 
 Each test run produces:
 
@@ -189,7 +281,7 @@ Each test run produces:
 
 A testbench report aggregates results. A single FAIL in a required test is a testbench failure. Passing internal flags without oracle agreement is not a PASS.
 
-## 6. Matters carried from Prework review
+## 10. Matters carried from Prework review
 
 These execution tests are required. They do not reopen the prework architecture.
 
@@ -197,7 +289,7 @@ These execution tests are required. They do not reopen the prework architecture.
 
 2. **Conversational inference.** The testbench must distinguish inference initiated by a recorded conversational objective from inference explicitly requested by a user utterance. It must not silently insert an unrecorded instruction. See Turn 3 in Section 3.2.
 
-## 7. Status and next contracts
+## 11. Status and next contracts
 
 **REVIEW.** This specification defines the independent testbench. Upon review and acceptance it becomes authoritative for how S2M is evaluated.
 
@@ -220,5 +312,9 @@ Implementation and experimental execution remain separately authorized.
 | Recovery | Interrupt and restart | Consistent with last verified checkpoint |
 | Observability | Log and RER inspection | Accurate; claims independently verified |
 | Scalability | Growth fixtures | No architectural replacement; indexed costs |
+| Held-out combinations | Independent fixture | Correct conclusion or refusal without stored answer |
+| Autonomous selection | Conversational interface only | Appropriate operations selected; no hidden assistance |
+| Conversational utility | Dimension scoring | All dimensions meet threshold; separate from Engineering PASS |
+| Performance and recovery | Timing, memory, durable checkpoint | Measurements reported; recovery from durable evidence only |
 
 The testbench determines whether the specified machine and knowledge environment produce useful, coherent, bounded conversation. It does not claim conversational adequacy beyond the tested scenarios.
