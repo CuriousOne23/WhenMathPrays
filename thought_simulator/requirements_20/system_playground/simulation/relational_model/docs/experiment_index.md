@@ -1,4 +1,4 @@
-# Experiment Index
+﻿# Experiment Index
 
 **Status:** Current as of 2027-01-01.
 
@@ -38,3 +38,7 @@ Two tracks. Agreement on direction is not authorization to execute.
 ROR first execution remains closed and accepted. Closeout: `docs/ror_first_execution_closeout.md`. That record is not revised by these proposals.
 
 Boundaries: Stage 4 optimization not authorized, Path A integration not authorized, A3 paused, A4 unauthorized. No new software project.
+
+### S2M First-Order Architecture Proposal
+
+See [S2M First-Order Relational Conversation Architecture Proposal](s2m_first_order_architecture_proposal.md). This is a proposed design direction within ROR, not an executed experiment or implementation authorization. Closed ROR/Track A evidence, proposed Track B, and Path A boundaries remain unchanged.

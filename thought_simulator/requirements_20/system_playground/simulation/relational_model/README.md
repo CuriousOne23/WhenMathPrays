@@ -1,4 +1,4 @@
-# Relational Model
+﻿# Relational Model
 
 Standalone experimental instrument for investigating relational construction, composition, revision, and objective contribution.
 
@@ -97,3 +97,7 @@ Phase 2 characterization (reproduces the Stages 2–3 evidence):
 ```bash
 python -m experiments.phase2.run_characterization
 ```
+
+## S2M First-Order Architecture Proposal
+
+See [S2M First-Order Relational Conversation Architecture Proposal](docs/s2m_first_order_architecture_proposal.md) for the proposed conversation-driven meaning, ROR integration, TB/IB/InB/GB governance, objective-directed relevance, laptop-scale observability, and testbench. **Design proposal only:** implementation and experiments are not yet authorized; existing ROR/Track A findings and Path A boundaries remain unchanged.
