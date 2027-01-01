@@ -70,7 +70,7 @@ Schemas are published with the source artifacts. The compiler validates every in
 
 The first published snapshot must contain a minimal, self-contained set sufficient for the four-hop withdrawal acceptance fixture and for a small number of ordinary conversational turns on ordinary business-laptop hardware.
 
-Complete, independently schema-valid examples with consistent identities, required version fields, and relational arguments are provided in Appendix B. Initial content is illustrative and versioned; it is not a claim of conversational adequacy.
+A self-contained, referentially valid example fixture in which every reference resolves and every example validates against its schema is provided in Appendix B. Initial content is illustrative and versioned; it is not a claim of conversational adequacy. An independent validator must check the complete fixture against the schemas.
 
 ## 6. Offline compilation pipeline
 
@@ -126,6 +126,7 @@ The preparation pipeline must be independently validated:
 - Preparation cost scaling as vocabulary, specialties, and rules grow, measured separately from online latency, distinguishing legitimate growth from hidden quadratic work.
 - Compatibility of compiled identities and support sets with the overlay model.
 - Bounded specialty-routing returns.
+- Mechanical validation of the complete self-contained fixture against all mandatory schemas.
 
 Tests report measured preparation cost, artifact size, and online retrieval cost. They do not claim conversational adequacy.
 
@@ -156,15 +157,77 @@ Authoritative inventory of source artifacts. All paths are relative to the knowl
 | `dictionaries/contextual.yaml` | YAML | Knowledge prep | Temporal context, alternatives, discourse relations | Yes |
 | `specialties/manifests/*.yaml` | YAML | Knowledge prep | Per-specialty relations, support sets, cues | Yes (at least one) |
 | `schemas/*.schema.json` | JSON Schema | Knowledge prep | Machine-validatable schemas for each artifact | Yes |
-| `examples/*.yaml` | YAML | Knowledge prep | Representative initial content | Yes |
+| `examples/fixture.yaml` | YAML | Knowledge prep | Self-contained referentially valid example fixture | Yes |
 
 Versioning convention: each file carries a `schema_version` and `content_version` field. Optional artifacts may be added under `dictionaries/optional/` without altering required paths.
 
-## Appendix B — Schemas and Initial Content
+## Appendix B — Schemas and Self-Contained Fixture
 
-Machine-validatable structures and representative examples. Schemas are JSON Schema draft-07 compatible; examples are complete, independently valid instances with consistent identities and required version fields.
+Machine-validatable structures and one self-contained, referentially valid example fixture. Schemas are JSON Schema draft-07 compatible. Every mandatory artifact has a complete schema. The fixture defines every referenced identity. An independent validator must confirm that every example validates against its schema and that every reference resolves.
 
-### B.1 Complete schemas (required fields and constraints)
+### B.1 Complete schemas
+
+**Lexical**
+```json
+{
+  "type": "object",
+  "required": ["schema_version", "content_version", "id", "surface", "lemma", "pos"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
+    "id": {"type": "string"},
+    "surface": {"type": "string"},
+    "lemma": {"type": "string"},
+    "pos": {"type": "string", "enum": ["noun", "verb", "adjective", "adverb", "other"]}
+  }
+}
+```
+
+**Grammatical**
+```json
+{
+  "type": "object",
+  "required": ["schema_version", "content_version", "id", "pattern", "roles"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
+    "id": {"type": "string"},
+    "pattern": {"type": "string"},
+    "roles": {"type": "array", "items": {"type": "string"}}
+  }
+}
+```
+
+**Semantic**
+```json
+{
+  "type": "object",
+  "required": ["schema_version", "content_version", "id", "sense", "relations"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
+    "id": {"type": "string"},
+    "sense": {"type": "string"},
+    "relations": {"type": "array", "items": {"type": "string"}}
+  }
+}
+```
+
+**Predicate**
+```json
+{
+  "type": "object",
+  "required": ["schema_version", "content_version", "id", "predicate", "roles", "type_constraints"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
+    "id": {"type": "string"},
+    "predicate": {"type": "string"},
+    "roles": {"type": "array", "items": {"type": "string"}},
+    "type_constraints": {"type": "array", "items": {"type": "string"}}
+  }
+}
+```
 
 **Core relation**
 ```json
@@ -192,8 +255,9 @@ Machine-validatable structures and representative examples. Schemas are JSON Sch
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["premises"],
+        "required": ["id", "premises"],
         "properties": {
+          "id": {"type": "string"},
           "premises": {"type": "array", "items": {"type": "string"}},
           "evidence_status": {"type": "string", "enum": ["direct", "derived", "asserted"]}
         }
@@ -252,120 +316,182 @@ Machine-validatable structures and representative examples. Schemas are JSON Sch
 }
 ```
 
-Lexical, grammatical, semantic, and predicate schemas follow the same pattern: required `schema_version`, `content_version`, and `id`, plus type-specific required fields. Cross-references are by identity string. The compiler rejects any artifact that fails its schema.
-
-### B.2 Representative complete examples
-
-**Lexical**
-```yaml
-schema_version: "1.0"
-content_version: "0.1"
-id: LEX_001
-surface: "supports"
-lemma: "support"
-pos: verb
-```
-
-**Grammatical**
-```yaml
-schema_version: "1.0"
-content_version: "0.1"
-id: GRAM_001
-pattern: "X supports Y"
-roles: [supporter, supported]
-```
-
-**Predicate**
-```yaml
-schema_version: "1.0"
-content_version: "0.1"
-id: PRED_supports
-predicate: supports
-roles: [supporter, supported]
-type_constraints: [relation, relation]
-```
-
-**Multi-premise relation (distinct identity)**
-```yaml
-schema_version: "1.0"
-content_version: "0.1"
-id: REL_C_multi
-predicate: supports
-arguments:
-  - role: supporter
-    type: relation
-    identity: REL_A
-  - role: supported
-    type: relation
-    identity: REL_B
-support_sets:
-  - premises: [REL_A, REL_B]
-    evidence_status: derived
-specialty: core
-```
-
-**Alternative-support relation (distinct identity)**
-```yaml
-schema_version: "1.0"
-content_version: "0.1"
-id: REL_C_alt
-predicate: supports
-arguments:
-  - role: supporter
-    type: relation
-    identity: REL_ind
-  - role: supported
-    type: relation
-    identity: REL_C_multi
-support_sets:
-  - premises: [REL_A, REL_B]
-    evidence_status: derived
-  - premises: [REL_ind]
-    evidence_status: direct
-specialty: core
-```
-
-**Objective**
-```yaml
-schema_version: "1.0"
-content_version: "0.1"
-id: OBJ_001
-description: "Maintain coherent relational response"
-success_conditions: ["no_pending_frontier", "budget_compliant"]
-priority: 1
-```
-
-**Realization**
-```yaml
-schema_version: "1.0"
-content_version: "0.1"
-id: REAL_001
-input_predicate: supports
-template: "{supporter} supports {supported}"
-constraints: [active_voice]
-```
-
-**Contextual**
-```yaml
-schema_version: "1.0"
-content_version: "0.1"
-id: CTX_001
-type: temporal
-references: [REL_C_multi]
-description: "Current turn context"
-```
-
 **Specialty manifest**
-```yaml
-schema_version: "1.0"
-content_version: "0.1"
-specialty: core
-cues: ["support", "relation"]
-relations: [REL_C_multi, REL_C_alt]
-support_sets: [SS_001]
+```json
+{
+  "type": "object",
+  "required": ["schema_version", "content_version", "specialty", "cues", "relations", "support_sets"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
+    "specialty": {"type": "string"},
+    "cues": {"type": "array", "items": {"type": "string"}},
+    "relations": {"type": "array", "items": {"type": "string"}},
+    "support_sets": {"type": "array", "items": {"type": "string"}}
+  }
+}
 ```
 
-All examples carry required version fields, use distinct identities where they represent different relations, and include argument structures where the schema requires them. They validate against the schemas in B.1.
+Cross-references are by identity string. The compiler and independent validator reject any artifact that fails its schema or contains an unresolved reference.
+
+### B.2 Self-contained fixture
+
+The following fixture defines every identity it references. Support sets are named and defined within the relations that use them. The alternative-support case separates the relation being asserted (`REL_C_alt`) from the evidence that supports it (`REL_ind` as a direct premise).
+
+```yaml
+# Self-contained fixture — every reference resolves
+schema_version: "1.0"
+content_version: "0.1"
+
+lexical:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: LEX_001
+    surface: "supports"
+    lemma: "support"
+    pos: verb
+
+grammatical:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: GRAM_001
+    pattern: "X supports Y"
+    roles: [supporter, supported]
+
+semantic:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: SEM_001
+    sense: support_relation
+    relations: [PRED_supports]
+
+predicate:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: PRED_supports
+    predicate: supports
+    roles: [supporter, supported]
+    type_constraints: [relation, relation]
+
+relations:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: REL_A
+    predicate: supports
+    arguments:
+      - role: supporter
+        type: relation
+        identity: REL_A_self
+      - role: supported
+        type: relation
+        identity: REL_A_target
+    support_sets:
+      - id: SS_A
+        premises: []
+        evidence_status: direct
+    specialty: core
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: REL_B
+    predicate: supports
+    arguments:
+      - role: supporter
+        type: relation
+        identity: REL_B_self
+      - role: supported
+        type: relation
+        identity: REL_B_target
+    support_sets:
+      - id: SS_B
+        premises: []
+        evidence_status: direct
+    specialty: core
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: REL_ind
+    predicate: supports
+    arguments:
+      - role: supporter
+        type: relation
+        identity: REL_ind_self
+      - role: supported
+        type: relation
+        identity: REL_C_multi
+    support_sets:
+      - id: SS_ind
+        premises: []
+        evidence_status: direct
+    specialty: core
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: REL_C_multi
+    predicate: supports
+    arguments:
+      - role: supporter
+        type: relation
+        identity: REL_A
+      - role: supported
+        type: relation
+        identity: REL_B
+    support_sets:
+      - id: SS_001
+        premises: [REL_A, REL_B]
+        evidence_status: derived
+    specialty: core
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: REL_C_alt
+    predicate: supports
+    arguments:
+      - role: supporter
+        type: relation
+        identity: REL_ind
+      - role: supported
+        type: relation
+        identity: REL_C_multi
+    support_sets:
+      - id: SS_002
+        premises: [REL_A, REL_B]
+        evidence_status: derived
+      - id: SS_003
+        premises: [REL_ind]
+        evidence_status: direct
+    specialty: core
+
+objective:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: OBJ_001
+    description: "Maintain coherent relational response"
+    success_conditions: ["no_pending_frontier", "budget_compliant"]
+    priority: 1
+
+realization:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: REAL_001
+    input_predicate: supports
+    template: "{supporter} supports {supported}"
+    constraints: [active_voice]
+
+contextual:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: CTX_001
+    type: temporal
+    references: [REL_C_multi]
+    description: "Current turn context"
+
+specialty_manifest:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    specialty: core
+    cues: ["support", "relation"]
+    relations: [REL_A, REL_B, REL_ind, REL_C_multi, REL_C_alt]
+    support_sets: [SS_A, SS_B, SS_ind, SS_001, SS_002, SS_003]
+```
+
+Every identity referenced in arguments, premises, relations, or support_sets is defined within this fixture. The alternative-support relation `REL_C_alt` asserts a support relationship whose evidence includes the independent direct premise `REL_ind`. An independent validator must confirm schema compliance and referential closure.
 
 ## Appendix C — Compilation and Scaling Contracts
 
@@ -398,7 +524,7 @@ A defensible preparation target for suitable indexed compilation algorithms is O
 - Specialty-routing catalog returns bounded candidates.
 - Preparation-cost counters satisfy the indexed-compilation target on scaling fixtures.
 - Overlay can reference compiled identities without translation.
-- All mandatory examples validate against their schemas.
+- The self-contained fixture in Appendix B validates against all mandatory schemas and has no unresolved references.
 
 These tests are part of the independent validation required by Section 10.
 
@@ -409,9 +535,12 @@ New knowledge is admitted under explicit provenance, validation, and authority r
 | Category | Provenance | Validation | Authority | May become general rule |
 |----------|------------|------------|-----------|-------------------------|
 | Engineer-authored definition | Source dictionary under knowledge-prep ownership | Schema + identity uniqueness | Highest; compiled into snapshot | Yes, if designated |
-| Imported assertion | External source with recorded origin | Schema + evidence check | Limited; requires explicit promotion | Only after validation |
+| Imported assertion | External source with recorded origin | Schema + evidence check | Limited; requires explicit promotion | Only after promotion into authorized registry or snapshot |
 | Conversational assertion | Overlay entry from a turn | Evidence status recorded; not auto-promoted | Turn-local unless promoted | No |
 | Candidate rule | Proposed during conversation or import | Must pass independent validation | None until validated | No |
-| Validated inference rule | Promoted from candidate or engineer-authored | Full support-set and consistency checks | Snapshot authority after promotion | Yes |
+| Validated candidate | Candidate that has passed validation | Full support-set and consistency checks | Retained in overlay; not yet general | No |
+| Generally authorized inference rule | Explicitly promoted into authorized rule registry or published snapshot | Full checks plus promotion record | Snapshot or registry authority | Yes |
 
-A conversational assertion is never treated as an authorized general inference rule. Promotion from candidate or imported assertion to validated rule requires an explicit, recorded validation step and produces a new snapshot version or an overlay entry marked as validated. Provenance is retained in every case. The compiler and runtime reject any attempt to treat a conversational assertion as a general rule without this promotion.
+A validated candidate retained in the conversational overlay does not automatically become a generally authorized inference rule. General inference-rule authority requires explicit promotion into an authorized rule registry or a published prepared-knowledge snapshot. Validation alone does not silently confer general rule authority. This preserves the distinction between acquiring knowledge and authorizing general inference.
+
+A conversational assertion is never treated as an authorized general inference rule. Promotion produces a recorded validation-and-promotion step and either a new snapshot version or an entry in the authorized rule registry. Provenance is retained in every case. The compiler and runtime reject any attempt to treat a conversational assertion or a merely validated overlay entry as a general rule without this explicit promotion.
