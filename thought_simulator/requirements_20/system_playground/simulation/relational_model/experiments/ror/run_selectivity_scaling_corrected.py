@@ -566,3 +566,35 @@ def run_tiny_characterization(
         result,
     )
     return result
+
+
+def run_stepped_protocol(
+    configurations: List[Dict[str, Any]],
+    max_steps: int = 5,
+) -> Dict[str, Any]:
+    """Bounded stepped protocol runner.
+    Executes configurations in order. Stops before the next configuration
+    if the current one returns a stop decision. Tiny fixtures only.
+    Does not execute Dimension A/B scaling.
+    """
+    if len(configurations) > max_steps:
+        configurations = configurations[:max_steps]
+    evidence = []
+    stopped_at = None
+    for i, cfg in enumerate(configurations):
+        result = run_tiny_characterization(
+            depth=cfg.get("depth", 3),
+            n_distractors=cfg.get("n_distractors", 0),
+            bound=cfg.get("bound", 50),
+            share_keys=cfg.get("share_keys", False),
+        )
+        evidence.append(result["evidence"])
+        if result["stopping"]["stop"]:
+            stopped_at = i
+            break
+    return {
+        "steps_executed": len(evidence),
+        "stopped_at": stopped_at,
+        "evidence": evidence,
+        "completed": stopped_at is None,
+    }
