@@ -294,7 +294,45 @@ class RORRequirementsTestbench(unittest.TestCase):
         self.assertFalse(result["minimality_claimed"])
         self.assertTrue(any(e.get("event") == "remedy_proposed" for e in self.engine.trace))
 
+    def test_ror31_legacy_label_cannot_justify_complete_scope(self):
+        rec = self.engine.add_asserted(["a", "b"], "rel")
+        self.engine.register_index("legacy", lambda r: r.relation_type, coverage_evidence="verified")
+        result = self.engine.retrieve("legacy", "rel", objective_population=[rec.record_id])
+        self.assertIsNone(result.get("scope_claim"))
+        self.assertFalse(result["covers_objective_population"])
+        self.assertEqual(result["completeness_under_selection"], "incomplete_under_selection")
+
+    def test_ror32_derived_coverage_can_justify_complete_scope(self):
+        rec = self.engine.add_asserted(["a", "b"], "rel")
+        self.engine.register_index(
+            "derived",
+            lambda r: r.relation_type,
+            declared_population=[rec.record_id],
+        )
+        result = self.engine.retrieve("derived", "rel", objective_population=[rec.record_id])
+        self.assertEqual(result["coverage_evidence"], "verified")
+        self.assertTrue(result["covers_objective_population"])
+        self.assertEqual(result.get("scope_claim"), "UNSUPPORTED_WITHIN_DECLARED_COMPLETE_SCOPE")
+
+    def test_ror33_prepared_store_unchanged_by_online_operations(self):
+        source = RelationalEngine()
+        rec = source.add_asserted(["a", "b"], "rel")
+        store = PreparedStore()
+        store.publish([rec])
+        store.build_index("by_type", lambda r: r.relation_type, declared_population=[rec.record_id])
+        before = store.query("by_type", "rel")
+        online = RelationalEngine()
+        online.attach_prepared_store(store)
+        online.add_asserted(["c", "d"], "rel")
+        online.open_branch("hyp", [])
+        online.discard_branch("hyp")
+        online.retrieve_prepared("by_type", "rel", objective_population=[rec.record_id])
+        after = store.query("by_type", "rel")
+        self.assertEqual(before, after)
+        self.assertTrue(store.frozen)
+
     def test_ror28_index_coverage_derived_from_declared_population(self):
+
         present = self.engine.add_asserted(["a", "b"], "rel")
         self.engine.register_index(
             "by_type5",

@@ -462,15 +462,19 @@ class RelationalEngine:
             key = key_fn(rec)
             index.setdefault(key, []).append(rid)
         declared = list(declared_population or [])
-        # A declared population derives coverage. A supplied label cannot override it.
+        # A declared population derives coverage. A supplied label cannot override it
+        # and cannot authorize a complete-scope claim.
         if declared:
             evidence = "verified" if set(declared) <= set(self.records) else "unverified"
+            derived = True
         else:
             evidence = coverage_evidence or "unverified"
+            derived = False
         self.prepared_indexes[index_name] = {
             "index": index,
             "declared_population": declared,
             "coverage_evidence": evidence,
+            "coverage_derived": derived,
         }
 
     def attach_prepared_store(self, store: PreparedStore):
@@ -529,17 +533,17 @@ class RelationalEngine:
         record_ids = idx["index"].get(selection_key, [])
         records = [self.records[rid].to_dict() for rid in record_ids if rid in self.records]
         declared = set(idx["declared_population"])
+        derived = bool(idx.get("coverage_derived"))
         covers = (
-            objective_population is not None
+            derived
+            and idx["coverage_evidence"] == "verified"
+            and objective_population is not None
             and bool(objective_population)
             and set(record_ids) >= set(objective_population)
-            and idx["coverage_evidence"] == "verified"
         )
-        completeness = "complete_under_selection" if idx["coverage_evidence"] == "verified" and record_ids else "incomplete_under_selection"
-        # The complete-scope claim is emitted only when population coverage is evidenced.
-        scope_claim = None
-        if covers:
-            scope_claim = "UNSUPPORTED_WITHIN_DECLARED_COMPLETE_SCOPE"
+        completeness = "complete_under_selection" if derived and idx["coverage_evidence"] == "verified" and record_ids else "incomplete_under_selection"
+        # A supplied label alone cannot produce a complete-scope conclusion.
+        scope_claim = "UNSUPPORTED_WITHIN_DECLARED_COMPLETE_SCOPE" if covers else None
         result = {
             "index": index_name,
             "selection_key": selection_key,
