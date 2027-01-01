@@ -67,7 +67,7 @@ A3 (Category Signal Preservation) remains paused. A4 remains unauthorized. No Pa
 
 Two tracks.
 
-**Track A — Engineering efficiency.** Does ROR's cost track relevant knowledge rather than the total store? Proposal: `docs/ror_selectivity_scaling_proposal.md`. Status: AUTHORIZED for experimental execution under `docs/ror_selectivity_scaling_authorization.md`.
+**Track A — Engineering efficiency.** PARTIAL CHARACTERIZATION CLOSED. Online cost tracked the eligible set inside shared buckets, not the fixed relevant core, over the achieved range. Full proposed range not achieved. Closeout: `docs/ror_selectivity_scaling_closeout.md`. Next unresolved question: can improved indexing or candidate-pair selection reduce online work so it tracks the relevant set, while preserving derivation semantics, provenance, and objective correctness? Not authorized.
 
 **Track B — Architectural contribution.** Does the proposed relational lifecycle integrate known mechanisms in a way earlier systems did not adequately combine? Proposal: `docs/relational_architecture_comparative_proposal.md`. Status: PROPOSED. No implementation.
 
@@ -82,7 +82,7 @@ ROR's first bounded execution is closed and accepted: `docs/ror_first_execution_
 - Path A integration: Not authorized.
 - A3: Paused.
 - A4: Unauthorized.
-- Track A: Authorized for experimental execution only. No engine change.
+- Track A: PARTIAL CHARACTERIZATION CLOSED. No further execution authorized by the closeout.
 - Track B: Proposed. No execution, no new project.
 
 ## How to Run
