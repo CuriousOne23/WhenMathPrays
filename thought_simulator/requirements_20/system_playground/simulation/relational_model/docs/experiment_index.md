@@ -29,6 +29,7 @@ Preliminary diagnostic (preserved): `experiments/ror/results/ror_selectivity_sca
 | S2M Relational Storage and Dependencies | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_relational_storage_and_dependencies_specification.md` |
 | S2M Knowledge Preparation and Dictionaries | REVIEW (design only; no implementation authorized) | Specification: `docs/s2m_knowledge_preparation_and_dictionaries_specification.md` |
 | S2M Eight Component Contracts | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_eight_component_contracts.md` |
+| S2M Prework Artifacts and Initial Knowledge | REVIEW (design only; no implementation authorized) | Specification: `docs/s2m_prework_artifacts_and_initial_knowledge_specification.md` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
 
@@ -67,3 +68,7 @@ See [S2M Knowledge Preparation and Dictionaries Specification](s2m_knowledge_pre
 ### S2M Eight Component Contracts
 
 See [S2M Eight Component Contracts](s2m_eight_component_contracts.md). Status: APPROVED. Design contract accepted as the fifth S2M design deliverable; no implementation authorized. Engineering contracts for the eight components with pure JSON Schema interfaces. GovernanceEvent separates basin membership from epistemic_status (including conversational_assertion). GovernedRelationalResponse requires evidence_source and support_set_ids; derived conclusions use supporting_evidence_ids. Explicit conversational-assertion creation ownership under Governance with epistemic-authority boundaries. Realization driven by GovernedRelationalResponse. BREC-aligned accounting. Three worked examples. Expanded acceptance matrix. Mechanical schema and Example A validation PASS recorded in Section 12. Direct-assertion representation verified consistent.
+
+### S2M Prework Artifacts and Initial Knowledge
+
+See [S2M Prework Artifacts and Initial Knowledge Specification](s2m_prework_artifacts_and_initial_knowledge_specification.md). Status: REVIEW. Design only; no implementation authorized. Defines the exact initial prework package: directory structure, complete initial contents of all seven dictionaries, relational objects, evidence records, support sets, authorized rules, specialty manifests, offline compilation procedures, expected snapshot outputs, and validation criteria. Provides a minimum viable conversational knowledge environment sufficient to test interpretation, inference, correction, clarification, objective changes, continuity, and user-assertion attribution. Compatible with BREC, Relational Storage, Knowledge Preparation, and Eight Component Contracts. Small enough for an ordinary business laptop; same architecture intended for knowledge growth.
