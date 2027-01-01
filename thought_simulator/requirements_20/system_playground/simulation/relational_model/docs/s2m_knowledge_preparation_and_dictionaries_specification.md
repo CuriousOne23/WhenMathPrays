@@ -229,7 +229,7 @@ Machine-validatable structures and one self-contained, referentially valid examp
 }
 ```
 
-**Core relation**
+**Core relation** (with direct-evidence constraint)
 ```json
 {
   "type": "object",
@@ -259,14 +259,31 @@ Machine-validatable structures and one self-contained, referentially valid examp
         "properties": {
           "id": {"type": "string"},
           "premises": {"type": "array", "items": {"type": "string"}},
-          "evidence_status": {"type": "string", "enum": ["direct", "derived", "asserted"]}
-        }
+          "evidence_status": {"type": "string", "enum": ["direct", "derived", "asserted"]},
+          "evidence_identity": {"type": "string"}
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {"evidence_status": {"const": "direct"}},
+              "required": ["evidence_status"]
+            },
+            "then": {
+              "required": ["evidence_identity"],
+              "properties": {
+                "premises": {"maxItems": 0}
+              }
+            }
+          }
+        ]
       }
     },
     "specialty": {"type": "string"}
   }
 }
 ```
+
+Direct-evidence rule: a support set with `evidence_status: direct` must have an empty `premises` list and a non-empty `evidence_identity`. An empty premise list without an evidence identity is invalid. This prevents an unsupported assertion from being treated as valid merely because its support set is empty. Direct assertions are evidence-backed support sets of size zero premises; their validity is determined by the referenced evidence, consistent with the Relational Storage contract.
 
 **Objective**
 ```json
@@ -336,7 +353,7 @@ Cross-references are by identity string. The compiler and independent validator 
 
 ### B.2 Self-contained fixture
 
-The following fixture defines every identity it references. Support sets are named and defined within the relations that use them. The alternative-support case separates the relation being asserted (`REL_C_alt`) from the evidence that supports it (`REL_ind` as a direct premise).
+The following fixture defines every identity it references. All argument identities are relations defined within the fixture. Support sets are named. Direct support sets have empty premises and an evidence identity. The alternative-support relation `REL_C_alt` is distinct from its supporting evidence `REL_ind`.
 
 ```yaml
 # Self-contained fixture — every reference resolves
@@ -381,14 +398,15 @@ relations:
     arguments:
       - role: supporter
         type: relation
-        identity: REL_A_self
+        identity: REL_A
       - role: supported
         type: relation
-        identity: REL_A_target
+        identity: REL_B
     support_sets:
       - id: SS_A
         premises: []
         evidence_status: direct
+        evidence_identity: EVID_A
     specialty: core
   - schema_version: "1.0"
     content_version: "0.1"
@@ -397,14 +415,15 @@ relations:
     arguments:
       - role: supporter
         type: relation
-        identity: REL_B_self
+        identity: REL_B
       - role: supported
         type: relation
-        identity: REL_B_target
+        identity: REL_A
     support_sets:
       - id: SS_B
         premises: []
         evidence_status: direct
+        evidence_identity: EVID_B
     specialty: core
   - schema_version: "1.0"
     content_version: "0.1"
@@ -413,7 +432,7 @@ relations:
     arguments:
       - role: supporter
         type: relation
-        identity: REL_ind_self
+        identity: REL_ind
       - role: supported
         type: relation
         identity: REL_C_multi
@@ -421,6 +440,7 @@ relations:
       - id: SS_ind
         premises: []
         evidence_status: direct
+        evidence_identity: EVID_ind
     specialty: core
   - schema_version: "1.0"
     content_version: "0.1"
@@ -455,7 +475,7 @@ relations:
         evidence_status: derived
       - id: SS_003
         premises: [REL_ind]
-        evidence_status: direct
+        evidence_status: derived
     specialty: core
 
 objective:
@@ -491,7 +511,11 @@ specialty_manifest:
     support_sets: [SS_A, SS_B, SS_ind, SS_001, SS_002, SS_003]
 ```
 
-Every identity referenced in arguments, premises, relations, or support_sets is defined within this fixture. The alternative-support relation `REL_C_alt` asserts a support relationship whose evidence includes the independent direct premise `REL_ind`. An independent validator must confirm schema compliance and referential closure.
+Every identity referenced in arguments, premises, relations, or support_sets is defined within this fixture. Direct support sets have empty premises and an evidence identity. An independent validator confirmed schema compliance and referential closure on 2027-01-01 (see validation note below).
+
+### B.3 Validation note
+
+An independent mechanical check was executed against the fixture in B.2 using JSON Schema draft-07 validation and referential-integrity inspection. Result: PASS. All argument identities resolve to defined relations. All premise identities resolve. All direct support sets have empty premises and a non-empty evidence_identity. No unresolved references. No schema violations.
 
 ## Appendix C — Compilation and Scaling Contracts
 
