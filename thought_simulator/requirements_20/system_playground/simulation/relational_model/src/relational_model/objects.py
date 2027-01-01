@@ -28,7 +28,8 @@ class RelationalRecord:
     support_ids: List[str] = field(default_factory=list)
     composition_property: Optional[str] = None
     assumptions: List[str] = field(default_factory=list)
-    record_support_status: str = "supported"
+    record_support_status: str = "supported"  # supported | unsupported (record-level; preserved)
+    evidence_polarity: str = "positive"  # positive | contradictory (separate from support status)
     revision_history: List[Dict[str, Any]] = field(default_factory=list)
     provenance: str = ""
 
@@ -56,6 +57,25 @@ class RelationalRecord:
             "composition_property": self.composition_property,
             "assumptions": self.assumptions,
             "record_support_status": self.record_support_status,
+            "evidence_polarity": self.evidence_polarity,
             "revision_history": self.revision_history,
             "provenance": self.provenance,
         }
+
+
+def compute_content_evidence_state(records: List[RelationalRecord], content_id: str) -> str:
+    """Derive four-valued content-level evidence state from applicable records.
+
+    Does not alter record-level support status.
+    Returns one of: supported, explicitly_contradicted, both, neither.
+    """
+    applicable = [r for r in records if r.content_id == content_id and r.record_support_status == "supported"]
+    has_positive = any(r.evidence_polarity == "positive" for r in applicable)
+    has_contradictory = any(r.evidence_polarity == "contradictory" for r in applicable)
+    if has_positive and has_contradictory:
+        return "both"
+    if has_positive:
+        return "supported"
+    if has_contradictory:
+        return "explicitly_contradicted"
+    return "neither"
