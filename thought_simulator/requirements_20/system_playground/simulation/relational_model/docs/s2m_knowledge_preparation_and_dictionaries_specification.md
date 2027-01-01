@@ -33,7 +33,7 @@ No implementation or experiment is authorized by this document.
 
 Prepared knowledge must be compiled into the same relational identity and support-set model used by the conversational overlay defined in the Relational Storage and Dependencies specification.
 
-Every prepared relation receives a stable identity that the overlay can reference. Every prepared justification is expressed as one or more support sets. Direct assertions are support sets of size one whose evidence status is recorded. The offline compiler and the online runtime therefore share a single representation; they do not maintain incompatible intermediate forms that must be translated at query time.
+Every prepared relation receives a stable identity that the overlay can reference. Every prepared justification is expressed as one or more support sets. Direct assertions are represented by evidence-backed support sets with zero relational premises and one required evidence identity. Their validity depends on the referenced evidence status. The offline compiler and the online runtime therefore share a single representation; they do not maintain incompatible intermediate forms that must be translated at query time.
 
 ## 3. Dictionary files and purposes
 
@@ -126,7 +126,7 @@ The preparation pipeline must be independently validated:
 - Preparation cost scaling as vocabulary, specialties, and rules grow, measured separately from online latency, distinguishing legitimate growth from hidden quadratic work.
 - Compatibility of compiled identities and support sets with the overlay model.
 - Bounded specialty-routing returns.
-- Mechanical validation of the complete self-contained fixture against all mandatory schemas.
+- Mechanical validation of the complete self-contained fixture against all mandatory schemas, including evidence-record referential integrity.
 
 Tests report measured preparation cost, artifact size, and online retrieval cost. They do not claim conversational adequacy.
 
@@ -163,7 +163,7 @@ Versioning convention: each file carries a `schema_version` and `content_version
 
 ## Appendix B — Schemas and Self-Contained Fixture
 
-Machine-validatable structures and one self-contained, referentially valid example fixture. Schemas are JSON Schema draft-07 compatible. Every mandatory artifact has a complete schema. The fixture defines every referenced identity. An independent validator must confirm that every example validates against its schema and that every reference resolves.
+Machine-validatable structures and one self-contained, referentially valid example fixture. Schemas are JSON Schema draft-07 compatible. Every mandatory artifact has a complete schema. The fixture defines every referenced identity, including evidence records. An independent validator must confirm that every example validates against its schema and that every reference resolves.
 
 ### B.1 Complete schemas
 
@@ -229,6 +229,21 @@ Machine-validatable structures and one self-contained, referentially valid examp
 }
 ```
 
+**Evidence record**
+```json
+{
+  "type": "object",
+  "required": ["schema_version", "content_version", "id", "status"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "content_version": {"type": "string"},
+    "id": {"type": "string"},
+    "status": {"type": "string", "enum": ["valid", "invalid", "pending"]},
+    "description": {"type": "string"}
+  }
+}
+```
+
 **Core relation** (with direct-evidence constraint)
 ```json
 {
@@ -260,7 +275,7 @@ Machine-validatable structures and one self-contained, referentially valid examp
           "id": {"type": "string"},
           "premises": {"type": "array", "items": {"type": "string"}},
           "evidence_status": {"type": "string", "enum": ["direct", "derived", "asserted"]},
-          "evidence_identity": {"type": "string"}
+          "evidence_identity": {"type": "string", "minLength": 1}
         },
         "allOf": [
           {
@@ -283,7 +298,7 @@ Machine-validatable structures and one self-contained, referentially valid examp
 }
 ```
 
-Direct-evidence rule: a support set with `evidence_status: direct` must have an empty `premises` list and a non-empty `evidence_identity`. An empty premise list without an evidence identity is invalid. This prevents an unsupported assertion from being treated as valid merely because its support set is empty. Direct assertions are evidence-backed support sets of size zero premises; their validity is determined by the referenced evidence, consistent with the Relational Storage contract.
+Direct-evidence rule: a support set with `evidence_status: direct` must have an empty `premises` list and a nonempty `evidence_identity` (minimum length 1). An empty premise list without a nonempty evidence identity is invalid. This prevents an unsupported assertion from being treated as valid merely because its support set is empty. Direct assertions are evidence-backed support sets with zero relational premises and one required evidence identity; their validity depends on the referenced evidence status, consistent with the Relational Storage contract.
 
 **Objective**
 ```json
@@ -349,16 +364,33 @@ Direct-evidence rule: a support set with `evidence_status: direct` must have an 
 }
 ```
 
-Cross-references are by identity string. The compiler and independent validator reject any artifact that fails its schema or contains an unresolved reference.
+Cross-references are by identity string. The compiler and independent validator reject any artifact that fails its schema or contains an unresolved reference (including evidence identities).
 
 ### B.2 Self-contained fixture
 
-The following fixture defines every identity it references. All argument identities are relations defined within the fixture. Support sets are named. Direct support sets have empty premises and an evidence identity. The alternative-support relation `REL_C_alt` is distinct from its supporting evidence `REL_ind`.
+The following fixture defines every identity it references, including evidence records. All argument identities are relations defined within the fixture. Support sets are named. Direct support sets have empty premises and a nonempty evidence identity that resolves to a defined evidence record. The alternative-support relation `REL_C_alt` is distinct from its supporting evidence `REL_ind`.
 
 ```yaml
-# Self-contained fixture — every reference resolves
+# Self-contained fixture — every reference resolves, including evidence
 schema_version: "1.0"
 content_version: "0.1"
+
+evidence:
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: EVID_A
+    status: valid
+    description: "Direct evidence for REL_A"
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: EVID_B
+    status: valid
+    description: "Direct evidence for REL_B"
+  - schema_version: "1.0"
+    content_version: "0.1"
+    id: EVID_ind
+    status: valid
+    description: "Direct evidence for REL_ind"
 
 lexical:
   - schema_version: "1.0"
@@ -511,11 +543,11 @@ specialty_manifest:
     support_sets: [SS_A, SS_B, SS_ind, SS_001, SS_002, SS_003]
 ```
 
-Every identity referenced in arguments, premises, relations, or support_sets is defined within this fixture. Direct support sets have empty premises and an evidence identity. An independent validator confirmed schema compliance and referential closure on 2027-01-01 (see validation note below).
+Every identity referenced in arguments, premises, relations, support_sets, or evidence_identity is defined within this fixture. Direct support sets have empty premises and a nonempty evidence identity that resolves to a defined evidence record. An independent validator confirmed schema compliance and full referential closure (including evidence) on 2027-01-01 (see validation note below).
 
 ### B.3 Validation note
 
-An independent mechanical check was executed against the fixture in B.2 using JSON Schema draft-07 validation and referential-integrity inspection. Result: PASS. All argument identities resolve to defined relations. All premise identities resolve. All direct support sets have empty premises and a non-empty evidence_identity. No unresolved references. No schema violations.
+An independent mechanical check was executed against the complete fixture in B.2 using JSON Schema draft-07 validation and referential-integrity inspection that includes evidence identities. Result: PASS. All argument identities resolve to defined relations. All premise identities resolve. All evidence identities (EVID_A, EVID_B, EVID_ind) resolve to defined evidence records. All direct support sets have empty premises and a nonempty evidence_identity. No schema violations. No unresolved references.
 
 ## Appendix C — Compilation and Scaling Contracts
 
@@ -548,7 +580,7 @@ A defensible preparation target for suitable indexed compilation algorithms is O
 - Specialty-routing catalog returns bounded candidates.
 - Preparation-cost counters satisfy the indexed-compilation target on scaling fixtures.
 - Overlay can reference compiled identities without translation.
-- The self-contained fixture in Appendix B validates against all mandatory schemas and has no unresolved references.
+- The self-contained fixture in Appendix B validates against all mandatory schemas and has no unresolved references, including evidence identities.
 
 These tests are part of the independent validation required by Section 10.
 
