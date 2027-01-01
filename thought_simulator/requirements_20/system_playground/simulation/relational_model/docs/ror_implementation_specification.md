@@ -8,7 +8,7 @@
 **Scope:** Standalone relational model. No Path A changes.  
 **Authorization:** Bounded implementation of the machinery and fixtures described here is authorized. Experimental execution is not authorized.  
 **Boundaries:** A3 remains paused. A4 remains unauthorized. First Flight CLOSED. Phase 2 Stages 2–3 COMPLETE.  
-**Revision note:** Incorporates required corrections for Fixture A relational justification, Fixture B withdrawal-vs-contradiction distinction, preservation of existing content_id / record_id and record-level support semantics, and retrieval evidence for population coverage.
+**Revision note:** Incorporates prior corrections plus record-level support vs evidence polarity, complete Fixture A derivation chain, and explicit temporal justification for Fixture B.
 
 ## 1. Purpose
 
@@ -24,10 +24,11 @@ Existing semantics are preserved and extended, not replaced:
 
 - `content_id`: identity of relational content (unchanged from First Flight / Phase 2).
 - `record_id`: identity of an individual assertion or derivation record (unchanged).
-- Record-level support status remains on the individual record (supported or contradicted at the record level).
+- Record-level support status remains on the individual record: supported or unsupported. This is distinct from evidence polarity.
+- A record may provide positive evidence or contradictory evidence. Withdrawal sets a record to unsupported; it does not automatically create a contradictory record.
 - Content-level evidence state is derived from the set of applicable records for a content_id and is one of: supported, explicitly contradicted, both, neither.
 
-The four-valued content-level evidence model must not replace or collapse the existing record-level support semantics. First Flight and Phase 2 foundations remain intact.
+The four-valued content-level evidence model must not replace or collapse the existing record-level support semantics (supported / unsupported). First Flight and Phase 2 foundations remain intact. Withdrawal is not treated as automatic contradiction.
 
 Evidence-state calculation is pure: given the set of supporting and contradicting records for a content_id, return exactly one of the four states. No domain vocabulary.
 
@@ -77,24 +78,27 @@ These are executable specifications. They are not yet executed. All licensing ru
 - location(car, home) — supported
 - event(meeting, office, 15:00) — supported
 - transport(car, home, office, before 15:00) — supported
+- access(office, authorized) — supported
 
 **Generic conditional rules (prepared knowledge, not engine code):**
-- `(containment(X, Y) | location(Y, L)) → location(X, L)`  (with temporal qualification if the location is time-bounded)
-- `(location(book, office) | before(meeting_time)) → available(book, meeting)`
+- `(containment(X, Y) | location(Y, L)) → location(X, L)`
+- `(transport(vehicle, origin, destination, before T) | location(item, vehicle)) → location(item, destination) @ before T`
+- `(location(item, destination) @ before T | access(destination, authorized)) → available(item, event)`
 
-These rules license the expected derivations. Containment alone does not establish location or availability.
+These rules complete the derivation chain: containment establishes initial location, transport establishes movement and timing, and access establishes the final availability condition. No book-specific inference logic is in the engine.
 
 **Objective:** available(book, meeting)
 
 **Required conditions:** the derived available condition is in the supported evidence state.
 
 **Expected derivations:**
-- location(book, home) via the first conditional rule (antecedent supported).
-- available(book, meeting) via the second conditional rule only if the temporal condition holds.
+- location(book, home) via the first conditional rule.
+- location(book, office) @ before 15:00 via the second conditional rule (transport antecedent supported).
+- available(book, meeting) via the third conditional rule (access antecedent supported).
 
 **Expected evidence transitions:**
-- Initial: supported for available (or blocked if a required antecedent is neither).
-- After hypothetical transport failure (withdrawal of the transport record): the temporal condition becomes neither; available becomes neither; objective becomes blocked.
+- Initial: available supported; objective satisfied.
+- After hypothetical transport failure (withdrawal of the transport record only): the temporal location condition becomes neither; available becomes neither; objective becomes blocked.
 
 **Expected trace events:**
 - Retrievals with index, criteria, population, completeness, and coverage evidence.
@@ -110,19 +114,24 @@ These rules license the expected derivations. Containment alone does not establi
 - prerequisite(task, resource_X) — supported
 - assigned(resource_X, agent) — supported
 - deadline(task, 17:00) — supported
+- completable_before(task, 17:00) — supported   (explicit temporal evidence)
 
 **Generic conditional rules (prepared knowledge):**
 - `(prerequisite(T, R) | assigned(R, A)) → ready(T)`
+- `(ready(T) | completable_before(T, deadline)) → completable(T)`
 
 **Objective:** completable(task)
 
-**Required conditions:** ready(task) supported and deadline not violated.
+**Required conditions:** ready(task) supported and completable_before supported.
+
+The existence of a deadline record does not establish that the task can be completed before it. The temporal condition is supplied by the explicit completable_before record.
 
 **Expected derivations:**
-- ready(task) via the conditional rule when both antecedents are supported.
+- ready(task) via the first conditional rule when both antecedents are supported.
+- completable(task) via the second conditional rule when the temporal condition is supported.
 
 **Expected evidence transitions:**
-- Initial: ready(task) supported; objective satisfied (or blocked if any required condition is neither).
+- Initial: ready and completable_before supported; objective satisfied.
 - After hypothetical withdrawal of the assignment record only (no contradicting record added): assigned becomes neither; ready becomes neither; objective becomes blocked.
 - Separate explicit-contradiction case (if tested): addition of a contradicting record for the assignment produces explicitly contradicted; objective becomes unsatisfied.
 
@@ -130,13 +139,13 @@ These rules license the expected derivations. Containment alone does not establi
 - Same retrieval and hypothetical recording requirements as Fixture A.
 - Causal reuse demonstration: a relational object established while checking prerequisites is later used in the completeness evaluation; withdrawing its support changes the outcome from satisfied to blocked.
 
-**Expected outcome:** Objective blocked after withdrawal-only; justified candidate remedy that restores the assignment (with the four required evidence elements). The specification distinguishes this from an explicit-contradiction case that would produce unsatisfied.
+**Expected outcome:** Objective blocked after withdrawal-only; justified candidate remedy that restores the assignment (with the four required evidence elements). The specification distinguishes this from an explicit-contradiction case that would produce unsatisfied. Deadline satisfaction is not inferred from the existence of a deadline.
 
 Both fixtures must be executable by the identical component interfaces. No fixture-specific code is permitted in the engine. Withdrawal of support is not treated as automatic contradiction.
 
 ## 4. Verification Requirements (under implementation authorization)
 
-- Unit tests for evidence-state calculation (preserving record-level support), conditional eligibility, objective-status mapping (both blocks, neither blocks), and branch isolation.
+- Unit tests for evidence-state calculation (preserving record-level supported/unsupported distinction), conditional eligibility, objective-status mapping (both blocks, neither blocks), and branch isolation.
 - Trace inspection confirming retrieval boundaries and coverage evidence are recorded.
 - No experimental execution of the full fixtures until a separate authorization decision.
 
@@ -147,6 +156,8 @@ Both fixtures must be executable by the identical component interfaces. No fixtu
 - Path A integration.
 - Any claim beyond the functional correctness of the authorized machinery on the specified fixtures.
 - Replacement of existing content_id / record_id or record-level support semantics.
+- Treating withdrawal as automatic contradiction.
+- Inferring temporal satisfaction solely from the existence of a deadline record.
 
 ## 6. Next Step
 
