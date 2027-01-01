@@ -7,6 +7,7 @@ This file is the acceptance authority for the behavioral invariants. It does not
 import unittest
 from relational_model.engine import RelationalEngine
 from relational_model.objects import RelationalRecord
+from relational_model.prepared import PreparedStore
 
 
 class RORRequirementsTestbench(unittest.TestCase):
@@ -292,6 +293,53 @@ class RORRequirementsTestbench(unittest.TestCase):
         self.assertIn("would_satisfy", result)
         self.assertFalse(result["minimality_claimed"])
         self.assertTrue(any(e.get("event") == "remedy_proposed" for e in self.engine.trace))
+
+    def test_ror28_index_coverage_derived_from_declared_population(self):
+        present = self.engine.add_asserted(["a", "b"], "rel")
+        self.engine.register_index(
+            "by_type5",
+            lambda r: r.relation_type,
+            declared_population=[present.record_id, "missing"],
+            coverage_evidence="verified",
+        )
+        result = self.engine.retrieve("by_type5", "rel")
+        self.assertEqual(result["coverage_evidence"], "unverified")
+        self.assertEqual(result["completeness_under_selection"], "incomplete_under_selection")
+
+    def test_ror29_prepared_store_derives_coverage_and_is_immutable(self):
+        source = RelationalEngine()
+        rec = source.add_asserted(["book", "bag"], "containment")
+        store = PreparedStore()
+        store.publish([rec])
+        try:
+            store.publish([rec])
+            self.fail("second publish must be refused")
+        except RuntimeError:
+            pass
+        store.build_index("by_type", lambda r: r.relation_type, declared_population=[rec.record_id])
+        queried = store.query("by_type", "containment")
+        self.assertEqual(queried["coverage_evidence"], "verified")
+        self.assertEqual(len(queried["records"]), 1)
+        # Missing declared member cannot be labeled verified.
+        store2 = PreparedStore()
+        store2.publish([rec])
+        store2.build_index("by_type", lambda r: r.relation_type, declared_population=[rec.record_id, "absent"])
+        self.assertEqual(store2.query("by_type", "containment")["coverage_evidence"], "unverified")
+
+    def test_ror30_online_query_uses_prepared_store_without_reconstruction(self):
+        source = RelationalEngine()
+        rec = source.add_asserted(["a", "b"], "rel")
+        store = PreparedStore()
+        store.publish([rec])
+        store.build_index("by_type", lambda r: r.relation_type, declared_population=[rec.record_id])
+        online = RelationalEngine()
+        self.assertEqual(len(online.records), 0)
+        online.attach_prepared_store(store)
+        result = online.retrieve_prepared("by_type", "rel", objective_population=[rec.record_id])
+        self.assertEqual(result["source"], "prepared_store")
+        self.assertEqual(result["coverage_evidence"], "verified")
+        self.assertEqual(len(result["records"]), 1)
+        self.assertEqual(len(online.records), 0)
 
     def test_ror27_scope_claim_requires_population_coverage(self):
         self.engine.add_asserted(["a", "b"], "rel")

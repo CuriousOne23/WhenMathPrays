@@ -4,6 +4,7 @@ from typing import Dict, List, Optional, Any, Set, Tuple
 from copy import deepcopy
 from .objects import RelationalRecord, make_content_id, compute_content_evidence_state
 from .registry import get_property
+from .prepared import PreparedStore
 
 
 class RelationalEngine:
@@ -15,6 +16,7 @@ class RelationalEngine:
         self.refusals: List[Dict[str, Any]] = []
         self.branches: Dict[str, Dict[str, Any]] = {}
         self.prepared_indexes: Dict[str, Dict[str, Any]] = {}
+        self.prepared_store: Optional[PreparedStore] = None
         self.conditional_rules: Dict[str, Dict[str, Any]] = {}
 
     def _next_record_id(self) -> str:
@@ -459,11 +461,59 @@ class RelationalEngine:
         for rid, rec in self.records.items():
             key = key_fn(rec)
             index.setdefault(key, []).append(rid)
+        declared = list(declared_population or [])
+        # A declared population derives coverage. A supplied label cannot override it.
+        if declared:
+            evidence = "verified" if set(declared) <= set(self.records) else "unverified"
+        else:
+            evidence = coverage_evidence or "unverified"
         self.prepared_indexes[index_name] = {
             "index": index,
-            "declared_population": declared_population or [],
-            "coverage_evidence": coverage_evidence or "unverified",
+            "declared_population": declared,
+            "coverage_evidence": evidence,
         }
+
+    def attach_prepared_store(self, store: PreparedStore):
+        """Attach an already-published store. The engine does not rebuild its indexes."""
+        self.prepared_store = store
+
+    def retrieve_prepared(
+        self,
+        index_name: str,
+        selection_key: str,
+        objective_population: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """Query the attached prepared store. Does not scan or rebuild from working records."""
+        if self.prepared_store is None:
+            self._refuse("missing_prepared_store", [index_name])
+            return {"records": [], "completeness_under_selection": "incomplete_under_selection"}
+        queried = self.prepared_store.query(index_name, selection_key)
+        if queried is None:
+            self._refuse("missing_index", [index_name])
+            return {"records": [], "completeness_under_selection": "incomplete_under_selection"}
+        record_ids = queried["record_ids"]
+        evidence = queried["coverage_evidence"]
+        covers = (
+            objective_population is not None
+            and bool(objective_population)
+            and set(record_ids) >= set(objective_population)
+            and evidence == "verified"
+        )
+        completeness = "complete_under_selection" if evidence == "verified" and record_ids else "incomplete_under_selection"
+        result = {
+            "index": index_name,
+            "selection_key": selection_key,
+            "records": queried["records"],
+            "completeness_under_selection": completeness,
+            "covers_objective_population": covers,
+            "declared_population": queried["declared_population"],
+            "coverage_evidence": evidence,
+            "population_identity": objective_population,
+            "scope_claim": "UNSUPPORTED_WITHIN_DECLARED_COMPLETE_SCOPE" if covers else None,
+            "source": "prepared_store",
+        }
+        self.trace.append({"event": "retrieval", "seq": self._next_seq(), **result})
+        return result
 
     def retrieve(
         self,
