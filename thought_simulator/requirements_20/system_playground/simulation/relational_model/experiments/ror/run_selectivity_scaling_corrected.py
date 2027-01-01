@@ -1,11 +1,8 @@
-"""Track A selectivity harness — non-selective control and independent provenance.
+"""Track A selectivity harness — control isolation.
 
 Authoritative: docs/ror_selectivity_scaling_proposal.md and authorization.
-R1: candidates originate only from indexed retrieval or previously established derived records.
-R2: four counts + explicit pair-evaluation count.
-R3: oracle independently inspects the objective record's support closure on the engine.
-R4: non-selective control forces full-store retrieval and performs equivalent reasoning.
-R5: no engine or prepared-store changes.
+R1–R5 preserved.
+Non-selective control starts from an independent initial engine and store.
 Tiny fixtures only. No Dimension A/B execution.
 """
 
@@ -150,16 +147,12 @@ def full_store_reasoning(
     objective_participants: List[str],
     bound: int = 100000,
 ) -> Dict[str, Any]:
-    """R4: force retrieval of every store record, then perform equivalent derivation.
-    Does not use selective keys. Eligible set is the full returned store.
-    """
     all_ids = list(store._records.keys())
     returned = all_ids[:bound]
     truncated = len(all_ids) > bound
     eligible: Set[str] = set(returned)
     pair_evaluations = 0
     derived_count = 0
-    # Equivalent reasoning: pair every returned containment against every other eligible
     for rid in returned:
         rec = engine.records.get(rid)
         if rec is None or rec.relation_type != "containment":
@@ -193,7 +186,6 @@ def full_store_reasoning(
 
 
 def support_closure(engine: RelationalEngine, start_ids: List[str]) -> Set[str]:
-    """Independent walk of support_ids on the engine. Does not trust walk reports."""
     closure: Set[str] = set()
     stack = list(start_ids)
     while stack:
@@ -208,7 +200,6 @@ def support_closure(engine: RelationalEngine, start_ids: List[str]) -> Set[str]:
 
 
 def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: Dict[str, Any]) -> Dict[str, Any]:
-    """R3: independently inspect the objective record's support closure on the engine."""
     expected_parts = oracle["expected_derived_participants"]
     matching = [
         r for r in engine.records.values()
@@ -218,7 +209,6 @@ def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: 
     actual_status = "satisfied" if matching else "blocked"
     status_ok = actual_status == oracle["expected_objective_status"]
 
-    # Independent inspection: start from the objective record's own support_ids
     if matching:
         direct = list(matching[0].support_ids)
         closure = support_closure(engine, direct)
@@ -272,7 +262,6 @@ def nonselective_control(
     objective_relation: str,
     bound: int = 100000,
 ) -> Dict[str, Any]:
-    """R4: full-store retrieval and equivalent reasoning, then objective evaluation."""
     result = full_store_reasoning(engine, store, objective_participants, bound=bound)
     return {
         "control": "nonselective",
@@ -284,6 +273,7 @@ def nonselective_control(
         "derived_count": result["derived_count"],
         "objective_status": result["objective_status"],
         "full_store_reasoning": True,
+        "isolated_initial_state": True,
     }
 
 
@@ -314,6 +304,7 @@ def assertion_only_control(fixture: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def run_tiny_characterization(depth: int = 3, n_distractors: int = 5, bound: int = 50) -> Dict[str, Any]:
+    # Selective path
     fix = build_chain_fixture(depth=depth, n_distractors=n_distractors)
     store = PreparedStore()
     store.publish(list(fix["engine"].records.values()))
@@ -325,9 +316,17 @@ def run_tiny_characterization(depth: int = 3, n_distractors: int = 5, bound: int
         retrieval_bound=bound,
     )
     oracle_result = check_oracle(fix["engine"], fix["oracle"], walk)
+
+    # Non-selective control on an independent initial state (fresh fixture + store)
+    fix_ns = build_chain_fixture(depth=depth, n_distractors=n_distractors)
+    store_ns = PreparedStore()
+    store_ns.publish(list(fix_ns["engine"].records.values()))
     ns = nonselective_control(
-        fix["engine"], store, fix["objective_participants"], fix["objective_relation"]
+        fix_ns["engine"], store_ns,
+        fix_ns["objective_participants"], fix_ns["objective_relation"],
     )
+
+    # Assertion-only on its own engine (already isolated)
     ao = assertion_only_control(fix)
     return {
         "counts": walk["counts"],
