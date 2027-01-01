@@ -236,11 +236,16 @@ Record each finding in the document that owns that information type. Do not dupl
   **Open when:** Question is about canonical paths, envelope owners, or name separations.  
   **Relationship:** Index authority for TP field placement.
 
+- [20.40.050_idob_prim.md](../../../../../20.40.050_idob_prim.md)  
+  **Authority:** Normative IdOB behavior.  
+  **Open when:** Question is about IdOB-side behavior and constraints.  
+  **Relationship:** IdOB behavior authority used by downstream consumption boundaries.
+
 ### Phase A: Category Signal Preservation (current research)
 
 - [category_signal_preservation_phase_a_protocol.md](category_signal_preservation_phase_a_protocol.md)  
   **What it is:** Governing protocol for Phase A A1/A2 (H1/H2/H3 definitions, gates, and boundaries).  
-  **Status/authority:** Agreed research protocol (non-normative). A1 authorized read-only; A2 interpretation pending review; A3/A4 not authorized.  
+  **Status/authority:** Agreed research protocol (non-normative). A1 authorized read-only (A1 CLOSED); A2 interpretation CLOSED 2026-12-31 (H3; see A2 section 9); A3/A4 not authorized.  
   **Open when:** You need the research questions, epistemic separations, or authorization boundaries for Category Signal Preservation.  
   **Relationship:** Upstream of the A1 ledger and A2 interpretation.
 
@@ -252,11 +257,80 @@ Record each finding in the document that owns that information type. Do not dupl
 
 - [category_signal_preservation_phase_a_a2_interpretation.md](category_signal_preservation_phase_a_a2_interpretation.md)  
   **What it is:** A2 interpretation record evaluating closed A1 evidence against H1/H2/H3.  
-  **Status/authority:** DRAFT FOR REVIEW (not closed). Non-normative interpretation.  
+  **Status/authority:** CLOSED 2026-12-31 — H3, insufficient discrimination at broader Phase A scope (formal closeout in section 9, which supersedes the earlier DRAFT FOR REVIEW status). Non-normative interpretation.  
   **Open when:** You need the draft H1/H2/H3 assessment, residual uncertainties, or reviewer questions.  
-  **Relationship:** Downstream of the A1 ledger and protocol. Formal closeout pending Copilot and CuriousOne23 review.
+  **Relationship:** Downstream of the A1 ledger and protocol. Formal closeout recorded in section 9 (2026-12-31).
 
 - A diagnostic non-top admission variant is not authorized. If later approved, it can characterize a modified realization only, not retrospectively establish existing behavior. November Category Selection HOLD remains unchanged. A3/A4 not authorized.
+
+## Conceptual progression (consult sequence)
+
+Typical progression for a new cycle:
+
+`category_selection_proposal.md`  
+→ `category_selection_research_plan.md`  
+→ `category_selection_characterization_readiness_audit.md`  
+→ `category_selection_stage2_axis_and_coverage_reference.md`  
+→ `category_selection_controlled_palette_v1.md`  
+→ `category_selection_stage7_batch1_4a_campaign.md`  
+→ `category_selection_characterization_palette_v1_closeout.md`  
+→ `category_supported_admission_characterization.md`  
+→ `category_selection_characterization_program_closeout.md`  
+→ `category_selection_stage1_modification_map.md`  
+→ coordinated software references  
+(`category_selection_program_reference.md` + `category_selection_characterization_reference.md`)  
+→ Milestone-1 characterization implementation  
+→ `category_selection_characterization_milestone1_closeout.md`  
+→ `category_selection_characterization_experiment_plan.md`  
+→ characterization runs  
+→ `category_selection_observation.md`
+
+At any step, open normative requirements for authoritative behavior/path/ownership questions. Open `ts_program_principle.md` when judging whether a step counts as progress. Open the program closeout for the consolidated status of the present characterization cycle. For IdOB traversal questions, open the S2M index.
+
+## Characterization and experimentation programs
+
+These are the executable surfaces that implement or exercise Category Selection characterization. They are not a second operator guide.
+
+### Operator entry
+
+- [run_examples.py](../../run_examples.py)  
+  **What it is:** Operator entry for Path A short-sim examples, default category-selection observation cases, and opt-in characterization of one TS execution.  
+  **Status/authority:** Live runner on `main`. `--enable-category-selection` is opt-in for the selected execution case. S2M blocks and observation cases are on by default (disable with `--no-s2m-seed` and `--no-category-observations`). `--execution-case` currently accepts only `sky_blue`. Milestone-1 characterization type is `infra_smoke`.  
+  **Open when:** You need to run the simulator, the observation cases, or a characterization invocation.  
+  **How to run:** [../../user_guide.md](../../user_guide.md) section 1, including the Characterization subsection. Do not treat this index as a command reference.
+
+- [pathA_dbug.py](../../pathA_dbug.py)  
+  **What it is:** Debugger, training, and teaching tool. Reads a `run.log` produced by `run_examples.py` and writes `debug_out.md`. It does not interpret `.tschar.json` characterization artifacts.  
+  **Open when:** You need a teaching document from a logged run.  
+  **How to run:** [../../user_guide.md](../../user_guide.md) section 1.
+
+### Characterization package
+
+Milestone-1 library used by `run_examples.py --characterize`. The dispatcher registry currently has one type: `infra_smoke` @ `1.0`.
+
+- [characterization/__init__.py](../../characterization/__init__.py)  
+  **What it is:** Package surface and `CharacterizationError` raised after CLI validation.
+
+- [characterization/dispatcher.py](../../characterization/dispatcher.py)  
+  **What it is:** Resolves a characterization type and requested version to a params resolver and runner.
+
+- [characterization/infra_smoke.py](../../characterization/infra_smoke.py)  
+  **What it is:** Milestone-1 `infra_smoke` collector. Records runtime observations from a normal TS result (`truth_relation`, primitive sequence, and present S2M/category fields) and marks `entropy` and `top_vs_second_margin` as `unavailable`. It is infrastructure/sanity characterization, not a substantive category-selection experiment.
+
+- [characterization/artifacts.py](../../characterization/artifacts.py)  
+  **What it is:** Success-only artifact envelope (`schema_id` `ts.characterization.run`) and persistence under `local_characterization/sessions/<session_id>/runs/<run_index>__<type>__<version>.tschar.json`. Canonical identity is `(session_id, run_index)`; a successful identity is not overwritten.
+
+### Related replay checks
+
+- [support/tools/characterization_artifact_replay.py](../../support/tools/characterization_artifact_replay.py)  
+  **What it is:** Batch 3A verification of characterization artifact persistence (envelope, path formatting, identity conflict, and local-output boundary).
+
+- [support/tools/s2m_category_selection_replay.py](../../support/tools/s2m_category_selection_replay.py)  
+  **What it is:** Replay for category-cue scoring and S2M selection boundaries. Also reused as a scalability regression check when `run_scalability.py --run-regression` is set. Also listed under the S2M index.
+
+## Extensibility
+
+This family is extensible. Register new category-selection/characterization documents here. Traversal research is registered under the S2M index.
 
 ## Phase A A2 final status (2026-12-31; supersedes earlier DRAFT notes)
 
