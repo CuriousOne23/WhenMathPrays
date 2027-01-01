@@ -1,6 +1,6 @@
 # S2M Bounded Relational Execution Contract (BREC)
 
-**Status:** REVIEW — design contract only; no implementation authorized  
+**Status:** APPROVED — design contract accepted; no implementation authorized  
 **Date:** 2027-01-01  
 **Location:** `docs/s2m_brec_specification.md`  
 **Scope:** Governing computational constraints for the first-order S2M conversational layer. Authoritative for resource budgets, scheduler decisions, dependency traversal, exhaustion behavior, and recovery invariants. Independent of conversational adequacy.
@@ -200,14 +200,16 @@ The testbench compares resulting persistent state against an independent expecte
 
 ## 9. Status and next contracts
 
-**REVIEW.** This specification is the first of the four required deliverables. Upon review and acceptance it becomes authoritative for computational constraints.
+**APPROVED.** This specification is accepted as the governing computational contract for the first-order S2M layer. Design review passed. No implementation or experiment is authorized by this document.
 
 Next (not authorized by this document):
 
 1. Execution Visibility specification (RER schema, Turn Summary, Replay Journal, truncation semantics).
 2. Relational storage and dependency specification (must satisfy the recovery and pagination invariants above).
-3. Knowledge preparation specification (indexes that meet the probe and cardinality contracts).
+3. Knowledge Preparation and Dictionaries specification (file inventory, formats, offline preparation, scalability, verification).
 4. Review of the eight component contracts against BREC and Visibility.
+5. Independent testbench.
+6. Implementation authorization (separate).
 
 Implementation remains separately authorized.
 
