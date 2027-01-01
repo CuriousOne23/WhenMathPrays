@@ -22,7 +22,7 @@ First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmo
 
 ## Next Research Direction
 
-**Relational Objective Resolution** — first bounded execution closed.
+**Relational Objective Resolution** — first bounded execution closed and accepted.
 
 Closeout: `docs/ror_first_execution_closeout.md`.  
 Evidence: `experiments/ror/results/ror_first_execution_evidence.md`.  
