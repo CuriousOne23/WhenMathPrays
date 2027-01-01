@@ -377,6 +377,53 @@ def test_timing_distinction():
     return True
 
 
+def test_stepped_runner_completes_clean():
+    """Positive: clean tiny configs complete without stop."""
+    cfgs = [
+        {"depth": 2, "n_distractors": 1, "bound": 50, "share_keys": False},
+        {"depth": 2, "n_distractors": 2, "bound": 50, "share_keys": False},
+    ]
+    out = H.run_stepped_protocol(cfgs)
+    assert out["completed"] is True
+    assert out["steps_executed"] == 2
+    assert out["stopped_at"] is None
+    assert len(out["evidence"]) == 2
+    print("PASS stepped: clean configs complete")
+    return True
+
+
+def test_stepped_runner_stops_before_next():
+    """Positive: a stopping config prevents subsequent configurations from running."""
+    calls = {"n": 0}
+    orig = H.run_tiny_characterization
+    def wrap(*a, **k):
+        calls["n"] += 1
+        return orig(*a, **k)
+    H.run_tiny_characterization = wrap
+    try:
+        cfgs = [
+            {"depth": 4, "n_distractors": 20, "bound": 1, "share_keys": True},  # expected stop
+            {"depth": 2, "n_distractors": 1, "bound": 50, "share_keys": False},  # must not run
+        ]
+        out = H.run_stepped_protocol(cfgs)
+        assert out["stopped_at"] == 0
+        assert out["steps_executed"] == 1
+        assert calls["n"] == 1, "subsequent config was invoked"
+        print("PASS stepped: stop prevents next configuration")
+    finally:
+        H.run_tiny_characterization = orig
+    return True
+
+
+def test_stepped_runner_respects_max_steps():
+    """Boundary: max_steps caps execution even if more configs are supplied."""
+    cfgs = [{"depth": 2, "n_distractors": 0, "bound": 20} for _ in range(8)]
+    out = H.run_stepped_protocol(cfgs, max_steps=3)
+    assert out["steps_executed"] <= 3
+    print(f"PASS stepped: max_steps respected ({out['steps_executed']})")
+    return True
+
+
 def main():
     matrix = [
         ("R1", "positive multi-hop", test_r1_positive_multi_hop),
@@ -406,6 +453,9 @@ def main():
         ("ST", "store immutability actual check", test_store_immutability_actual_check),
         ("TM", "timing distinction", test_timing_distinction),
         ("SC", "support counting documented", test_support_counting_documented),
+        ("SP", "stepped clean completes", test_stepped_runner_completes_clean),
+        ("SP", "stepped stop before next", test_stepped_runner_stops_before_next),
+        ("SP", "stepped max_steps boundary", test_stepped_runner_respects_max_steps),
     ]
     results = []
     passed = 0
