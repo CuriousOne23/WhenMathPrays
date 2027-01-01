@@ -24,6 +24,7 @@ Harness: `experiments/ror/run_selectivity_scaling_corrected.py`
 Execution evidence: `experiments/ror/results/ror_selectivity_scaling_execution.md`  
 Closeout: `docs/ror_selectivity_scaling_closeout.md`  
 Preliminary diagnostic (preserved): `experiments/ror/results/ror_selectivity_scaling_evidence.md` |
+| S2M Bounded Relational Execution Contract | REVIEW (design contract only; no implementation authorized) | Specification: `docs/s2m_brec_specification.md` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
 
@@ -42,3 +43,7 @@ Boundaries: Stage 4 optimization not authorized, Path A integration not authoriz
 ### S2M First-Order Architecture Proposal
 
 See [S2M First-Order Relational Conversation Architecture Proposal](s2m_first_order_architecture_proposal.md). This is a proposed design direction within ROR, not an executed experiment or implementation authorization. Closed ROR/Track A evidence, proposed Track B, and Path A boundaries remain unchanged.
+
+### S2M Bounded Relational Execution Contract (BREC)
+
+See [S2M Bounded Relational Execution Contract](s2m_brec_specification.md). Status: REVIEW. Design contract only; no implementation authorized. Governing computational constraints for the first-order S2M layer (resource budgets, O(1) activation scheduler, incremental dependency traversal, exhaustion and recovery invariants, four-hop withdrawal acceptance fixture). Closed ROR/Track A evidence, proposed Track B, and Path A boundaries remain unchanged.
