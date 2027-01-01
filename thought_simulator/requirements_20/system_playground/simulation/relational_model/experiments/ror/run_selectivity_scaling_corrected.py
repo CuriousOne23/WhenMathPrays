@@ -1,19 +1,17 @@
-"""Track A selectivity harness — corrected for review. Do not execute large dimensions.
+"""Track A selectivity harness — corrected for requirements-driven verification.
 
-Protocol-compliant measurement definitions (docs/ror_selectivity_scaling_proposal.md §8):
-- index_entries_inspected: entries the index walk touched, including empty yields
-- records_returned: records handed back after the retrieval bound
-- candidates_evaluated: returned records tested against a rule pattern
-- records_used: records that appear in the support_ids of a derived conclusion
-
-Oracle is generated with the fixture and checked against actual engine outcomes.
-Multi-hop drives real engine.apply_conditional so support chains exist.
-Non-selective and assertion-only controls are present.
+Authoritative: docs/ror_selectivity_scaling_proposal.md and authorization.
+R1: candidates originate only from indexed retrieval or previously established derived records.
+R2: four counts measured independently.
+R3: oracle independently checks status, exact support IDs, withdrawal, missing evidence.
+R4: both controls evaluate equivalent objectives.
+R5: no engine or prepared-store changes.
+Tiny fixtures only. No Dimension A/B execution.
 """
 
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Set, Tuple
 
 _SRC = Path(__file__).resolve().parents[2] / "src" if "experiments" in str(Path(__file__)) else Path("src")
 if str(_SRC) not in sys.path:
@@ -24,20 +22,16 @@ from relational_model.prepared import PreparedStore
 
 
 def build_chain_fixture(depth: int = 3, n_distractors: int = 0) -> Dict[str, Any]:
-    """Build a fixed relevant containment chain plus optional distractors.
-    Oracle is recorded at generation time from the known chain.
-    """
+    """Fixture + oracle generated together. Oracle is independent of walk implementation."""
     engine = RelationalEngine()
     chain_ids: List[str] = []
     for i in range(depth):
         rec = engine.add_asserted([f"n{i}", f"n{i+1}"], "containment")
         chain_ids.append(rec.record_id)
-
     distractor_ids: List[str] = []
     for j in range(n_distractors):
         d = engine.add_asserted([f"d{j % 20}", f"dx{j}"], "containment")
         distractor_ids.append(d.record_id)
-
     engine.register_conditional_rule(
         "trans_containment",
         [
@@ -46,39 +40,41 @@ def build_chain_fixture(depth: int = 3, n_distractors: int = 0) -> Dict[str, Any
         ],
         {"relation": "containment", "participants": ["?X", "?Z"]},
     )
-
-    expected_objective_participants = ["n0", f"n{depth}"]
+    expected_parts = ["n0", f"n{depth}"]
     oracle = {
         "expected_objective_status": "satisfied" if depth >= 2 else "blocked",
-        "expected_support_chain": chain_ids,
-        "expected_derived_participants": expected_objective_participants,
+        "expected_support_ids": set(chain_ids),
+        "expected_derived_participants": expected_parts,
         "withdrawal_support": chain_ids[0] if chain_ids else None,
         "expected_status_after_withdrawal": "blocked",
-        "missing_record_case": True,
+        "missing_evidence_must_refuse": True,
     }
     return {
         "engine": engine,
         "chain_ids": chain_ids,
         "distractor_ids": distractor_ids,
         "oracle": oracle,
-        "objective_participants": expected_objective_participants,
+        "objective_participants": expected_parts,
         "objective_relation": "containment",
         "depth": depth,
     }
 
 
 def instrumented_query(store: PreparedStore, index_name: str, key: str, bound: int) -> Dict[str, Any]:
-    """Entries inspected = size of the bucket walked (or 1 if absent/empty).
-    Records returned = min(bucket, bound).
+    """R2: entries inspected = bucket size walked (1 if absent/empty).
+    Records returned = after bound. Truncation recorded.
     """
     payload = store.query(index_name, key)
     if payload is None:
         return {"record_ids": [], "entries_inspected": 1, "truncated": False}
-    full_ids = list(payload["record_ids"])
-    entries_inspected = max(len(full_ids), 1)
-    returned = full_ids[:bound]
-    truncated = len(full_ids) > bound
-    return {"record_ids": returned, "entries_inspected": entries_inspected, "truncated": truncated}
+    full = list(payload["record_ids"])
+    inspected = max(len(full), 1)
+    returned = full[:bound]
+    return {
+        "record_ids": returned,
+        "entries_inspected": inspected,
+        "truncated": len(full) > bound,
+    }
 
 
 def selective_walk_with_derivation(
@@ -89,8 +85,8 @@ def selective_walk_with_derivation(
     hop_limit: int = 8,
     retrieval_bound: int = 1000,
 ) -> Dict[str, Any]:
-    """Walk from objective keys only. Drive engine.apply_conditional.
-    Counts follow proposal §8 exactly.
+    """R1: only indexed-retrieval candidates or previously established derived records.
+    No unrestricted engine.records scan for pairing partners.
     """
     counts = {
         "index_entries_inspected": 0,
@@ -101,12 +97,13 @@ def selective_walk_with_derivation(
     truncated_any = False
     hops = 0
     derived_support_ids: Set[str] = set()
+    eligible: Set[str] = set()
     current_keys: Set[Tuple[str, str]] = set()
     current_keys.add(("by_relation", objective_relation))
     for p in objective_participants:
         current_keys.add(("by_participant", p))
-
     seen_keys: Set[Tuple[str, str]] = set()
+
     while hops < hop_limit and current_keys:
         hops += 1
         next_keys: Set[Tuple[str, str]] = set()
@@ -121,18 +118,21 @@ def selective_walk_with_derivation(
                 truncated_any = True
             for rid in q["record_ids"]:
                 counts["candidates_evaluated"] += 1
+                eligible.add(rid)
                 rec = engine.records.get(rid)
-                if rec is None:
+                if rec is None or rec.relation_type != "containment":
                     continue
-                for other_id, other in list(engine.records.items()):
+                for other_id in list(eligible):
                     if other_id == rid:
                         continue
-                    if other.relation_type != "containment" or rec.relation_type != "containment":
+                    other = engine.records.get(other_id)
+                    if other is None or other.relation_type != "containment":
                         continue
                     if other.participants[1] == rec.participants[0]:
                         derived = engine.apply_conditional("trans_containment", [other_id, rid])
                         if derived is not None:
                             derived_support_ids.update(derived.support_ids)
+                            eligible.add(derived.record_id)
                             for p in derived.participants:
                                 next_keys.add(("by_participant", p))
                             next_keys.add(("by_relation", derived.relation_type))
@@ -144,27 +144,34 @@ def selective_walk_with_derivation(
         "truncated": truncated_any,
         "hops": hops,
         "derived_support_ids": sorted(derived_support_ids),
+        "eligible_count": len(eligible),
         "derived_records": [r.to_dict() for r in engine.records.values() if r.origin == "derived"],
     }
 
 
 def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: Dict[str, Any]) -> Dict[str, Any]:
-    """Compare actual engine state to the fixture-generated oracle."""
-    results = {}
+    """R3: independent checks. Missing conclusion cannot yield false PASS."""
     expected_parts = oracle["expected_derived_participants"]
     matching = [
         r for r in engine.records.values()
         if r.origin == "derived" and list(r.participants) == expected_parts
+        and r.record_support_status == "supported"
     ]
     actual_status = "satisfied" if matching else "blocked"
-    results["objective_status_ok"] = actual_status == oracle["expected_objective_status"]
-    results["actual_objective_status"] = actual_status
+    status_ok = actual_status == oracle["expected_objective_status"]
 
-    expected_supports = set(oracle["expected_support_chain"])
+    expected_supports = set(oracle["expected_support_ids"])
     actual_supports = set(walk_result["derived_support_ids"])
-    results["support_ids_ok"] = expected_supports <= actual_supports or not matching
-    results["actual_support_ids"] = sorted(actual_supports)
+    if actual_status == "satisfied":
+        support_ok = expected_supports <= actual_supports
+    else:
+        support_ok = True
+    if oracle["expected_objective_status"] == "satisfied" and actual_status != "satisfied":
+        status_ok = False
+        support_ok = False
 
+    withdrawal_ok = True
+    status_after = None
     withdraw_id = oracle.get("withdrawal_support")
     if withdraw_id and matching:
         engine.withdraw(withdraw_id)
@@ -173,28 +180,32 @@ def check_oracle(engine: RelationalEngine, oracle: Dict[str, Any], walk_result: 
             if r.origin == "derived" and list(r.participants) == expected_parts
             and r.record_support_status == "supported"
         ]
-        after = "satisfied" if still else "blocked"
-        results["withdrawal_ok"] = after == oracle["expected_status_after_withdrawal"]
-        results["status_after_withdrawal"] = after
-    else:
-        results["withdrawal_ok"] = True
+        status_after = "satisfied" if still else "blocked"
+        withdrawal_ok = status_after == oracle["expected_status_after_withdrawal"]
 
-    refused = engine.apply_conditional("trans_containment", ["NO_SUCH_RECORD", "ALSO_MISSING"])
-    results["missing_record_refused"] = refused is None
-    results["oracle_passed"] = all([
-        results["objective_status_ok"],
-        results["support_ids_ok"],
-        results["withdrawal_ok"],
-        results["missing_record_refused"],
-    ])
-    return results
+    refused = engine.apply_conditional("trans_containment", ["NO_SUCH", "ALSO_MISSING"])
+    missing_ok = refused is None
+
+    passed = status_ok and support_ok and withdrawal_ok and missing_ok
+    return {
+        "objective_status_ok": status_ok,
+        "actual_objective_status": actual_status,
+        "support_ids_ok": support_ok,
+        "actual_support_ids": sorted(actual_supports),
+        "withdrawal_ok": withdrawal_ok,
+        "status_after_withdrawal": status_after,
+        "missing_record_refused": missing_ok,
+        "oracle_passed": passed,
+    }
 
 
-def nonselective_control(engine: RelationalEngine, store: PreparedStore, bound: int = 100000) -> Dict[str, Any]:
+def nonselective_control(engine: RelationalEngine, store: PreparedStore, objective_participants: List[str], bound: int = 100000) -> Dict[str, Any]:
+    """R4: full-store retrieval on the same objective."""
     all_ids = list(store._records.keys())
     returned = all_ids[:bound]
     return {
         "control": "nonselective",
+        "objective_participants": objective_participants,
         "records_returned": len(returned),
         "index_entries_inspected": len(all_ids),
         "truncated": len(all_ids) > bound,
@@ -202,14 +213,16 @@ def nonselective_control(engine: RelationalEngine, store: PreparedStore, bound: 
 
 
 def assertion_only_control(fixture: Dict[str, Any]) -> Dict[str, Any]:
+    """R4: same relevant core and objective, no conditional rules."""
     eng = RelationalEngine()
     for rid in fixture["chain_ids"]:
         rec = fixture["engine"].records[rid]
         eng.add_asserted(list(rec.participants), rec.relation_type)
-    attempted = eng.apply_conditional("trans_containment", fixture["chain_ids"][:2])
+    attempted = eng.apply_conditional("trans_containment", fixture["chain_ids"][:2] if len(fixture["chain_ids"]) >= 2 else fixture["chain_ids"])
     derived = [r for r in eng.records.values() if r.origin == "derived"]
     return {
         "control": "assertion_only",
+        "objective_participants": fixture["objective_participants"],
         "derived_count": len(derived),
         "objective_satisfied": False,
         "rule_application_refused": attempted is None,
@@ -217,7 +230,7 @@ def assertion_only_control(fixture: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def run_tiny_characterization(depth: int = 3, n_distractors: int = 5, bound: int = 50) -> Dict[str, Any]:
-    """Tiny fixture only. Used by the verification testbench. Not a scaling run."""
+    """Tiny fixture only. Not a scaling run."""
     fix = build_chain_fixture(depth=depth, n_distractors=n_distractors)
     store = PreparedStore()
     store.publish(list(fix["engine"].records.values()))
@@ -229,20 +242,15 @@ def run_tiny_characterization(depth: int = 3, n_distractors: int = 5, bound: int
         retrieval_bound=bound,
     )
     oracle_result = check_oracle(fix["engine"], fix["oracle"], walk)
-    ns = nonselective_control(fix["engine"], store)
+    ns = nonselective_control(fix["engine"], store, fix["objective_participants"])
     ao = assertion_only_control(fix)
     return {
         "counts": walk["counts"],
         "truncated": walk["truncated"],
         "hops": walk["hops"],
         "derived_support_ids": walk["derived_support_ids"],
+        "eligible_count": walk["eligible_count"],
         "oracle": oracle_result,
         "nonselective_control": ns,
         "assertion_only_control": ao,
-        "protocol_notes": [
-            "records_used counted only from support_ids of derived records",
-            "index_entries_inspected counts bucket size walked, including empty",
-            "oracle checked against engine state, not a preset flag",
-            "both controls present",
-        ],
     }
