@@ -26,7 +26,8 @@ Closeout: `docs/ror_selectivity_scaling_closeout.md`
 Preliminary diagnostic (preserved): `experiments/ror/results/ror_selectivity_scaling_evidence.md` |
 | S2M Bounded Relational Execution Contract | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_brec_specification.md` |
 | S2M Execution Visibility | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_execution_visibility_specification.md` |
-| S2M Relational Storage and Dependencies | REVIEW (design only; no implementation authorized) | Specification: `docs/s2m_relational_storage_and_dependencies_specification.md` |
+| S2M Relational Storage and Dependencies | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_relational_storage_and_dependencies_specification.md` |
+| S2M Knowledge Preparation and Dictionaries | REVIEW (design only; no implementation authorized) | Specification: `docs/s2m_knowledge_preparation_and_dictionaries_specification.md` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
 
@@ -56,4 +57,8 @@ See [S2M Execution Visibility Specification](s2m_execution_visibility_specificat
 
 ### S2M Relational Storage and Dependencies
 
-See [S2M Relational Storage and Dependencies Specification](s2m_relational_storage_and_dependencies_specification.md). Status: REVIEW. Design only; no implementation authorized. Defines persistent relational identities, forward and reverse dependency indexes, support-state management, transactional inference, crash recovery, specialty loading, SQLite schema contracts, and interaction with structured logs and recovery checkpoints.
+See [S2M Relational Storage and Dependencies Specification](s2m_relational_storage_and_dependencies_specification.md). Status: APPROVED. Design contract accepted; no implementation authorized. Defines persistent relational identities, forward and reverse dependency indexes, support-set semantics, transactional inference, crash recovery, specialty loading, SQLite schema contracts, prepared-snapshot versus conversational-overlay distinction, and interaction with structured logs and recovery checkpoints. Implementation clarifications on bounded support-set evaluation and snapshot-overlay compatibility are recorded for later contracts.
+
+### S2M Knowledge Preparation and Dictionaries
+
+See [S2M Knowledge Preparation and Dictionaries Specification](s2m_knowledge_preparation_and_dictionaries_specification.md). Status: REVIEW. Design only; no implementation authorized. Defines dictionary files, YAML/JSON schemas, offline compilation into the shared identity and support-set model, selective indexes and specialty manifests, versioning and migration, BREC-compliant retrieval, and independent validation. Prohibits exhaustive pairwise precomputation. Establishes that new vocabulary, knowledge, specialties, and rules can be added without modifying the fundamental engine or introducing unbounded online work.
