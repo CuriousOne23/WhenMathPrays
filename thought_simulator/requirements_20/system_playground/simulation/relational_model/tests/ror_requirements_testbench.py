@@ -114,10 +114,36 @@ class RORRequirementsTestbench(unittest.TestCase):
         self.engine.register_conditional_rule(
             "r8", {"relation": "ant", "participants": ["?X", "?Y"]}, {"relation": "conc", "participants": ["?X"]}
         )
-        derived = self.engine.apply_conditional("r8", [ant.record_id])
+        preexisting = self.engine.apply_conditional("r8", [ant.record_id])
+        preexisting_prov = preexisting.provenance
+        ant_prov = ant.provenance
         self.engine.open_branch("hyp4", [])
+        branch_derived = self.engine.apply_conditional_in_branch("hyp4", "r8", [ant.record_id])
+        self.assertIsNotNone(branch_derived)
+        self.assertNotIn(branch_derived.record_id, self.engine.records)
         self.engine.promote_branch("hyp4", "accepted")
-        self.assertTrue(all("promoted" in r.provenance or r.origin == "asserted" for r in self.engine.records.values()))
+        transferred = self.engine.records[branch_derived.record_id]
+        self.assertTrue(transferred.provenance.startswith("promoted:hyp4:"))
+        self.assertIn("rule:r8", transferred.provenance)
+        self.assertEqual(self.engine.records[preexisting.record_id].provenance, preexisting_prov)
+        self.assertEqual(self.engine.records[ant.record_id].provenance, ant_prov)
+
+    def test_ror13_refuses_invalid_promotion_without_base_mutation(self):
+        ant = self.engine.add_asserted(["a", "b"], "ant")
+        self.engine.register_conditional_rule(
+            "r9", {"relation": "ant", "participants": ["?X", "?Y"]}, {"relation": "conc", "participants": ["?X"]}
+        )
+        preexisting = self.engine.apply_conditional("r9", [ant.record_id])
+        preexisting_prov = preexisting.provenance
+        base_ids = set(self.engine.records)
+        self.engine.open_branch("hyp5", [])
+        branch_derived = self.engine.apply_conditional_in_branch("hyp5", "r9", [ant.record_id])
+        self.engine.branch_withdraw("hyp5", ant.record_id)
+        self.engine.promote_branch("hyp5", "accepted")
+        self.assertFalse(self.engine.branches["hyp5"]["promoted"])
+        self.assertEqual(set(self.engine.records), base_ids)
+        self.assertNotIn(branch_derived.record_id, self.engine.records)
+        self.assertEqual(self.engine.records[preexisting.record_id].provenance, preexisting_prov)
 
     def test_ror14_indexed_retrieval(self):
         self.engine.add_asserted(["a", "b"], "rel")
