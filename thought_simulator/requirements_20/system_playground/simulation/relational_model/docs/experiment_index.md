@@ -1,6 +1,6 @@
 # Experiment Index
 
-**Status:** Current as of 2026-12-31.
+**Status:** Current as of 2027-01-01.
 
 | Experiment | Status | Location |
 |------------|--------|----------|
@@ -17,19 +17,19 @@ Stage B closeout: commit `0946303e7862b71f115f3dce56f945d9fb3ffc61`
 Execution authorization: `docs/ror_experimental_execution_authorization.md`  
 Evidence: `experiments/ror/results/ror_first_execution_evidence.md`  
 Closeout: `docs/ror_first_execution_closeout.md` |
+| Relational Architecture Comparative | PROPOSED (Track B; no implementation) | Proposal: `docs/relational_architecture_comparative_proposal.md` |
+| ROR Selectivity and Scaling | PROPOSED (Track A; execution not authorized) | Proposal: `docs/ror_selectivity_scaling_proposal.md` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
 
 ## Next Research Direction
 
-**Relational Objective Resolution** — first bounded execution closed and accepted.
+Two tracks. Agreement on direction is not authorization to execute.
 
-Closeout: `docs/ror_first_execution_closeout.md`.  
-Evidence: `experiments/ror/results/ror_first_execution_evidence.md`.  
-Runner: `experiments/ror/run_first_execution.py`.
+**Track A — Engineering efficiency.** ROR selectivity and scaling characterization. Proposal: `docs/ror_selectivity_scaling_proposal.md`. Status: PROPOSED. Execution not authorized.
 
-Classification: provisional experimental success. Narrow but substantive relational utility on Fixtures A and B. Successes and limitations are recorded in the closeout. No engine optimization is authorized by this closeout.
+**Track B — Architectural contribution.** Comparative specification of the proposed relational lifecycle against existing mechanisms. Proposal: `docs/relational_architecture_comparative_proposal.md`. Status: PROPOSED. No implementation.
 
-The next question is which new capability would extend this machinery. It is not a decision to build.
+ROR first execution remains closed and accepted. Closeout: `docs/ror_first_execution_closeout.md`. That record is not revised by these proposals.
 
-Boundaries: Stage 4 optimization not authorized, Path A integration not authorized, A3 paused, A4 unauthorized. Further experimental execution beyond this closeout is not authorized.
+Boundaries: Stage 4 optimization not authorized, Path A integration not authorized, A3 paused, A4 unauthorized. No new software project.

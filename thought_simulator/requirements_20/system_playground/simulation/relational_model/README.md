@@ -65,21 +65,24 @@ A3 (Category Signal Preservation) remains paused. A4 remains unauthorized. No Pa
 
 ## Next Research Direction
 
-**Next proposed investigation: Relational Objective Resolution**
+Two tracks. Neither is authorized to execute.
 
-Architecture proposal (revised for review): `docs/relational_objective_resolution_architecture_proposal.md`
+**Track A — Engineering efficiency.** Does ROR's cost track relevant knowledge rather than the total store? Proposal: `docs/ror_selectivity_scaling_proposal.md`.
 
-The proposal defines a candidate engineering target capable of establishing relational knowledge, evaluating objectives under four-valued evidence states, classifying gaps, reevaluating under safeguarded hypothetical change, and reusing stable relational objects in a causally consequential way. Generic machinery is separated from domain knowledge. It is subject to six design-review gates and does not authorize implementation.
+**Track B — Architectural contribution.** Does the proposed relational lifecycle integrate known mechanisms in a way earlier systems did not adequately combine? Proposal: `docs/relational_architecture_comparative_proposal.md`.
+
+ROR's first bounded execution is closed and accepted: `docs/ror_first_execution_closeout.md`. Index: `docs/experiment_index.md`.
 
 **Boundaries**
 
 - First Flight: CLOSED.
 - Phase 2 Stages 2–3: COMPLETE.
+- ROR first execution: CLOSED.
 - Stage 4 optimization: Not authorized.
 - Path A integration: Not authorized.
 - A3: Paused.
 - A4: Unauthorized.
-- Next investigation: Design proposal only. No implementation is authorized.
+- Track A and Track B: Proposed. No execution, no new project, no engine change.
 
 ## How to Run
 
