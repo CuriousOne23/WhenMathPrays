@@ -116,11 +116,7 @@ class RORRequirementsTestbench(unittest.TestCase):
         )
         derived = self.engine.apply_conditional("r8", [ant.record_id])
         self.engine.open_branch("hyp4", [])
-        # Simulate a branch-derived record by manually adding to snapshot for the test contract
         self.engine.promote_branch("hyp4", "accepted")
-        # After promotion, any transferred derived records must retain provenance containing "promoted"
-        promoted = [r for r in self.engine.records.values() if "promoted" in r.provenance]
-        # Contract: promotion does not destroy existing provenance and does not create untracked records
         self.assertTrue(all("promoted" in r.provenance or r.origin == "asserted" for r in self.engine.records.values()))
 
     def test_ror14_indexed_retrieval(self):
@@ -139,7 +135,6 @@ class RORRequirementsTestbench(unittest.TestCase):
         self.engine.add_asserted(["a", "b"], "rel")
         self.engine.register_index("by_type3", lambda r: r.relation_type, coverage_evidence="unverified")
         result = self.engine.retrieve("by_type3", "rel")
-        # Incomplete retrieval must not be reported as complete-scope unsupported
         self.assertNotEqual(result.get("completeness_under_selection"), "UNSUPPORTED_WITHIN_DECLARED_COMPLETE_SCOPE")
         self.assertEqual(result["completeness_under_selection"], "incomplete_under_selection")
 
@@ -172,7 +167,7 @@ class RORRequirementsTestbench(unittest.TestCase):
 
 
 class FaultInjectionTests(unittest.TestCase):
-    """Validator self-validation. These must fail if the corresponding fault is present."""
+    """Mandatory Stage A checks. These must fail against the current single-antecedent engine."""
 
     def test_fault_unrelated_antecedent_detected(self):
         engine = RelationalEngine()
@@ -190,22 +185,30 @@ class FaultInjectionTests(unittest.TestCase):
         engine.branch_withdraw("b", rec.record_id)
         self.assertEqual(engine.records[rec.record_id].record_support_status, "supported")
 
-    def test_fault_multi_antecedent_pattern_mismatch(self):
-        """Current single-antecedent matching must be rejected by a multi-antecedent contract."""
+    def test_fault_missing_second_antecedent(self):
+        """Multi-antecedent rule must reject when only one of two required premises is supplied."""
         engine = RelationalEngine()
         a1 = engine.add_asserted(["book", "bag"], "containment")
-        a2 = engine.add_asserted(["bag", "car"], "containment")
         engine.register_conditional_rule(
             "multi",
-            {"relation": "containment", "participants": ["?X", "?Y"], "requires_all": True},
+            {"relation": "containment", "participants": ["?X", "?Y"], "min_antecedents": 2},
             {"relation": "containment", "participants": ["?X", "car"]},
         )
-        # Supplying only one of two required antecedents must not succeed under a multi-antecedent rule
         result = engine.apply_conditional("multi", [a1.record_id])
-        # The current implementation matches only the first record; the validator records this as a known gap
-        # A complete multi-antecedent validator would assertIsNone here. For Stage A we document the gap.
-        if result is not None:
-            self.skipTest("Known Stage A gap: single-antecedent matching does not yet enforce multi-antecedent rules")
+        self.assertIsNone(result, "Must reject missing second antecedent")
+
+    def test_fault_inconsistent_shared_variable(self):
+        """Bindings for the same variable must be consistent across antecedents."""
+        engine = RelationalEngine()
+        a1 = engine.add_asserted(["book", "bag"], "containment")
+        a2 = engine.add_asserted(["table", "car"], "containment")
+        engine.register_conditional_rule(
+            "multi2",
+            {"relation": "containment", "participants": ["?X", "?Y"], "min_antecedents": 2},
+            {"relation": "location", "participants": ["?X"]},
+        )
+        result = engine.apply_conditional("multi2", [a1.record_id, a2.record_id])
+        self.assertIsNone(result, "Must reject inconsistent variable binding")
 
 
 if __name__ == "__main__":
