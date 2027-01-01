@@ -25,7 +25,7 @@ Execution evidence: `experiments/ror/results/ror_selectivity_scaling_execution.m
 Closeout: `docs/ror_selectivity_scaling_closeout.md`  
 Preliminary diagnostic (preserved): `experiments/ror/results/ror_selectivity_scaling_evidence.md` |
 | S2M Bounded Relational Execution Contract | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_brec_specification.md` |
-| S2M Execution Visibility | REVIEW (design only; no implementation authorized) | Specification: `docs/s2m_execution_visibility_specification.md` |
+| S2M Execution Visibility | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_execution_visibility_specification.md` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
 
@@ -51,4 +51,4 @@ See [S2M Bounded Relational Execution Contract](s2m_brec_specification.md). Stat
 
 ### S2M Execution Visibility
 
-See [S2M Execution Visibility Specification](s2m_execution_visibility_specification.md). Status: REVIEW. Design only; no implementation authorized. Defines the mandatory Turn Summary, optional Replay Journal, RER schema and completeness flags, BREC-compliant diagnostic accounting, failure reporting, and independent verification including the four-hop withdrawal fixture.
+See [S2M Execution Visibility Specification](s2m_execution_visibility_specification.md). Status: APPROVED. Design contract accepted; no implementation authorized. Defines the mandatory Turn Summary, optional Replay Journal, RER schema and completeness flags, BREC-compliant diagnostic accounting, failure reporting, operational status, persistent structured log, and independent verification including the four-hop withdrawal fixture.
