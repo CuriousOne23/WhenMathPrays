@@ -8,7 +8,7 @@
 **Scope:** Standalone relational model. No Path A changes.  
 **Authorization:** Bounded implementation of the machinery and fixtures described here is authorized. Experimental execution is not authorized.  
 **Boundaries:** A3 remains paused. A4 remains unauthorized. First Flight CLOSED. Phase 2 Stages 2–3 COMPLETE.  
-**Revision note:** Incorporates prior corrections plus explicit transitive containment derivation and independent vehicle-presence relation for Fixture A.
+**Revision note:** Incorporates prior corrections plus explicit event binding in the final availability rule for Fixture A.
 
 ## 1. Purpose
 
@@ -90,10 +90,10 @@ These are executable specifications. They are not yet executed. All licensing ru
   Presence within the vehicle is established independently of transport. The car is treated as a vehicle, not assumed to be a location.
 - `(present_in(item, vehicle) | transport(vehicle, origin, destination, before T) | event(event_id, destination, required_time)) → location(item, destination) @ before required_time`  
   The transport arrival time is explicitly compared against the event’s required time. Transport determines whether the item reaches the destination in time; it does not determine initial presence.
-- `(location(item, destination) @ before required_time | access(destination, authorized)) → available(item, event_id)`  
-  Binding: event_id, destination, and required_time are bound by the event premise; item and destination are bound by the location premise.
+- `(location(item, destination) @ before required_time | access(destination, authorized) | event(event_id, destination, required_time)) → available(item, event_id)`  
+  Binding: event_id, destination, and required_time are bound by the event premise in this rule; item and destination are bound by the location premise. The event binding is not inherited from a prior derivation; it is established here.
 
-These rules ensure a valid derivation chain: containment(book, bag) + containment(bag, car) derives containment(book, car) via registered transitivity (both records preserved); present_in(book, car) is derived from that containment alone; transport then establishes timely arrival at the office; availability connects the derived arrival to the event’s location and time. Presence does not depend on successful transport. No book-specific inference logic is in the engine.
+These rules ensure a valid derivation chain: containment(book, bag) + containment(bag, car) derives containment(book, car) via registered transitivity (both records preserved); present_in(book, car) is derived from that containment alone; transport then establishes timely arrival at the office; the availability rule binds the event explicitly and connects the derived arrival to the event’s location and time. Presence does not depend on successful transport. No book-specific inference logic is in the engine. No unbound variables.
 
 **Objective:** available(book, meeting)
 
@@ -104,7 +104,7 @@ These rules ensure a valid derivation chain: containment(book, bag) + containmen
 - location(book, home) via the containment/location rule.
 - present_in(book, car) via the presence rule (independent of transport).
 - location(book, office) @ before 15:00 via the arrival rule (transport time compared to event time).
-- available(book, meeting) via the availability rule.
+- available(book, meeting) via the availability rule (event_id bound by the event premise in this rule).
 
 **Expected evidence transitions:**
 - Initial: available supported; objective satisfied.
@@ -161,7 +161,7 @@ The existence of a deadline record does not establish that the task can be compl
 
 **Expected outcome:** Objective blocked after withdrawal-only; objective unsatisfied after explicit contradiction of the assignment (a required condition); justified candidate remedy that restores the assignment (with the four required evidence elements). Absence of a derivation is not treated as negation.
 
-Both fixtures must be executable by the identical component interfaces. No fixture-specific code is permitted in the engine. Withdrawal of support is not treated as automatic contradiction. Variable bindings are fully grounded. Contradiction propagates to objective status only through explicitly required conditions. Transitive containment is explicitly derived and both supporting records are preserved. Vehicle presence is established independently of transport.
+Both fixtures must be executable by the identical component interfaces. No fixture-specific code is permitted in the engine. Withdrawal of support is not treated as automatic contradiction. Variable bindings are fully grounded in each rule’s premises. Contradiction propagates to objective status only through explicitly required conditions. Transitive containment is explicitly derived and both supporting records are preserved. Vehicle presence is established independently of transport. Event binding is established in the availability rule itself.
 
 ## 4. Verification Requirements (under implementation authorization)
 
@@ -181,6 +181,7 @@ Both fixtures must be executable by the identical component interfaces. No fixtu
 - Treating absence of a derivation as negation.
 - Treating a container as a location without an explicit presence relation.
 - Making vehicle presence dependent on successful transport.
+- Relying on inherited bindings across independent derivations.
 
 ## 6. Next Step
 
