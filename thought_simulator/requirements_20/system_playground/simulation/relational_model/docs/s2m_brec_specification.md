@@ -175,10 +175,11 @@ Withdraw R1.
 **Correctness**
 
 - R2 loses all support and changes to withdrawn (or equivalent unsupported status).
-- R3 retains supported status because of independent support R_ind.
+- R3 retains supported status because of independent support R_ind. Its effective support state does not change.
 - R4 remains supported because its sole support R3 remains supported.
 - R5 remains supported because its sole support R4 remains supported.
-- Propagation examines the reverse-dependency chain from R2 but does not withdraw R3, R4, or R5.
+- Reverse-dependency lookup from R2 identifies R3. Because R3’s effective support state is unchanged, no support-state reevaluation is performed on R4 or R5.
+- Propagation examines the reverse-dependency chain only as far as the first relation whose support state is unchanged.
 - No unrelated relationships are examined.
 
 **Boundedness**
@@ -212,9 +213,9 @@ Implementation remains separately authorized.
 
 ## Appendix A — Quota redistribution table
 
-Redistribution is a pure function of residual quotas and the static mapping below. No pending-request inspection occurs. Evaluation is O(1).
+Redistribution is a pure function of residual quotas and the static tables below. No pending-request inspection occurs. Evaluation is O(1).
 
-Priority order for receiving unused capacity (highest to lowest):
+**Priority order** (preference when resources are contested; highest to lowest):
 
 1. Relational inference
 2. Objective and context retrieval
@@ -222,13 +223,22 @@ Priority order for receiving unused capacity (highest to lowest):
 4. Language interpretation
 5. Continuity and recovery reserve
 
-Redistribution rule (applied once per decision when residual global capacity exists):
+**Borrowing eligibility** (fixed donor order; any requesting class may draw unused capacity from these donors in the listed order):
+
+1. Language interpretation
+2. Objective and context retrieval
+3. Contradiction and alternative exploration
+4. Relational inference
+
+The continuity/recovery reserve is never a donor. It may only be used by its own class or by explicit recovery operations. All other classes may borrow from any donor class that currently holds unused capacity, in the fixed donor order above.
+
+**Redistribution rule** (applied once per decision when residual global capacity exists):
 
 - If the requesting component has residual quota ≥ requested quantity, grant from its own quota.
-- Else if global residual capacity ≥ shortfall, grant the shortfall from the highest-priority class that currently holds unused capacity, then from the next, etc., until the shortfall is covered or global residual is exhausted.
+- Else if global residual capacity ≥ shortfall, grant the shortfall by drawing from donors in the fixed donor order until the shortfall is covered or no eligible unused capacity remains.
 - Else refuse or defer according to the component’s priority class.
 
-The mapping is fixed at five classes. No iteration beyond the constant number of classes is permitted. Exact residual counters are updated atomically with the grant.
+The mapping is fixed at five classes. No iteration beyond the constant number of classes is permitted. Exact residual counters are updated atomically with the grant. Highest-priority classes (including inference) may receive unused capacity from lower-priority donors; the reserve is protected from ordinary borrowing.
 
 ## Appendix B — Diagnostic-event budget interface
 
