@@ -424,6 +424,80 @@ def test_stepped_runner_respects_max_steps():
     return True
 
 
+def test_completion_status_completed():
+    cfgs = [{"depth": 2, "n_distractors": 1, "bound": 50}]
+    out = H.run_stepped_protocol(cfgs)
+    assert out["status"] == "completed"
+    assert out["completed"] is True
+    print("PASS status: completed")
+    return True
+
+
+def test_completion_status_stopped():
+    cfgs = [
+        {"depth": 4, "n_distractors": 20, "bound": 1, "share_keys": True},
+        {"depth": 2, "n_distractors": 1, "bound": 50},
+    ]
+    out = H.run_stepped_protocol(cfgs)
+    assert out["status"] == "stopped"
+    assert out["completed"] is False
+    assert out["stopped_at"] == 0
+    print("PASS status: stopped")
+    return True
+
+
+def test_completion_status_capped():
+    cfgs = [{"depth": 2, "n_distractors": 0, "bound": 20} for _ in range(6)]
+    out = H.run_stepped_protocol(cfgs, max_steps=2)
+    assert out["status"] == "capped"
+    assert out["completed"] is False
+    assert out["steps_executed"] == 2
+    assert out["steps_requested"] == 6
+    print("PASS status: capped")
+    return True
+
+
+def test_dimension_a_configs_valid():
+    cfgs = H.build_dimension_a_configs(distractor_steps=[0, 2, 4], depth=3, bound=50)
+    v = H.validate_dimension_configs(cfgs)
+    assert v["valid"] is True
+    assert v["dimension"] == "A"
+    assert all(c["depth"] == 3 for c in cfgs)
+    assert [c["n_distractors"] for c in cfgs] == [0, 2, 4]
+    print("PASS dim A: fixed core, stepped distractors")
+    return True
+
+
+def test_dimension_a_invalid_depth():
+    cfgs = H.build_dimension_a_configs(distractor_steps=[1, 2], depth=3)
+    cfgs[1]["depth"] = 4
+    v = H.validate_dimension_configs(cfgs)
+    assert v["valid"] is False
+    assert "dimension_a_depth_not_fixed" in v["errors"]
+    print("PASS dim A negative: unfixed depth rejected")
+    return True
+
+
+def test_dimension_b_configs_valid():
+    cfgs = H.build_dimension_b_configs(relevant_steps=[2, 3], total_store=10)
+    v = H.validate_dimension_configs(cfgs)
+    assert v["valid"] is True
+    assert v["dimension"] == "B"
+    assert all(c["total_store"] == 10 for c in cfgs)
+    assert all(c["bound"] >= c["depth"] for c in cfgs)
+    print("PASS dim B: fixed total, bound >= relevant")
+    return True
+
+
+def test_dimension_b_bound_below_relevant():
+    cfgs = H.build_dimension_b_configs(relevant_steps=[3], total_store=10, bound=1)
+    v = H.validate_dimension_configs(cfgs)
+    assert v["valid"] is False
+    assert any("bound_below_relevant" in e for e in v["errors"])
+    print("PASS dim B negative: bound below relevant rejected")
+    return True
+
+
 def main():
     matrix = [
         ("R1", "positive multi-hop", test_r1_positive_multi_hop),
@@ -456,6 +530,13 @@ def main():
         ("SP", "stepped clean completes", test_stepped_runner_completes_clean),
         ("SP", "stepped stop before next", test_stepped_runner_stops_before_next),
         ("SP", "stepped max_steps boundary", test_stepped_runner_respects_max_steps),
+        ("ST", "status completed", test_completion_status_completed),
+        ("ST", "status stopped", test_completion_status_stopped),
+        ("ST", "status capped", test_completion_status_capped),
+        ("DA", "dimension A configs valid", test_dimension_a_configs_valid),
+        ("DA", "dimension A invalid depth", test_dimension_a_invalid_depth),
+        ("DB", "dimension B configs valid", test_dimension_b_configs_valid),
+        ("DB", "dimension B bound below relevant", test_dimension_b_bound_below_relevant),
     ]
     results = []
     passed = 0
