@@ -10,7 +10,7 @@
 Before writing, the direct-assertion representation was verified across Knowledge Preparation and Relational Storage:
 
 - Zero relational premises.
-- One required evidence identity (nonempty).
+- One required evidence identity (nonempty, `minLength: 1`).
 - Validity determined by the referenced evidence status.
 
 No unresolved conflict. The representation is consistent. This contract uses that representation without reinterpretation.
@@ -21,14 +21,14 @@ This document defines the complete engineering contracts for the eight component
 
 **Authoritative references**
 
-- BREC (`docs/s2m_brec_specification.md`): computational constraints, scheduler, budgets.
+- BREC (`docs/s2m_brec_specification.md`): computational constraints, scheduler, budgets. Five candidate-allocation classes: Language interpretation (64), Objective and context retrieval (128), Relational inference (192), Contradiction and alternative exploration (64), Continuity and recovery reserve (64). Total 512. No other candidate classes exist.
 - Execution Visibility (`docs/s2m_execution_visibility_specification.md`): status, logs, RER, replay.
 - Relational Storage (`docs/s2m_relational_storage_and_dependencies_specification.md`): identities, dependencies, support sets, overlay, persistence.
 - Knowledge Preparation (`docs/s2m_knowledge_preparation_and_dictionaries_specification.md`): dictionaries, schemas, compilation, prepared indexes.
 - S2M architecture proposal: overall conversational design.
 - ROR evidence (`docs/ror_implementation_specification.md`, closeouts): demonstrated capabilities and limitations only.
 
-No component may bypass BREC, silently promote a conversational assertion to a general rule, or modify an immutable prepared snapshot during ordinary conversation.
+No component may bypass BREC, silently promote a conversational assertion to a general rule, or modify an immutable prepared snapshot during ordinary conversation. All candidate accounting maps to the five existing BREC classes. No independent quotas are invented.
 
 ## 2. The eight components
 
@@ -45,71 +45,94 @@ The eight responsibilities operate through the three-system architecture (offlin
 
 ## 3. Component contracts
 
-Each contract uses the required fields. Interfaces reference existing schemas by identity and version where they exist; new interfaces define fields, types, and constraints.
+Each contract uses the required fields. Interfaces are machine-checkable. Status values are enumerated. Incomplete results are explicitly typed and never silently promoted.
 
 ### 3.1 Language Interpretation
 
 | Field | Content |
 |-------|---------|
 | Responsibility | Map an utterance to one or more candidate interpretations using prepared lexical, grammatical, and semantic dictionaries. Preserve ambiguity. |
-| Inputs | `utterance: string`, `knowledge_snapshot: version`, `dictionary_version: version`, `context_identity: optional string` |
-| Outputs | `candidates: array of Interpretation` (each with `pattern_id`, `roles`, `confidence`, `unresolved: bool`), `status: complete\|partial\|refused` |
-| Preconditions | Valid snapshot and dictionary versions; utterance nonempty. |
-| Postconditions | At least one candidate or an explicit refusal with reason. Ambiguity preserved as multiple candidates. |
+| Inputs | `utterance: string` (nonempty), `knowledge_snapshot: string` (version id), `dictionary_version: string`, `context_identity: string \| null` |
+| Outputs | `candidates: array of Interpretation`, `status: "complete" \| "partial" \| "refused"` |
+| Preconditions | Snapshot and dictionary versions valid; utterance length > 0. |
+| Postconditions | If status is complete or partial, every candidate has a unique `candidate_id`. Ambiguity is multiple candidates, never collapsed. |
 | State ownership | Read-only on prepared dictionaries and snapshot. Writes nothing to overlay. |
-| Dependencies | Knowledge Preparation schemas (lexical, grammatical, semantic). BREC index-probe budget. |
-| BREC accounting | Index probes against lexical/grammatical indexes charged to K. Candidate generation charged to interpretation quota (initial 64). |
-| Failure behavior | On budget exhaustion: return partial candidates, set `status: partial`, record exhaustion. Refuse on empty input. |
-| Visibility | Live status: `Interpreting: probes used / K, candidates found`. Log event with probe count and candidate identities. RER: interpretation section. |
-| Acceptance tests | Given a known pattern, at least one candidate is produced. Ambiguous input yields multiple candidates. Exhaustion yields partial with flag. |
+| Dependencies | Knowledge Preparation schemas (lexical, grammatical, semantic). |
+| BREC accounting | Index probes charged to K. Candidate generation charged to Language interpretation class (64). |
+| Failure behavior | Budget exhaustion → status partial, remaining candidates returned, exhaustion flag set. Empty utterance → status refused, reason "empty_input". |
+| Visibility | Live status: `Interpreting: probes used / K, candidates found`. Structured log event with probe count and candidate_ids. RER interpretation section. |
+| Acceptance tests | Known pattern produces at least one candidate. Ambiguous input produces multiple candidates with distinct candidate_ids. Exhaustion yields partial with flag. |
 
-New interface `Interpretation`: `{pattern_id: string, roles: map, confidence: number, unresolved: bool}`.
+**Interpretation interface** (version 1.0):
+```json
+{
+  "candidate_id": "string",
+  "pattern_id": "string",
+  "roles": {"type": "object", "additionalProperties": {"type": "string"}},
+  "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+  "unresolved": {"type": "boolean"}
+}
+```
 
 ### 3.2 Relational Meaning Establishment
 
 | Field | Content |
 |-------|---------|
-| Responsibility | Convert selected interpretation(s) into candidate relational meanings using predicate dictionary and support-set structure. Do not establish conclusions. |
-| Inputs | `candidates: array of Interpretation`, `snapshot: version` |
-| Outputs | `meanings: array of Meaning` (each with `predicate`, `arguments`, `support_set_candidates`, `status`), `status` |
-| Preconditions | At least one interpretation or explicit empty. |
-| Postconditions | Meanings reference only defined predicates and argument roles. No silent promotion to established relation. |
+| Responsibility | Convert selected interpretation(s) into candidate relational meanings using the predicate dictionary. Do not establish conclusions. |
+| Inputs | `candidates: array of Interpretation`, `snapshot: string` |
+| Outputs | `meanings: array of Meaning`, `status: "complete" \| "partial" \| "refused"` |
+| Preconditions | Candidates array present (may be empty). |
+| Postconditions | Every meaning references only defined predicates and roles. Unresolved roles produce status unresolved, never established. |
 | State ownership | Read-only on prepared predicate dictionary. Writes nothing. |
 | Dependencies | Knowledge Preparation predicate schema. |
-| BREC accounting | Probe charges against K. |
-| Failure behavior | Unresolvable role → meaning marked unresolved, not established. |
+| BREC accounting | Probes charged to K. Work charged to Language interpretation class. |
+| Failure behavior | Unresolvable role → meaning.unresolved = true, not added to overlay. |
 | Visibility | Status: `Meaning: N candidates`. Log + RER meaning section. |
-| Acceptance tests | Known predicate yields meaning with correct roles. Unknown role yields unresolved, not established. |
+| Acceptance tests | Known predicate yields meaning with correct roles. Unknown role yields unresolved = true. |
+
+**Meaning interface** (version 1.0):
+```json
+{
+  "meaning_id": "string",
+  "source_candidate_id": "string",
+  "predicate": "string",
+  "arguments": [{"role": "string", "type": "string", "identity": "string \| null"}],
+  "support_set_candidates": ["string"],
+  "unresolved": {"type": "boolean"}
+}
+```
 
 ### 3.3 Objective Management
 
 | Field | Content |
 |-------|---------|
 | Responsibility | Select or update the active conversational objective. Support objective change. |
-| Inputs | `meanings: array`, `current_objective: optional Objective`, `snapshot: version` |
-| Outputs | `active_objective: Objective`, `changed: bool`, `status` |
+| Inputs | `meanings: array of Meaning`, `current_objective: Objective \| null`, `snapshot: string` |
+| Outputs | `active_objective: Objective`, `changed: boolean`, `status: "complete" \| "unchanged" \| "none"` |
 | Preconditions | Snapshot available. |
-| Postconditions | Exactly one active objective or explicit none. Change is recorded. |
-| State ownership | Reads/writes overlay objective state only. |
+| Postconditions | Exactly one active objective or explicit none. Change is recorded in overlay. |
+| State ownership | Reads/writes overlay objective field only. |
 | Dependencies | Knowledge Preparation objective schema. |
-| BREC accounting | Negligible; charged to context quota. |
-| Failure behavior | No matching objective → retain prior or set none with status. |
+| BREC accounting | Charged to Objective and context retrieval class (128). No "negligible" exemption. |
+| Failure behavior | No matching objective → status none, retain prior if present. |
 | Visibility | Status: `Objective: id, changed`. Log + RER. |
-| Acceptance tests | Objective change is recorded and prior identities preserved. |
+| Acceptance tests | Objective change recorded; prior relational identities preserved. |
+
+**Objective interface** references Knowledge Preparation objective schema (schema_version 1.0).
 
 ### 3.4 Relational Retrieval and Activation
 
 | Field | Content |
 |-------|---------|
 | Responsibility | Activate a bounded set of prepared and overlay relations relevant to the meanings and objective using indexed retrieval and specialty routing. |
-| Inputs | `meanings`, `active_objective`, `snapshot`, `overlay` |
-| Outputs | `activated: array of relation_id` (bounded), `specialties_loaded: array`, `status` |
+| Inputs | `meanings: array of Meaning`, `active_objective: Objective`, `snapshot: string`, `overlay: OverlayRef` |
+| Outputs | `activated: array of string` (relation ids, length ≤ B), `specialties_loaded: array of string`, `status: "complete" \| "partial" \| "failed"` |
 | Preconditions | Snapshot and overlay versions compatible. |
 | Postconditions | Activated set size ≤ B. Specialties resident ≤ S. No full scan. |
 | State ownership | Reads prepared indexes and overlay. May request specialty load (transactional). |
-| Dependencies | Relational Storage indexes. Knowledge Preparation specialty-routing catalog. BREC B, S, K. |
-| BREC accounting | Index probes ≤ K. Candidate activation ≤ B. Specialty residency ≤ S. Specialty routing returns ≤ configured bound (initial 4). |
-| Failure behavior | Budget exhaustion → partial activation, `status: partial`, exhaustion flag. Load failure → do not activate specialty, record failure. |
+| Dependencies | Relational Storage indexes. Knowledge Preparation specialty-routing catalog. |
+| BREC accounting | Index probes ≤ K. Candidate activation charged to Objective and context retrieval (128) and Relational inference (192) as appropriate. Specialty residency ≤ S. Specialty routing returns ≤ configured bound (initial 4). |
+| Failure behavior | Budget exhaustion → status partial, exhaustion flag. Load failure → status failed for that specialty, prior state retained, failure recorded. |
 | Visibility | Status: `Retrieving: probes, activated count, specialties`. Log + RER retrieval section. |
 | Acceptance tests | Activation never exceeds B. Specialty load failure does not lose prior identities. |
 
@@ -118,64 +141,114 @@ New interface `Interpretation`: `{pattern_id: string, roles: map, confidence: nu
 | Field | Content |
 |-------|---------|
 | Responsibility | Apply authorized inference rules to activated relations. Evaluate support sets. Propagate only when effective support changes. Leave incomplete evaluation pending. |
-| Inputs | `activated: array`, `overlay`, `authorized_rules` |
-| Outputs | `inferences: array of transition`, `pending_frontier: optional`, `status` |
+| Inputs | `activated: array of string`, `overlay: OverlayRef`, `authorized_rules: array of RuleRef` |
+| Outputs | `inferences: array of Transition`, `pending_frontier: string \| null`, `status: "complete" \| "pending" \| "refused"` |
 | Preconditions | Rules are from authorized registry or snapshot, not conversational assertions. |
 | Postconditions | No conversational assertion promoted. Propagation stops when support unchanged. Incomplete → pending. |
 | State ownership | Writes overlay support status and pending frontier only. |
-| Dependencies | Relational Storage support-set and dependency contracts. BREC inference quota and D. |
-| BREC accounting | Inference operations charged to inference quota (initial 192). Dependency hops ≤ D. Support-set evaluation paginated and charged. |
-| Failure behavior | Budget exhaustion → mark pending, do not declare supported or withdrawn. |
+| Dependencies | Relational Storage support-set and dependency contracts. |
+| BREC accounting | Inference operations charged to Relational inference class (192). Dependency hops ≤ D. Support-set evaluation paginated and charged to the same class. Contradiction exploration charged to Contradiction and alternative exploration (64). |
+| Failure behavior | Budget exhaustion → status pending, frontier preserved, no declaration of supported or withdrawn for unexamined relations. |
 | Visibility | Status: `Inferring: examined, pending`. Log + RER inference section. |
 | Acceptance tests | Four-hop fixture: R2 withdrawn, R3 remains via independent support, R4/R5 remain, propagation stops. |
+
+**Transition interface** (version 1.0):
+```json
+{
+  "relation_id": "string",
+  "prior_status": "string",
+  "new_status": "string",
+  "reason": "string",
+  "support_set_id": "string \| null"
+}
+```
 
 ### 3.6 TB/IB/InB/GB Governance
 
 | Field | Content |
 |-------|---------|
-| Responsibility | Apply governance transitions (trust, identity, inquiry, grounding basins) to overlay state. Record epistemic status changes. |
-| Inputs | `inferences`, `overlay` |
-| Outputs | `governance_transitions: array`, `status` |
+| Responsibility | Apply provisional governance transitions to overlay state. Record epistemic status changes. Do not establish conclusions from incomplete inference. |
+| Inputs | `inferences: array of Transition`, `overlay: OverlayRef` |
+| Outputs | `governance_transitions: array of GovernanceEvent`, `status: "complete" \| "pending" \| "refused"` |
 | Preconditions | Overlay transaction open or checkpointable. |
-| Postconditions | Transitions recorded. No silent establishment of conclusions from incomplete inference. |
-| State ownership | Writes overlay governance fields. |
+| Postconditions | Transitions recorded. Incomplete inference remains pending, never established. |
+| State ownership | Writes overlay governance fields only. |
 | Dependencies | Relational Storage. BREC. |
-| BREC accounting | Charged to governance/continuity quota. |
-| Failure behavior | Incomplete → pending, not established. |
+| BREC accounting | Charged to Relational inference (192) for status evaluation and Contradiction and alternative exploration (64) for conflict handling. |
+| Failure behavior | Incomplete inference → status pending, no established status written. |
 | Visibility | Status: `Governance: transitions`. Log + RER. |
 | Acceptance tests | Incomplete inference does not produce established status. |
+
+**Provisional basin definitions** (not fully designed; preserved as provisional):
+
+- TB (Truth Basin): relations whose effective support is currently valid under authorized rules or direct evidence.
+- IB (Inquiry Basin): relations under active inquiry or clarification.
+- InB (Inquiry organization): structure organizing active inquiries (not a status).
+- GB (Governing Basin): relations that constrain or govern other relations under authorized rules.
+
+**Permitted transitions** (provisional; authority checks required):
+
+- Pending → TB only after support-set evaluation completes and evidence or authorized rule is valid.
+- TB → withdrawn only when all support sets are invalid or withdrawn.
+- Any → IB when clarification is required or evidence is pending.
+- Refusal if transition would promote a conversational assertion to general rule authority.
+- Persistent-state effect: status and evidence_identity written to overlay; prepared snapshot unchanged.
+
+No transition is silent. Every transition is a recorded GovernanceEvent.
+
+**GovernanceEvent interface** (version 1.0):
+```json
+{
+  "event_id": "string",
+  "relation_id": "string",
+  "from_basin": "TB" | "IB" | "GB" | "pending",
+  "to_basin": "TB" | "IB" | "GB" | "withdrawn" | "pending",
+  "authority_check": "passed" | "failed",
+  "reason": "string"
+}
+```
 
 ### 3.7 Conversational Realization
 
 | Field | Content |
 |-------|---------|
-| Responsibility | Construct a surface response from governed relational content using realization templates. Preserve unresolved status in the response if needed. |
-| Inputs | `governed_content`, `realization_dictionary`, `active_objective` |
-| Outputs | `response: string`, `qualified: bool`, `status` |
-| Preconditions | Realization templates available. |
-| Postconditions | Response does not claim established status for pending content. |
+| Responsibility | Construct a surface response from governed relational content using realization templates. Preserve unresolved or pending status in the response if needed. |
+| Inputs | `governed_content: array of GovernanceEvent`, `realization_dictionary: string` (version), `active_objective: Objective` |
+| Outputs | `response: string`, `qualified: boolean`, `status: "complete" \| "qualified" \| "refused"` |
+| Preconditions | Realization templates available for the predicates used. |
+| Postconditions | Response does not claim established status for pending or unresolved content. |
 | State ownership | Read-only on templates and overlay. |
 | Dependencies | Knowledge Preparation realization schema. |
-| BREC accounting | Charged to realization quota. |
-| Failure behavior | Missing template → qualified response or refusal with reason. |
+| BREC accounting | Charged to Language interpretation class (64) for template lookup and assembly. |
+| Failure behavior | Missing template → status qualified or refused with reason "missing_template". |
 | Visibility | Status: `Realizing`. Log + RER. |
-| Acceptance tests | Pending content produces qualified response, not established claim. |
+| Acceptance tests | Pending content produces qualified response (qualified=true), not an established claim. |
 
 ### 3.8 Conversational Continuity
 
 | Field | Content |
 |-------|---------|
-| Responsibility | Persist conversational state (objective, activated identities, pending frontier) across turns. Support recovery. |
-| Inputs | `turn_state`, `overlay` |
-| Outputs | `continuity_record`, `status` |
+| Responsibility | Persist conversational state (objective, activated identities, pending frontier, evidence records) across turns. Support recovery. |
+| Inputs | `turn_state: TurnState`, `overlay: OverlayRef` |
+| Outputs | `continuity_record: ContinuityRecord`, `status: "complete" \| "degraded" \| "failed"` |
 | Preconditions | Overlay transaction ready. |
 | Postconditions | Prior relational identities preserved. Recovery possible from last durable checkpoint. |
 | State ownership | Writes overlay continuity fields. |
 | Dependencies | Relational Storage recovery. Execution Visibility recovery record. |
-| BREC accounting | Persistence-I/O charged to explicit budget. |
-| Failure behavior | Persistence failure → inhibit durability claims, retain in memory where possible, report via independent channel. |
+| BREC accounting | Persistence-I/O and state updates charged to Continuity and recovery reserve (64). |
+| Failure behavior | Persistence failure → status failed, inhibit durability claims, retain in memory where possible, report via independent channel. Recovery proceeds only from last verified durable checkpoint. |
 | Visibility | Status: `Continuity: recorded`. Log + RER. |
 | Acceptance tests | Objective change preserves earlier identities. Recovery from last verified checkpoint. |
+
+**TurnState interface** (version 1.0):
+```json
+{
+  "objective_id": "string \| null",
+  "activated_ids": ["string"],
+  "pending_frontier": "string \| null",
+  "evidence_ids": ["string"]
+}
+```
 
 ## 4. End-to-end conversational contract
 
@@ -183,12 +256,12 @@ Sequence: Utterance → Interpretation → Meaning → Objective → Retrieval �
 
 Each transition has:
 
-- Named input/output identities.
+- Named, typed input and output identities (interfaces in Section 3).
 - Clear data ownership (prepared snapshot immutable; overlay mutable under transaction).
-- Validation boundary (schema or contract check).
-- Scheduler authorization (BREC quota grant before expensive work).
-- Persistence only at defined commit points (frontier advance, support change, continuity record).
-- Failure handling that never silently establishes a conclusion.
+- Validation boundary (schema or contract check before handoff).
+- Scheduler authorization (BREC quota grant from one of the five classes before expensive work).
+- Persistence only at defined commit points (frontier advance, support change, continuity record, evidence write).
+- Failure handling that never silently establishes a conclusion. Incomplete results carry status partial or pending and are not promoted.
 
 Ambiguity is preserved as multiple candidates until a later stage resolves or explicitly leaves unresolved. Unresolved evidence remains pending. A failed or incomplete operation does not become an established conclusion.
 
@@ -199,25 +272,25 @@ Every potentially expensive operation identifies:
 - Data structure (indexed).
 - Size parameter (R, J, E, L or local working set).
 - Expected cost (indexed lookup or paginated evaluation).
-- Enforced budget (B, S, K, D, inference quota, persistence-I/O).
+- Enforced budget (one of the five BREC classes, plus B, S, K, D).
 - Exhaustion behavior (partial, pending, or refuse; never silent success).
 
-No component performs an unbounded scan or pairwise comparison over the prepared store. Specialty routing uses the compact catalog (bounded returns). Support-set evaluation is paginated. Dependency propagation is incremental and stops on unchanged support. Diagnostic overhead is charged and reserved capacity ensures summary completion.
+No component performs an unbounded scan or pairwise comparison over the prepared store. Specialty routing uses the compact catalog (bounded returns). Support-set evaluation is paginated. Dependency propagation is incremental and stops on unchanged support. Diagnostic overhead is charged and reserved capacity ensures summary completion. All candidate accounting maps to the five existing BREC classes.
 
 ## 6. Conversational capability
 
 The contracts support:
 
 - New combinations of known grammatical constructions (interpretation candidates).
-- Multiple candidate interpretations (ambiguity preserved).
-- Conversational objectives and changes.
-- Relational inference using only authorized rules.
-- Contradictions and corrections (withdrawal + alternative support).
-- Temporal and contextual references (contextual structures).
-- Clarification requests (unresolved meanings).
-- Persistent conversational memory (continuity + overlay).
-- Explanations grounded in relational evidence (realization from governed content).
-- Reuse of previously established knowledge (identity persistence).
+- Multiple candidate interpretations (ambiguity preserved until resolved or left unresolved).
+- Conversational objectives and changes (objective management + continuity).
+- Relational inference using only authorized rules (ROR Inference refuses conversational assertions).
+- Contradictions and corrections (withdrawal + alternative support; governance transitions).
+- Temporal and contextual references (contextual structures from Knowledge Preparation).
+- Clarification requests (unresolved meanings produce IB transitions or clarification responses).
+- Persistent conversational memory (continuity + overlay identities and evidence).
+- Explanations grounded in relational evidence (realization from governed content with evidence_identity).
+- Reuse of previously established knowledge (identity persistence across turns).
 
 No claim of unrestricted natural-language understanding. Interfaces accommodate expansion without architectural replacement.
 
@@ -234,19 +307,22 @@ Real-time status is concise and aggregated. Persistent log is the primary diagno
 
 ## 8. Worked examples
 
-### Example A: Ordinary conversation
+### Example A: Ordinary conversation — assertion creation to response
 
-User: "A supports B." Then asks "What does A support?"
+User utterance: "A supports B."
 
-- Interpretation: pattern match → candidate with roles supporter=A, supported=B.
-- Meaning: predicate supports, arguments A/B.
-- Objective: maintain coherent response.
-- Retrieval: activate REL_A, REL_B (within B).
-- Inference: none required if direct.
-- Realization: "A supports B."
-- Continuity: identities persisted.
+1. **Interpretation**: Pattern match produces Interpretation with candidate_id="C1", pattern_id="GRAM_001", roles={supporter:"A", supported:"B"}, unresolved=false.
+2. **Meaning**: Meaning with meaning_id="M1", predicate="supports", arguments=[{role:"supporter", identity:"REL_A"}, {role:"supported", identity:"REL_B"}]. No establishment yet.
+3. **Objective**: Active objective remains or is set to maintain coherent response.
+4. **Assertion creation and evidence**: A new overlay relation is proposed with identity "REL_conv_001". A new evidence record is created with identity "EVID_conv_001", status="valid" (conversational assertion). The support set is written with premises=[] and evidence_identity="EVID_conv_001". This is a conversational assertion, not an authorized general rule.
+5. **Governance**: Transition pending → TB only after evidence status is confirmed valid. Authority check passes for overlay entry; fails if any attempt to promote to authorized rule registry. GovernanceEvent recorded.
+6. **Persistence**: Continuity records the new relation identity, evidence identity, and objective in the overlay. Prepared snapshot unchanged.
+7. **Subsequent turn** ("What does A support?"):
+   - Retrieval activates REL_conv_001 (within B).
+   - Realization produces response "A supports B." qualified=false because status is TB.
+8. **Distinction**: The overlay entry remains a conversational assertion. It is not added to the authorized rule registry or published snapshot without explicit promotion (Knowledge Preparation Appendix D).
 
-Expected: response produced; identities in overlay; no promotion of conversational assertion to general rule.
+Expected persistent state: overlay contains REL_conv_001 with support set referencing EVID_conv_001; authorized rule registry unchanged; RER shows evidence creation, governance transition, and no promotion.
 
 ### Example B: Correction and withdrawal (four-hop)
 
@@ -267,7 +343,7 @@ Expected: independent oracle confirms epistemic outcomes and that propagation te
 Conversation shifts; cue activates specialty S2.
 
 - Specialty routing returns ≤ 4 candidates.
-- Scheduler grants load if under S.
+- Scheduler grants load if under S (charged to Objective and context retrieval).
 - Transactional activation; prior identities preserved.
 - Continuity records objective change.
 - On load failure or budget exceed: do not activate, record failure, retain prior state.
@@ -282,23 +358,31 @@ Expected: prior relational identities intact; failure does not claim success.
 | No silent establishment | 3.2, 3.5, 3.6 | Storage | Incomplete case | Overlay state | Pending, not established |
 | Activation ≤ B | 3.4 | BREC | Counter | RER budgets | Peak ≤ B |
 | Four-hop outcomes | 3.5 | Storage + Visibility | Fixture | Overlay + RER | R2 withdrawn, R3–R5 remain, stop |
-| No conversational→general promotion | 3.5 | Knowledge Prep App. D | Assertion case | Overlay + registry | No promotion without explicit step |
+| No conversational→general promotion | 3.5, 3.6 | Knowledge Prep App. D | Assertion case | Overlay + registry | No promotion without explicit step |
 | Specialty load failure safe | 3.4, 3.8 | Storage | Forced failure | Overlay | Prior identities intact |
 | Recovery from checkpoint | 3.8 | Visibility | Interrupt | Recovery record | Resumes from last verified |
 | Diagnostic completeness | All | Visibility | Turn | RER + log | Flags and counters present |
 | Scalability (no O(N²)) | All | BREC + Prep | Scaling fixture | Counters | Indexed cost, no pairwise |
+| Ambiguity preserved | 3.1, 3.2 | Knowledge Prep | Ambiguous utterance | Candidates array | Multiple candidates with distinct ids |
+| Clarification path | 3.2, 3.6 | Storage | Unresolved role | Overlay | IB transition or clarification response |
+| Objective change | 3.3, 3.8 | Knowledge Prep | Multi-turn | Overlay | Prior identities preserved |
+| Multi-turn correction | 3.5, 3.6 | Storage | Sequential withdrawals | Overlay | Correct epistemic outcomes across turns |
+| Temporal reference | 3.4, 3.7 | Knowledge Prep | Contextual structure | Response | Reference resolves or qualified |
+| Evidence-grounded explanation | 3.7 | Storage | Governed content | Response | Mentions evidence_identity or support |
+| Incomplete inference recovery | 3.5, 3.8 | BREC + Visibility | Budget exhaustion | Overlay + RER | Pending frontier preserved, no false established |
+| Retrieval coverage growth | 3.4 | BREC + Prep | Scaling fixture | Counters + activated set | Indexed probes, no full scan |
 
 Passing internal flags are not sufficient. The independent testbench inspects actual state and measured counters.
 
 ## 10. Completion report
 
-**Completed sections:** all eight component contracts with required fields; end-to-end sequence; scalability accounting; conversational capability; visibility; three worked examples; acceptance matrix.
+**Completed sections:** all eight component contracts with typed interfaces; end-to-end sequence; scalability accounting mapped to the five BREC classes; conversational capability; visibility; three worked examples (Example A now complete assertion-to-response with evidence identity); expanded acceptance matrix covering multi-turn conversational utility.
 
-**Cross-document consistency:** direct-assertion representation verified consistent. Components reference BREC, Visibility, Storage, and Knowledge Preparation without duplication. No component bypasses BREC, promotes conversational assertions, or modifies prepared snapshots.
+**Cross-document consistency:** direct-assertion representation verified consistent. All candidate accounting uses only the five BREC classes. Governance uses provisional TB/IB/InB/GB definitions with explicit permitted transitions. No component bypasses BREC, promotes conversational assertions, or modifies prepared snapshots.
 
-**Remaining design gaps:** exact numeric values for some secondary quotas (realization, continuity) remain engineering parameters to be set under BREC before implementation. Status vocabulary details deferred to runtime interface as previously noted in Execution Visibility.
+**Remaining design gaps:** Governance basin definitions and transitions remain provisional pending further design of the governance model. Exact numeric values for secondary parameters (e.g., specialty routing bound) remain engineering parameters under BREC. Status vocabulary details deferred to runtime interface as previously noted in Execution Visibility.
 
-**Requirements that cannot yet be satisfied:** none that block design review. Full conversational adequacy is not claimed and is not required for this contract.
+**Requirements that cannot yet be satisfied:** none that block design review. Full conversational adequacy is not claimed and is not required for this contract. Governance remains provisional by design.
 
 **Recommended disposition:** REVIEW. Ready for design review against the five evaluation questions. Do not mark APPROVED without review.
 
