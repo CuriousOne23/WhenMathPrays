@@ -12,7 +12,8 @@ class RelationalEngine:
         self.seq = 0
         self.trace: List[Dict[str, Any]] = []
         self.refusals: List[Dict[str, Any]] = []
-        self.branches: Dict[str, Dict[str, Any]] = {}  # hypothetical branches
+        self.branches: Dict[str, Dict[str, Any]] = {}
+        self.prepared_indexes: Dict[str, Dict[str, List[str]]] = {}  # index_name -> key -> record_ids
 
     def _next_record_id(self) -> str:
         rid = f"R{self.next_id}"
@@ -97,7 +98,6 @@ class RelationalEngine:
         return None
 
     def try_compose(self, record_ids: List[str]) -> Optional[RelationalRecord]:
-        # Existing composition logic preserved exactly
         if not record_ids:
             return None
         recs = [self.records[rid] for rid in record_ids if rid in self.records]
@@ -258,27 +258,74 @@ class RelationalEngine:
         self.trace.append({"event": "objective", **result})
         return result
 
-    # --- ROR extensions (authorized bounded implementation) ---
+    # --- ROR extensions (corrected) ---
 
     def content_evidence_state(self, content_id: str) -> str:
-        """Four-valued content-level evidence state. Does not alter records."""
         return compute_content_evidence_state(list(self.records.values()), content_id)
+
+    def register_index(self, index_name: str, key_fn):
+        """Register a prepared-store index. key_fn(record) -> str key."""
+        index: Dict[str, List[str]] = {}
+        for rid, rec in self.records.items():
+            key = key_fn(rec)
+            index.setdefault(key, []).append(rid)
+        self.prepared_indexes[index_name] = index
+
+    def retrieve(
+        self,
+        index_name: str,
+        selection_key: str,
+        objective_population: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """Bounded retrieval via registered index. Does not scan the store."""
+        if index_name not in self.prepared_indexes:
+            self._refuse("missing_index", [index_name])
+            return {"records": [], "completeness_under_selection": "incomplete_under_selection"}
+
+        record_ids = self.prepared_indexes[index_name].get(selection_key, [])
+        records = [self.records[rid].to_dict() for rid in record_ids if rid in self.records]
+        covers = objective_population is not None and set(record_ids) >= set(objective_population)
+        result = {
+            "index": index_name,
+            "selection_key": selection_key,
+            "records": records,
+            "completeness_under_selection": "complete_under_selection",
+            "covers_objective_population": covers,
+            "population_identity": objective_population,
+        }
+        self.trace.append({"event": "retrieval", "seq": self._next_seq(), **result})
+        return result
 
     def apply_conditional(
         self,
-        rule_participants: List[str],
-        antecedent_content_id: str,
+        antecedent_record_ids: List[str],
         conclusion_participants: List[str],
         conclusion_relation: str,
         temporal_scope: str = "current",
     ) -> Optional[RelationalRecord]:
-        """Apply a conditional dependency. Antecedent must be supported."""
-        state = self.content_evidence_state(antecedent_content_id)
-        if state != "supported":
-            self._refuse("antecedent_not_supported", [antecedent_content_id])
+        """Apply a conditional dependency. All antecedents must be supported records.
+
+        Records the antecedent record_ids in support_ids so withdrawal propagates.
+        """
+        if not antecedent_record_ids:
+            self._refuse("missing_antecedent", [])
             return None
 
-        # Bind variables from premises (simplified; full binding is fixture-driven)
+        for rid in antecedent_record_ids:
+            if rid not in self.records:
+                self._refuse("missing_record", antecedent_record_ids)
+                return None
+            if self.records[rid].record_support_status != "supported":
+                self._refuse("antecedent_not_supported", antecedent_record_ids)
+                return None
+
+        # Validate that each antecedent content is in supported evidence state
+        for rid in antecedent_record_ids:
+            cid = self.records[rid].content_id
+            if self.content_evidence_state(cid) != "supported":
+                self._refuse("antecedent_not_supported", antecedent_record_ids)
+                return None
+
         rid = self._next_record_id()
         derived = RelationalRecord(
             record_id=rid,
@@ -288,9 +335,9 @@ class RelationalEngine:
             modality="asserted",
             polarity="positive",
             origin="derived",
-            support_ids=[],  # conditional support is recorded in provenance
+            support_ids=list(antecedent_record_ids),
             composition_property="conditional",
-            provenance=f"conditional:{antecedent_content_id}",
+            provenance="conditional",
         )
         self.records[rid] = derived
         self.trace.append(
@@ -298,24 +345,45 @@ class RelationalEngine:
                 "event": "conditional_derived",
                 "seq": self._next_seq(),
                 "record": derived.to_dict(),
-                "antecedent": antecedent_content_id,
-                "antecedent_state": state,
+                "antecedents": antecedent_record_ids,
             }
         )
         return derived
 
     def open_branch(self, name: str, assumptions: List[str]) -> str:
-        """Open an isolated hypothetical branch. Prepared store remains immutable."""
+        """Open an isolated hypothetical branch with a snapshot of current records."""
+        snapshot = {rid: rec for rid, rec in self.records.items()}
         self.branches[name] = {
             "assumptions": assumptions,
-            "records": {},  # isolated
+            "snapshot": snapshot,
             "promoted": False,
         }
         self.trace.append({"event": "branch_opened", "seq": self._next_seq(), "name": name, "assumptions": assumptions})
         return name
 
+    def evaluate_in_branch(self, name: str, required_content_ids: List[str]) -> Dict[str, Any]:
+        """Evaluate an objective against the branch snapshot (isolated from base)."""
+        if name not in self.branches:
+            self._refuse("missing_branch", [name])
+            return {}
+        branch_records = list(self.branches[name]["snapshot"].values())
+        states = {
+            cid: compute_content_evidence_state(branch_records, cid)
+            for cid in required_content_ids
+        }
+        if any(s in ("explicitly_contradicted", "both") for s in states.values()):
+            status = "unsatisfied"
+        elif any(s == "neither" for s in states.values()):
+            status = "blocked"
+        elif all(s == "supported" for s in states.values()):
+            status = "satisfied"
+        else:
+            status = "blocked"
+        result = {"branch": name, "required": required_content_ids, "evidence_states": states, "status": status}
+        self.trace.append({"event": "branch_objective", "seq": self._next_seq(), **result})
+        return result
+
     def promote_branch(self, name: str, acceptance_record: str):
-        """Promote only with explicit acceptance. Preserves hypothetical provenance."""
         if name not in self.branches or self.branches[name]["promoted"]:
             return
         self.branches[name]["promoted"] = True
@@ -332,9 +400,12 @@ class RelationalEngine:
         self,
         required_content_ids: List[str],
     ) -> Dict[str, Any]:
-        """Objective status from four-valued evidence states of required conditions."""
+        if not required_content_ids:
+            self._refuse("empty_objective", [])
+            return {"status": "refused", "reason": "empty_objective"}
+
         states = {cid: self.content_evidence_state(cid) for cid in required_content_ids}
-        if any(states[cid] == "explicitly_contradicted" or states[cid] == "both" for cid in required_content_ids):
+        if any(states[cid] in ("explicitly_contradicted", "both") for cid in required_content_ids):
             status = "unsatisfied"
         elif any(states[cid] == "neither" for cid in required_content_ids):
             status = "blocked"
