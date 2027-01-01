@@ -1,6 +1,6 @@
 # S2M Prework Artifacts and Initial Knowledge Specification
 
-**Status:** REVIEW — design only; no implementation authorized  
+**Status:** APPROVED — design contract accepted; no implementation authorized  
 **Date:** 2027-01-01  
 **Location:** `docs/s2m_prework_artifacts_and_initial_knowledge_specification.md`  
 **Scope:** Exact initial prework package that makes the first-order S2M operational. Defines every required file, complete initial dictionary contents, object definitions, relational knowledge, evidence, support sets, authorized rules, specialty manifests, offline compilation procedures, expected outputs, and validation criteria. Small enough for an ordinary business laptop; uses the same architecture intended for substantial knowledge growth. Compatible with approved BREC, Relational Storage, Knowledge Preparation, and Eight Component Contracts. No implementation authorized.
@@ -903,7 +903,7 @@ This is design verification of the complete initial artifact package. It is not 
 
 ## 14. Status and next contracts
 
-**REVIEW.** This specification defines the initial prework package. Upon review and acceptance it becomes authoritative for the concrete initial knowledge environment.
+**APPROVED.** This specification is accepted as a design contract for the initial prework package. It is authoritative for the concrete initial knowledge environment. Implementation and experimental execution remain separately authorized.
 
 Next (not authorized by this document):
 
