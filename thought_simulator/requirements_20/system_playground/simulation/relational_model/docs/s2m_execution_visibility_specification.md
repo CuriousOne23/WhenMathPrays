@@ -33,7 +33,7 @@ Every ordinary conversational turn produces one RER. The RER consists of a manda
 
 ### 2.2 Event ordering
 
-Events within a turn are totally ordered by the sequence in which the activation scheduler granted them. The order is recorded and is part of the evidence required for deterministic replay when the journal is complete.
+Every consequential scheduler decision receives a monotonically increasing sequence number within the turn. Consequential decisions include grants, refusals, deferrals, and budget-exhaustion detections. The sequence is recorded and is part of the evidence required for deterministic replay when the journal is complete. Ordering is by sequence number, not solely by grants.
 
 ### 2.3 Completeness flags
 
@@ -41,9 +41,10 @@ The Turn Summary always includes:
 
 - `budget_compliant`: claim that all BREC budgets were respected. Verified independently from counters.
 - `summary_complete`: true if the mandatory summary fields were written.
-- `replay_complete`: true only if a complete Replay Journal exists and covers every granted operation; false if the journal was truncated, disabled, or never produced.
+- `replay_complete`: true only if a complete Replay Journal exists, covers every consequential scheduler decision, and is accompanied by a valid replay manifest; false if the journal was truncated, disabled, never produced, or fails integrity checks.
 - `inference_status`: `complete`, `pending`, or `interrupted`.
 - `diagnostic_status`: `complete` or `exhausted`.
+- `execution_status`: `complete`, `pending`, or `interrupted`.
 
 These flags are claims. The independent testbench confirms or refutes them from the recorded evidence and observable persistent state.
 
@@ -56,16 +57,19 @@ Required contents:
 - Input and output references (utterance identity, response identity).
 - Knowledge snapshot version and dictionary version.
 - Active objective identity and status.
-- Activated relationship identities (or a bounded reference to them).
+- Activated relationship identities (bounded; see size limits below).
 - Budget consumption counters: candidate peak, index probes used, specialties resident, inference operations, diagnostic events.
 - Scheduler grants, refusals, and deferred counts.
-- Inference results summary: rules applied, dependencies examined, withdrawals, unresolved propagations.
-- Governance transitions (relation identity, from-status, to-status).
+- Inference results summary: rules applied, dependencies examined, withdrawals, unresolved propagations (bounded).
+- Governance transitions (relation identity, from-status, to-status; bounded).
 - Unresolved work and pending frontier identity (if any).
 - Completeness flags listed above.
 - Exhaustion indicators when any budget is exhausted.
+- Overflow counts and references when any bounded collection exceeds its limit.
 
-The summary must remain truthful when detailed recording stops. Reserved accounting capacity continues to update cumulative counters after the diagnostic-event budget is exhausted. The pending-frontier identity and exhaustion flags are among the fields that must always be written.
+**Bounded summary size.** Each collection has a fixed maximum serialized size or entry count established by configuration (initial engineering limits: activated relations ≤ 64 entries, governance transitions ≤ 32 entries, inference results ≤ 32 entries). When a limit is reached, the summary records an overflow count and a reference to the persistent record that holds the remainder. The summary itself remains within a fixed maximum size independent of N.
+
+The summary must remain truthful when detailed recording stops. Reserved accounting capacity continues to update cumulative counters after the diagnostic-event budget is exhausted. The pending-frontier identity, exhaustion flags, and overflow indicators are among the fields that must always be written.
 
 ## 4. Replay Journal
 
@@ -75,10 +79,10 @@ When complete, the journal contains ordered events sufficient for deterministic 
 
 Required event contents (when recorded):
 
-- Ordered event identifier.
+- Ordered event identifier (sequence number).
 - Component and operation identifier.
 - Relevant input identities and versions.
-- Scheduler decision (grant/refuse/defer) and residual counters at decision time.
+- Scheduler decision (grant/refuse/defer/exhaustion) and residual counters at decision time.
 - Retrieved candidate identities and ranking evidence.
 - Dependency traversals and support-state rechecks.
 - Governance decisions and epistemic transitions.
@@ -86,6 +90,16 @@ Required event contents (when recorded):
 - Output construction decisions.
 
 The journal references immutable knowledge snapshots and dictionary versions rather than duplicating their contents. If the journal is truncated, `replay_complete` must be false and the truncation point must be recorded in the Turn Summary.
+
+**Replay manifest.** A complete journal is accompanied by a replay manifest that identifies:
+
+- Initial-state snapshot identity or digest.
+- Code and configuration versions.
+- Event range (first and last sequence numbers).
+- Nondeterministic inputs (if any) and their recorded values.
+- Integrity checks (hashes of journal segments or the full journal).
+
+A successful deterministic replay must reproduce the same final persistent state. The testbench compares the resulting state identity or digest against the final-state identity or digest recorded in the Turn Summary or recovery record. Mismatch falsifies `replay_complete`.
 
 A summary is not a replay. Exact deterministic replay additionally requires the same code, configuration, initial state, ordering, and any nondeterministic inputs.
 
@@ -100,13 +114,17 @@ Diagnostic recording complies with BREC:
 
 No diagnostic activity may perform work outside the BREC budgets it is charged against.
 
-## 6. Failure handling
+## 6. Failure handling and crash recovery
 
 The Turn Summary must accurately report:
 
 - Exhausted budgets (which budget, at what operation).
 - Incomplete inference (`inference_status: pending`, pending frontier identity, processed dependencies).
 - Interrupted execution (crash or external termination): last recorded event, frontier identity, and that resumption must be idempotent.
+
+**Persistent recovery record.** A recovery record is written to persistent storage at defined checkpoints (at minimum: after each consequential scheduler decision that alters frontier or epistemic state, and before response emission). The recovery record contains the turn_id, last sequence number, pending frontier identity, inference_status, and a partial summary sufficient to finalize an interrupted turn. It survives process interruption.
+
+On restart, S2M detects an incomplete recovery record, finalizes the Turn Summary for the interrupted turn with `execution_status: interrupted` and `inference_status: interrupted` (or `pending` if propagation was incomplete), and does not claim normal completion. Resumption of any pending propagation is idempotent.
 
 A partially completed inference propagation never leaves persistent knowledge appearing fully reconciled. Potentially stale conclusions are marked pending. The user may receive a qualified answer; the system must not silently treat pending conclusions as fully supported.
 
@@ -153,6 +171,8 @@ Required results:
 - The RER accurately reports activated relations, withdrawals, pending frontier (if any), budget counters, and completeness flags.
 - `budget_compliant` and `replay_complete` are claims verified by the independent oracle from counters and observable persistent state.
 - If the diagnostic budget is exhausted, the summary still records the exhaustion flag and pending-frontier identity.
+- Sequence numbers cover grants, refusals, deferrals, and any exhaustion events.
+- Summary collections respect size limits; any overflow is counted and referenced.
 
 The testbench compares resulting persistent state against an independent expected-state oracle.
 
@@ -197,10 +217,12 @@ Implementation remains separately authorized.
   "scheduler": {
     "grants": 12,
     "refusals": 1,
-    "deferred": 0
+    "deferred": 0,
+    "last_sequence": 13
   },
   "retrieval": {
     "activated_relations": ["REL_001", "REL_002", "REL_003"],
+    "activated_overflow_count": 0,
     "coverage_status": "PARTIAL"
   },
   "inference": {
@@ -217,7 +239,8 @@ Implementation remains separately authorized.
         "from": "SUPPORTED",
         "to": "WITHDRAWN"
       }
-    ]
+    ],
+    "transitions_overflow_count": 0
   },
   "diagnostics": {
     "budget_compliant": true,
@@ -228,4 +251,4 @@ Implementation remains separately authorized.
 }
 ```
 
-This is an illustrative schema, not an executed result. The complete specification distinguishes counters, peaks, cumulative work, and actual resource consumption. Completeness flags remain claims subject to independent verification.
+This is an illustrative schema, not an executed result. The complete specification distinguishes counters, peaks, cumulative work, and actual resource consumption. Completeness flags remain claims subject to independent verification. Overflow counts and references appear when collection limits are reached.
