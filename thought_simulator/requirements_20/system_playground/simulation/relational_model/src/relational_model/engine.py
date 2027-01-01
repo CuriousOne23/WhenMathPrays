@@ -601,14 +601,19 @@ class RelationalEngine:
                 self._refuse("invalid_promotion", [rid])
                 return
             for sid in rec.support_ids:
-                if sid in self.records:
-                    dep = self.records[sid]
-                elif sid in snap:
-                    dep = snap[sid]
-                else:
+                in_snap = sid in snap
+                in_base = sid in self.records
+                if not in_snap and not in_base:
                     self._refuse("missing_dependency", [rid])
                     return
-                if dep.record_support_status != "supported":
+                # Branch view first: a snapshot withdrawal must block promotion
+                # even when the base copy of the same record remains supported.
+                if in_snap and snap[sid].record_support_status != "supported":
+                    self._refuse("unsupported_dependency", [rid])
+                    return
+                # Base view second: a dependency that must survive into the base
+                # must still be supported there.
+                if in_base and self.records[sid].record_support_status != "supported":
                     self._refuse("unsupported_dependency", [rid])
                     return
         for rid in new_ids:

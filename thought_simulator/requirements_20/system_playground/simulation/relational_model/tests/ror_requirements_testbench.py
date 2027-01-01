@@ -144,6 +144,30 @@ class RORRequirementsTestbench(unittest.TestCase):
         self.assertEqual(set(self.engine.records), base_ids)
         self.assertNotIn(branch_derived.record_id, self.engine.records)
         self.assertEqual(self.engine.records[preexisting.record_id].provenance, preexisting_prov)
+        self.assertEqual(self.engine.records[ant.record_id].record_support_status, "supported")
+
+    def test_ror13_snapshot_withdrawal_blocks_promotion_even_if_candidate_supported(self):
+        """Dependency check must consult the snapshot, not only the still-supported base copy.
+
+        Propagation is deliberately bypassed so a still-supported candidate cannot hide the defect.
+        """
+        ant = self.engine.add_asserted(["a", "b"], "ant")
+        self.engine.register_conditional_rule(
+            "r10", {"relation": "ant", "participants": ["?X", "?Y"]}, {"relation": "conc", "participants": ["?X"]}
+        )
+        self.engine.open_branch("hyp6", [])
+        branch_derived = self.engine.apply_conditional_in_branch("hyp6", "r10", [ant.record_id])
+        snap = self.engine.branches["hyp6"]["snapshot"]
+        # Withdraw only the snapshot copy. Do not propagate, so the candidate stays supported.
+        snap[ant.record_id].record_support_status = "unsupported"
+        self.assertEqual(snap[branch_derived.record_id].record_support_status, "supported")
+        self.assertEqual(self.engine.records[ant.record_id].record_support_status, "supported")
+        base_ids = set(self.engine.records)
+        self.engine.promote_branch("hyp6", "accepted")
+        self.assertFalse(self.engine.branches["hyp6"]["promoted"])
+        self.assertEqual(set(self.engine.records), base_ids)
+        self.assertNotIn(branch_derived.record_id, self.engine.records)
+        self.assertEqual(self.engine.records[ant.record_id].record_support_status, "supported")
 
     def test_ror14_indexed_retrieval(self):
         self.engine.add_asserted(["a", "b"], "rel")
