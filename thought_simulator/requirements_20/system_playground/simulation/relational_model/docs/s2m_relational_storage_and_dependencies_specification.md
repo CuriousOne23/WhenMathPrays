@@ -1,6 +1,6 @@
 # S2M Relational Storage and Dependencies Specification
 
-**Status:** REVIEW — design only; no implementation authorized  
+**Status:** APPROVED — design contract accepted; no implementation authorized  
 **Date:** 2027-01-01  
 **Location:** `docs/s2m_relational_storage_and_dependencies_specification.md`  
 **Scope:** Persistent relational identities, forward and reverse dependency indexes, support-state management, transactional inference, crash recovery, specialty loading, and SQLite schema contracts for the first-order S2M layer. Complies with approved BREC and Execution Visibility contracts.
@@ -20,6 +20,11 @@ This specification defines the persistent storage of relational knowledge and th
 - Distinction between immutable prepared knowledge snapshots and mutable conversational knowledge overlays.
 
 BREC remains authoritative for computational bounds. Execution Visibility remains authoritative for evidence format and verification. No implementation or experiment is authorized by this document.
+
+Implementation clarifications to be carried into later contracts:
+
+- Support-set evaluation must remain bounded. Use indexed, paginated evaluation charged against BREC. If evaluation cannot finish within the budget, the conclusion remains pending rather than being declared supported or withdrawn.
+- Snapshot and overlay consistency must be explicit. The overlay identifies its compatible prepared snapshot version. A new snapshot must not silently reinterpret existing conversational assertions or dependencies. Snapshot upgrades require a validated compatibility or migration procedure.
 
 ## 2. Persistent relational identities and lifecycle
 
@@ -61,11 +66,15 @@ When a supporting relationship is withdrawn or its support status changes, the r
 
 This semantics preserves multi-premise inference (a conclusion requiring both A and B is not preserved when only A remains) and alternative justification. Independent support is an ordinary alternative support set. The four-hop fixture in Execution Visibility remains the acceptance test for correct termination when an alternative support set exists.
 
+Support-set evaluation is bounded: indexed and paginated, with work charged against BREC. Incomplete evaluation within budget leaves the conclusion pending.
+
 ## 5. Prepared snapshots and conversational overlay
 
 Prepared knowledge consists of immutable, versioned snapshots produced offline. A snapshot contains relations, support sets, dependency indexes, and specialty manifests. It is never modified in place.
 
 Conversational knowledge consists of transactionally updated assertions, support-state changes, dependency revisions, and inquiry records that occur during ordinary turns. These updates are stored in a persistent transactional overlay that references the underlying prepared snapshot.
+
+The overlay identifies its compatible prepared snapshot version. A new snapshot must not silently reinterpret existing conversational assertions or dependencies. Snapshot upgrades require a validated compatibility or migration procedure.
 
 The runtime never needs to publish a new prepared knowledge snapshot merely because a conversational assertion is corrected or a support status changes. Overlay updates are applied under the transactional rules of Section 6. Specialty loading and unloading affect only which portions of the snapshot and overlay are resident; they do not modify the published snapshot indexes.
 
@@ -127,7 +136,7 @@ All storage operations comply with BREC resource budgets (index probes, candidat
 
 ## 12. Status and next contracts
 
-**REVIEW.** This specification is the third of the governing design deliverables. Upon review and acceptance it becomes authoritative for persistent relational storage and dependency contracts.
+**APPROVED.** This specification is the third of the governing design deliverables and is now authoritative for persistent relational storage and dependency contracts. Implementation remains separately authorized.
 
 Next (not authorized by this document):
 
