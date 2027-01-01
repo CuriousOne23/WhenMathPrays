@@ -21,7 +21,6 @@ stance
 - **[SOFTWARE_MODULES.md](architecture/SOFTWARE_MODULES.md)** — Detailed reference for all software modules, their purposes, and I/O variables  
 - **[STATE_MANAGEMENT_REFACTORING.md](STATE_MANAGEMENT_REFACTORING.md)** — Phase 3.4 state management implementation details
 - **[Reality in Motion, Conversations.md](Reality%20in%20Motion,%20Conversations.md)** - 
-- **[s2m_brec_specification.md](s2m_brec_specification.md)** — S2M Bounded Relational Execution Contract (BREC): governing computational bounds, scheduler, dependency traversal, exhaustion/recovery invariants, and four-hop acceptance fixture for the first-order conversational layer. Status: REVIEW. No implementation authorized.
 
 ### **Architecture Guidelines**
 - **[architecture/README.md](architecture/README.md)** — Architecture documentation overview  
