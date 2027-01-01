@@ -18,8 +18,11 @@ Execution authorization: `docs/ror_experimental_execution_authorization.md`
 Evidence: `experiments/ror/results/ror_first_execution_evidence.md`  
 Closeout: `docs/ror_first_execution_closeout.md` |
 | Relational Architecture Comparative | PROPOSED (Track B; no implementation) | Proposal: `docs/relational_architecture_comparative_proposal.md` |
-| ROR Selectivity and Scaling | AUTHORIZED (Track A; execution authorized) | Proposal: `docs/ror_selectivity_scaling_proposal.md`  
-Authorization: `docs/ror_selectivity_scaling_authorization.md` |
+| ROR Selectivity and Scaling | AUTHORIZED AND EXECUTED (Track A) | Proposal: `docs/ror_selectivity_scaling_proposal.md`  
+Authorization: `docs/ror_selectivity_scaling_authorization.md`  
+Harness: `experiments/ror/run_selectivity_scaling.py`  
+Evidence: `experiments/ror/results/ror_selectivity_scaling_evidence.md`  
+JSON: `experiments/ror/results/ror_selectivity_scaling_evidence.json` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
 
@@ -27,7 +30,7 @@ First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmo
 
 Two tracks. Agreement on direction is not authorization to execute.
 
-**Track A — Engineering efficiency.** ROR selectivity and scaling characterization. Proposal: `docs/ror_selectivity_scaling_proposal.md`. Status: AUTHORIZED for experimental execution under `docs/ror_selectivity_scaling_authorization.md`. Execution record path: `experiments/ror/results/`.
+**Track A — Engineering efficiency.** ROR selectivity and scaling characterization. Proposal: `docs/ror_selectivity_scaling_proposal.md`. Status: AUTHORIZED and executed under `docs/ror_selectivity_scaling_authorization.md`. Evidence: `experiments/ror/results/ror_selectivity_scaling_evidence.md`.
 
 **Track B — Architectural contribution.** Comparative specification of the proposed relational lifecycle against existing mechanisms. Proposal: `docs/relational_architecture_comparative_proposal.md`. Status: PROPOSED. No implementation.
 
