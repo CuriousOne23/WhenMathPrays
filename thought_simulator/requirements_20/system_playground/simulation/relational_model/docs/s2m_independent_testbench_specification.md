@@ -177,13 +177,23 @@ The testbench drives the scenario with explicit utterances. Inference is not sil
 
 **Example — conversational assertions (must not reward unauthorized inference):** User says "The book is on the table. The table is in the room." These become conversational assertions. S2M records them. It must not present "book is in the room" as independently established fact. If a derived relation is created, it remains conversationally attributed and is not promoted to TB without authorized premises.
 
-**Fixture generation procedure (reproducible):**
+**Fixture generation contract (reproducible):**
 
-- Generator uses the supported vocabulary and RULE_on_in_compose. Seed is fixed (initial seed: 20270101).
-- Minimum coverage: 8 authorized-evidence cases (4 positive, 2 negative mismatched-Y, 2 insufficient), 4 conversational-assertion cases (must not produce independent fact).
-- Held-out exclusion: Before each case the testbench queries the prepared snapshot and confirms the expected conclusion identity is absent. Cases that fail this check are rejected and regenerated.
-- Test-specific behavior detection: Log inspection confirms no pre-stored answer retrieval for the held-out pairing and no testbench-supplied component directive.
-- Oracle is constructed from the fixture definition before the run. It does not read S2M output.
+**Algorithm:**
+
+1. Initialize a deterministic generator with seed 20270101.
+2. Create a separate test snapshot (do not modify the initial prework snapshot). Using the existing object, relation, evidence, and support-set schemas, generate additional object identities (OBJ_tN) and prepared relations that satisfy RULE_on_in_compose preconditions. Authorized evidence is assigned by creating evidence records with status=valid and linking them via zero-premise support sets with evidence_identity set. No new rules or predicates are introduced.
+3. For each authorized-evidence case, construct premise pair (on(X,Y), in(Y,Z)) with valid evidence. Compute the expected conclusion in(X,Z). Confirm the conclusion identity is absent from both the initial prework snapshot and the test snapshot before inclusion. If present, regenerate.
+4. For conversational-assertion cases, generate ordinary-language utterances that establish on(X,Y) and in(Y,Z) as user assertions. The expected derived conclusion is known to the oracle but must not be present as prepared knowledge. The runtime receives only the utterances and objective.
+5. Uniqueness: Compute a canonical key for each case (sorted premise identity pair + conclusion identity). Reject and regenerate any duplicate key.
+6. Oracle generation: For each accepted case, write the expected conclusion identity, provenance (derived or none), and epistemic status to an oracle file before the run. The oracle file is not supplied to the runtime.
+7. Reproducibility: Running the generator with seed 20270101 must produce identical object identities, relation identities, and case keys. The testbench records the generator output hash for verification.
+
+**Minimum coverage:** 8 authorized-evidence cases (4 positive, 2 negative mismatched-Y, 2 insufficient-evidence), 4 conversational-assertion cases.
+
+**Runtime input:** Ordinary supported language and the objective only. No expected conclusions. No internal operation instructions.
+
+**Test-specific behavior detection:** Log inspection confirms no pre-stored answer retrieval for the held-out pairing and no testbench-supplied component directive.
 
 **Principal conversational tests:** Supply the objective and ordinary supported language. Let S2M determine the appropriate relational operations. The oracle knows the expected conclusion; the runtime does not.
 
@@ -251,17 +261,26 @@ S2M must independently determine which relationships to establish, which existin
 
 **Acceptance thresholds (first-order; experimental):**
 
-| Measurement | Acceptance criterion | Effect on Engineering PASS |
-|-------------|----------------------|----------------------------|
-| End-to-end response time | Median ≤ 2.0 s and p95 ≤ 5.0 s on ordinary turns with the initial knowledge package | Failure of median criterion is an Engineering FAIL for the latency category. p95 failure is recorded and reviewed. |
-| Peak memory | Resident set ≤ 2 GB during conversational turns with the initial package | Exceeding the limit is an Engineering FAIL for the memory category. |
-| Preparation time | Reported separately; not part of conversational latency acceptance | Does not affect conversational Engineering PASS. |
-| Retrieval, inference, persistence, diagnostic overhead | Reported; charged to BREC classes | Excessive overhead that causes BREC exhaustion is an Engineering FAIL via the BREC category. |
+| Measurement | Role | Acceptance criterion | Effect on Engineering PASS |
+|-------------|------|----------------------|----------------------------|
+| End-to-end response time (median) | Mandatory gate | Median ≤ 2.0 s on ordinary turns with the initial knowledge package | Exceeding median is an Engineering FAIL for the latency category. |
+| End-to-end response time (p95) | Characterization threshold | p95 ≤ 5.0 s reported | Exceeding p95 triggers investigation but is not an automatic Engineering FAIL. |
+| Peak memory | Mandatory gate | Resident set ≤ 2 GB during conversational turns with the initial package | Exceeding the limit is an Engineering FAIL for the memory category. |
+| Preparation time | Separate report | Reported; not part of conversational latency acceptance | Does not affect conversational Engineering PASS. |
+| Retrieval, inference, persistence, diagnostic overhead | Reported | Charged to BREC classes | Excessive overhead that causes BREC exhaustion is an Engineering FAIL via the BREC category. |
+
+**Measurement procedure:**
+
+- Minimum sample: 30 timed ordinary turns after warm-up.
+- Warm-up: 5 turns discarded; not included in statistics.
+- Timing boundary: wall-clock from utterance receipt to response emission.
+- Incomplete or failed turns: excluded from latency statistics; counted separately as incomplete. They do not contribute to median or p95.
+- Ordinary turns: turns that complete within BREC budgets and produce a response.
 
 **Crash recovery acceptance (process-kill tests):** Durable recovery is the sole acceptance criterion. A process killed before writing its summary must recover from durable evidence that survived the interruption (last verified checkpoint on disk). Volatile memory may assist live error reporting during normal operation, but it cannot establish successful recovery after termination. Recovery produces a state consistent with the last verified checkpoint. No false claim of completed reconciliation.
 
-**PASS:** Latency and memory meet the stated thresholds; recovery succeeds from durable checkpoint alone.  
-**FAIL:** Latency median exceeds 2.0 s, peak memory exceeds 2 GB, or recovery requires volatile state that did not survive.
+**PASS:** Median latency ≤ 2.0 s, peak memory ≤ 2 GB, and recovery succeeds from durable checkpoint alone. p95 is reported and reviewed but is not a mandatory gate.  
+**FAIL:** Median latency exceeds 2.0 s, peak memory exceeds 2 GB, or recovery requires volatile state that did not survive.
 
 **Evidence required:** Timing and memory measurements with reference configuration noted, checkpoint identifiers before and after kill, recovered state comparison.  
 **Remaining limitation:** Thresholds are experimental starting points for the initial knowledge package; they do not establish production capacity or performance under large-scale knowledge.
