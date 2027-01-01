@@ -124,6 +124,8 @@ The Turn Summary must accurately report:
 
 **Persistent recovery record.** A recovery record is written to persistent storage at defined checkpoints (at minimum: after each consequential scheduler decision that alters frontier or epistemic state, and before response emission). The recovery record contains the turn_id, last sequence number, pending frontier identity, inference_status, and a partial summary sufficient to finalize an interrupted turn. It survives process interruption.
 
+**Checkpoint accounting.** Recovery checkpoint creation, serialization, and persistence shall be charged to an explicit execution or persistence-I/O budget established under BREC. Checkpoint payloads shall have bounded size independent of total prepared knowledge N. Checkpoints shall reference persistent frontier and state identities rather than copying entire dependency structures. Checkpoint failures must be recorded in the recovery record or the subsequent Turn Summary and must not permit uncommitted state to appear fully reconciled.
+
 On restart, S2M detects an incomplete recovery record, finalizes the Turn Summary for the interrupted turn with `execution_status: interrupted` and `inference_status: interrupted` (or `pending` if propagation was incomplete), and does not claim normal completion. Resumption of any pending propagation is idempotent.
 
 A partially completed inference propagation never leaves persistent knowledge appearing fully reconciled. Potentially stale conclusions are marked pending. The user may receive a qualified answer; the system must not silently treat pending conclusions as fully supported.
@@ -165,6 +167,7 @@ Required results:
 - Candidate peak ≤ B.
 - Dependency traversals and support rechecks are charged and bounded.
 - Diagnostic events stay within the diagnostic budget.
+- Recovery checkpoints are charged to the persistence-I/O budget and remain within payload size limits.
 
 **Visibility**
 
