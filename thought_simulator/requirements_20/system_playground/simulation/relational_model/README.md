@@ -65,11 +65,11 @@ A3 (Category Signal Preservation) remains paused. A4 remains unauthorized. No Pa
 
 ## Next Research Direction
 
-Two tracks. Neither is authorized to execute.
+Two tracks.
 
-**Track A — Engineering efficiency.** Does ROR's cost track relevant knowledge rather than the total store? Proposal: `docs/ror_selectivity_scaling_proposal.md`.
+**Track A — Engineering efficiency.** Does ROR's cost track relevant knowledge rather than the total store? Proposal: `docs/ror_selectivity_scaling_proposal.md`. Status: AUTHORIZED for experimental execution under `docs/ror_selectivity_scaling_authorization.md`.
 
-**Track B — Architectural contribution.** Does the proposed relational lifecycle integrate known mechanisms in a way earlier systems did not adequately combine? Proposal: `docs/relational_architecture_comparative_proposal.md`.
+**Track B — Architectural contribution.** Does the proposed relational lifecycle integrate known mechanisms in a way earlier systems did not adequately combine? Proposal: `docs/relational_architecture_comparative_proposal.md`. Status: PROPOSED. No implementation.
 
 ROR's first bounded execution is closed and accepted: `docs/ror_first_execution_closeout.md`. Index: `docs/experiment_index.md`.
 
@@ -82,7 +82,8 @@ ROR's first bounded execution is closed and accepted: `docs/ror_first_execution_
 - Path A integration: Not authorized.
 - A3: Paused.
 - A4: Unauthorized.
-- Track A and Track B: Proposed. No execution, no new project, no engine change.
+- Track A: Authorized for experimental execution only. No engine change.
+- Track B: Proposed. No execution, no new project.
 
 ## How to Run
 
