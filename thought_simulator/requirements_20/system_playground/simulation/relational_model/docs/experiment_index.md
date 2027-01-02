@@ -1,6 +1,6 @@
 ﻿# Experiment Index
 
-**Status:** Current as of 2027-01-01.
+**Status:** Current as of 2027-01-02.
 
 | Experiment | Status | Location |
 |------------|--------|----------|
@@ -31,6 +31,9 @@ Preliminary diagnostic (preserved): `experiments/ror/results/ror_selectivity_sca
 | S2M Eight Component Contracts | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_eight_component_contracts.md` |
 | S2M Prework Artifacts and Initial Knowledge | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_prework_artifacts_and_initial_knowledge_specification.md` |
 | S2M Independent Testbench | APPROVED (design contract accepted; no implementation authorized) | Specification: `docs/s2m_independent_testbench_specification.md` |
+| S2M First-Order Implementation (this repository) | IN PROGRESS (implementation scaffold started under explicit user authorization in session) | Package: `s2m/`  
+Tests: `tests/s2m/`  
+Docs: `s2m/docs/` |
 
 First Flight is closed. Phase 2 Stages 2–3 have been executed against the unmodified first-flight baseline. All 13 fixture configurations produced three complete passing runs (39 total). No resource failures were observed. Further stages require separate authorization.
 
@@ -77,3 +80,15 @@ See [S2M Prework Artifacts and Initial Knowledge Specification](s2m_prework_arti
 ### S2M Independent Testbench
 
 See [S2M Independent Testbench Specification](s2m_independent_testbench_specification.md). Status: APPROVED. Design only; no implementation authorized. Defines independent tests for compilation, seven-turn conversation, evidence authority, inference, BREC limits, recovery, observability, and scalability. Adds held-out relational combinations with authorized-evidence vs conversational-assertion distinction, concrete reproducible fixture-generation contract including lexical entries for generated objects so ordinary-language references resolve, autonomous conversational operation selection, independent conversational utility scoring, and performance sample integrity (minimum 30 valid timed ordinary turns required; failed/incomplete turns reported and cannot silently replace samples; median ≤2.0 s and peak memory ≤2 GB are mandatory gates; p95 is characterization only). Oracle comparison required.
+
+### S2M First-Order Functional Relational Reasoning Objective
+
+See [S2M First-Order Functional Relational Reasoning Objective](s2m_first_order_functional_reasoning_objective.md).
+
+**Status:** REVIEW. Proposed research and evaluation direction; no implementation authorized by this document.
+
+Establishes functional relational thinking within S2M's defined knowledge and capability space as the primary first-order research objective, with answer accuracy characterized separately.
+
+Proposes overlapping What, How, Why, and When organizing dimensions; general prework for accomplishing objectives and acquiring knowledge; object-centered capability assessment; prework-relative knowledge-gap identification; and an IB/TB/GB-governed conversational continuation cycle.
+
+Functional evidence, epistemic integrity, and BREC compliance remain distinct. Existing Engineering andnding explicit review and approval.

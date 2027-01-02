@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "entries": [
+    {"id": "OBJ_location", "description": "Locate an object", "priority": "high"},
+    {"id": "OBJ_clarify", "description": "Clarify current relation", "priority": "medium"}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "specialty_id": "SPEC_support",
+  "cues": ["support", "withdraw"],
+  "relations": ["R1", "R2", "R3", "R4", "R5", "R_ind"]
+}

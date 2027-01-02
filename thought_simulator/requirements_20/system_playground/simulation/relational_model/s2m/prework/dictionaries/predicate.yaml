@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "entries": [
+    {"id": "PRED_on", "predicate": "on", "roles": ["subject", "location"]},
+    {"id": "PRED_in", "predicate": "in", "roles": ["subject", "location"]},
+    {"id": "PRED_synth", "predicate": "synth", "roles": ["a", "b"], "fixture_only": true, "ordinary_use_prohibited": true}
+  ]
+}

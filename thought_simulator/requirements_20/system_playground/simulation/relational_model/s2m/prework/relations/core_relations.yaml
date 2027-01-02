@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "entries": [
+    {
+      "relation_id": "REL_book_on_table",
+      "predicate": "on",
+      "subject": "book",
+      "object": "table",
+      "epistemic_status": "TB",
+      "source": "prepared",
+      "evidence_source": "direct_evidence"
+    },
+    {
+      "relation_id": "REL_table_in_room",
+      "predicate": "in",
+      "subject": "table",
+      "object": "room",
+      "epistemic_status": "TB",
+      "source": "prepared",
+      "evidence_source": "direct_evidence"
+    },
+    {
+      "relation_id": "REL_book_in_room",
+      "predicate": "in",
+      "subject": "book",
+      "object": "room",
+      "epistemic_status": "TB",
+      "source": "derived",
+      "evidence_source": "derived"
+    }
+  ]
+}

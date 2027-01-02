@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "entries": [
+    {"id": "LEX_book", "surface": "book", "lemma": "book", "pos": "noun"},
+    {"id": "LEX_table", "surface": "table", "lemma": "table", "pos": "noun"},
+    {"id": "LEX_room", "surface": "room", "lemma": "room", "pos": "noun"},
+    {"id": "LEX_on", "surface": "on", "lemma": "on", "pos": "other"},
+    {"id": "LEX_in", "surface": "in", "lemma": "in", "pos": "other"},
+    {"id": "LEX_where", "surface": "where", "lemma": "where", "pos": "other"}
+  ]
+}

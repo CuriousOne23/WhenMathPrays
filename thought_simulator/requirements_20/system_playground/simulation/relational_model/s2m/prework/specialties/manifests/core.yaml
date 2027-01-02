@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "specialty_id": "SPEC_core",
+  "cues": ["book", "table", "room"],
+  "relations": ["REL_book_on_table", "REL_table_in_room", "REL_book_in_room"]
+}

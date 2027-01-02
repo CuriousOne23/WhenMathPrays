@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "entries": [
+    {
+      "rule_id": "RULE_on_in_compose",
+      "premises": ["on(X,Y)", "in(Y,Z)"],
+      "conclusion": "in(X,Z)",
+      "authorized": true
+    }
+  ]
+}

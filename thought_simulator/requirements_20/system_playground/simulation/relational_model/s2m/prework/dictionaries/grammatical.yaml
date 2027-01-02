@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "entries": [
+    {"id": "GRAM_on", "pattern": "The X is on the Y", "roles": ["subject", "location"]},
+    {"id": "GRAM_in", "pattern": "The X is in the Y", "roles": ["subject", "location"]},
+    {"id": "GRAM_where", "pattern": "Where is the X", "roles": ["subject"]}
+  ]
+}

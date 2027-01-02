@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "entries": [
+    {"id": "SEM_on", "sense": "spatial_on", "relations": ["PRED_on"]},
+    {"id": "SEM_in", "sense": "spatial_in", "relations": ["PRED_in"]},
+    {"id": "SEM_where", "sense": "location_query", "relations": ["PRED_on", "PRED_in"]}
+  ]
+}

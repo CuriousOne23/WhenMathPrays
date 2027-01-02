@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "entries": [
+    {"relation_id": "R1", "predicate": "supports", "subject": "R1", "object": "node2", "epistemic_status": "TB", "source": "prepared", "evidence_source": "direct_evidence"},
+    {"relation_id": "R2", "predicate": "supports", "subject": "R2", "object": "node3", "epistemic_status": "TB", "source": "derived", "evidence_source": "derived"},
+    {"relation_id": "R3", "predicate": "supports", "subject": "R3", "object": "node4", "epistemic_status": "TB", "source": "derived", "evidence_source": "derived"},
+    {"relation_id": "R4", "predicate": "supports", "subject": "R4", "object": "node5", "epistemic_status": "TB", "source": "derived", "evidence_source": "derived"},
+    {"relation_id": "R5", "predicate": "supports", "subject": "R5", "object": "leaf", "epistemic_status": "TB", "source": "derived", "evidence_source": "derived"},
+    {"relation_id": "R_ind", "predicate": "supports", "subject": "R_ind", "object": "R3", "epistemic_status": "TB", "source": "prepared", "evidence_source": "direct_evidence"}
+  ]
+}

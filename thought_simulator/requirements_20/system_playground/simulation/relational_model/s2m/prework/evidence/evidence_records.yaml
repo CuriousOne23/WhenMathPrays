@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "entries": [
+    {"evidence_id": "EV_book_on_table", "relation_id": "REL_book_on_table", "status": "valid"},
+    {"evidence_id": "EV_table_in_room", "relation_id": "REL_table_in_room", "status": "valid"},
+    {"evidence_id": "EV_r1", "relation_id": "R1", "status": "valid"},
+    {"evidence_id": "EV_rind", "relation_id": "R_ind", "status": "valid"}
+  ]
+}

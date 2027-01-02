@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "content_version": "0.1",
+  "entries": [
+    {"id": "CTX_default", "temporal_context": "current", "alternatives_supported": true}
+  ]
+}
